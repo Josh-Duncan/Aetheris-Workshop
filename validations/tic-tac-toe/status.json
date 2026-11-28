@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Tic-Tac-Toe",
+    "state": "in_progress",
+    "lifecycle": "version_2",
+    "authoritativeDesign": "design.md",
+    "currentCheckpoint": "desktop_runtime_validation",
+    "lastValidated": null
+  },
+  "validation": {
+    "restore": {
+      "state": "passed",
+      "command": "dotnet test tests/TicTacToeApp.Tests/TicTacToeApp.Tests.csproj",
+      "evidence": "Restore completed; projects were up to date."
+    },
+    "build": {
+      "state": "passed",
+      "command": "dotnet test tests/TicTacToeApp.Tests/TicTacToeApp.Tests.csproj",
+      "evidence": "The application and test projects built successfully on macOS."
+    },
+    "tests": {
+      "state": "passed",
+      "command": "dotnet test tests/TicTacToeApp.Tests/TicTacToeApp.Tests.csproj",
+      "evidence": "23 passed, 0 failed on macOS."
+    },
+    "publish": {
+      "state": "passed",
+      "command": "dotnet publish src/TicTacToeApp/TicTacToeApp.csproj -c Release -r osx-arm64 --self-contained true",
+      "evidence": "Publish succeeded; file identified the published executable and runtime library as arm64. The raw publish folder was later removed after comparing it with the retained app bundle."
+    },
+    "publishWindows": {
+      "state": "passed",
+      "command": "dotnet publish src/TicTacToeApp/TicTacToeApp.csproj -c Release -r win-x64 --self-contained true",
+      "evidence": "Publish succeeded from the current source; file identified the executable as a Windows x64 GUI application. Its application DLL has the same SHA-256 hash as the existing publish-windows copy. Windows runtime behavior was not tested."
+    },
+    "outputCleanup": {
+      "state": "passed",
+      "command": "diff -qr",
+      "evidence": "Compared each removed publish folder to its retained copy before cleanup: publish to publish-macos, win-x64/publish to publish-windows, and osx-arm64/publish to the app bundle's Contents/MacOS. Each comparison found no differences."
+    },
+    "sourceRun": {
+      "state": "partial",
+      "command": "dotnet run --project src/TicTacToeApp/TicTacToeApp.csproj",
+      "evidence": "The macOS application process was observed running, then the test process was stopped. Window display and gameplay were not verified."
+    },
+    "smokeTest": {
+      "state": "partial",
+      "command": "open -n src/TicTacToeApp/bin/Release/net11.0/osx-arm64/TicTacToe.app",
+      "evidence": "macOS accepted the manually assembled app bundle and its process was observed running. Window display and interactive gameplay were not verified; Windows was not tested."
+    }
+  },
+  "components": {
+    "engine": {
+      "state": "validated",
+      "files": ["src/TicTacToeApp/Engine/Mark.cs", "src/TicTacToeApp/Engine/Board.cs"],
+      "dependsOn": []
+    },
+    "players": {
+      "state": "validated",
+      "files": ["src/TicTacToeApp/Players/IPlayer.cs", "src/TicTacToeApp/Players/ComputerPlayer.cs"],
+      "dependsOn": ["engine"]
+    },
+    "game": {
+      "state": "validated",
+      "files": ["src/TicTacToeApp/Game.cs"],
+      "dependsOn": ["engine", "players"]
+    },
+    "application": {
+      "state": "validated",
+      "files": [
+        "src/TicTacToeApp/Program.cs",
+        "src/TicTacToeApp/App.cs",
+        "src/TicTacToeApp/MainWindow.cs",
+        "src/TicTacToeApp/TicTacToeApp.csproj"
+      ],
+      "dependsOn": ["game"]
+    },
+    "tests": {
+      "state": "created",
+      "files": [
+        "tests/TicTacToeApp.Tests/BasicTests.cs",
+        "tests/TicTacToeApp.Tests/BoardTests.cs",
+        "tests/TicTacToeApp.Tests/ComputerPlayerTests.cs",
+        "tests/TicTacToeApp.Tests/GameTests.cs",
+        "tests/TicTacToeApp.Tests/TicTacToeApp.Tests.csproj"
+      ],
+      "dependsOn": ["engine", "players", "game"]
+    }
+  },
+  "files": {
+    "bootstrap.json": { "state": "approved", "mutable": false },
+    "AGENTS.md": { "state": "approved", "mutable": false },
+    "status.json": { "state": "current", "mutable": true },
+    "design.md": { "state": "approved", "mutable": false },
+    "README.md": { "state": "current", "mutable": true },
+    "LESSONS.md": { "state": "current", "mutable": true },
+    "IMPLEMENTATION_PLAN.md": { "state": "created", "mutable": true },
+    "FIRST_IMPLEMENTATION_CHUNK.md": { "state": "created", "mutable": true },
+    "SECOND_IMPLEMENTATION_CHUNK.md": { "state": "created", "mutable": true },
+    "THIRD_IMPLEMENTATION_CHUNK.md": { "state": "created", "mutable": true },
+    "FOURTH_IMPLEMENTATION_CHUNK.md": { "state": "created", "mutable": true },
+    ".gitignore": { "state": "current", "mutable": true },
+    "src/TicTacToeApp/TicTacToeApp.csproj": { "state": "created", "mutable": true, "component": "application" },
+    "src/TicTacToeApp/Program.cs": { "state": "created", "mutable": true, "component": "application" },
+    "src/TicTacToeApp/App.cs": { "state": "created", "mutable": true, "component": "application" },
+    "src/TicTacToeApp/MainWindow.cs": { "state": "created", "mutable": true, "component": "application" },
+    "src/TicTacToeApp/Game.cs": { "state": "created", "mutable": true, "component": "game" },
+    "src/TicTacToeApp/Engine/Mark.cs": { "state": "created", "mutable": true, "component": "engine" },
+    "src/TicTacToeApp/Engine/Board.cs": { "state": "created", "mutable": true, "component": "engine" },
+    "src/TicTacToeApp/Players/IPlayer.cs": { "state": "created", "mutable": true, "component": "players" },
+    "src/TicTacToeApp/Players/ComputerPlayer.cs": { "state": "created", "mutable": true, "component": "players" },
+    "tests/TicTacToeApp.Tests/BasicTests.cs": { "state": "created", "mutable": true, "component": "tests" },
+    "tests/TicTacToeApp.Tests/BoardTests.cs": { "state": "created", "mutable": true, "component": "tests" },
+    "tests/TicTacToeApp.Tests/ComputerPlayerTests.cs": { "state": "created", "mutable": true, "component": "tests" },
+    "tests/TicTacToeApp.Tests/GameTests.cs": { "state": "created", "mutable": true, "component": "tests" },
+    "tests/TicTacToeApp.Tests/TicTacToeApp.Tests.csproj": { "state": "created", "mutable": true, "component": "tests" }
+  },
+  "knownIssues": [
+    "Desktop window display and interactive behavior have not been verified on macOS or Windows.",
+    "The macOS app bundle was assembled manually from publish output; publishing alone does not regenerate it.",
+    "bootstrap.json still records the original bootstrap checkpoint; it is immutable.",
+    "Implementation plan has been created but not yet executed.",
+    ".gitignore is an empty directory rather than an ignore file, so it does not exclude generated outputs."
+  ],
+  "agentGuidance": {
+    "validatedStatePolicy": "Do not redesign, refactor or revalidate validated components unless the assigned task directly affects them, a dependency changed, or objective evidence demonstrates that the recorded state is stale.",
+    "immutableFilePolicy": "Never modify files whose mutable property is false without explicit human authorization.",
+    "changePolicy": "Make the smallest coherent change necessary to satisfy the current requirement.",
+    "validationPolicy": "A modified validated file loses validated status until appropriate build and test evidence has been produced.",
+    "failurePolicy": "Diagnose the actual output of a failed command before issuing another command. Do not repeatedly vary flags or execution paths without evidence supporting the change.",
+    "successPolicy": "Never claim completion based on intent, file existence, stale build artifacts, or echo output. Completion requires current validation evidence."
+  }
+}
