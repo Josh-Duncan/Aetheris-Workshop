@@ -17,27 +17,23 @@ Install the .NET 11 SDK, then run from this directory:
 dotnet run --project src/TicTacToeApp/TicTacToeApp.csproj
 ```
 
-The command has been checked on macOS; Windows runtime testing is still pending.
+The macOS process has been observed running; interactive testing on macOS and
+Windows is still pending.
 
 ## Compiled applications
 
-The paths below are local build outputs, not hosted downloads. They are not
-included in a source-only checkout. For distribution, attach packaged builds
-to a GitHub Release rather than committing generated files to the repository.
-No release downloads have been published yet.
+Download the preview builds from the
+[Tic-Tac-Toe release](https://github.com/Josh-Duncan/Aetheris-Workshop/releases/tag/tic-tac-toe-v2.0.0-preview).
+Choose the macOS Apple silicon, macOS Intel, or Windows x64 ZIP. Extract the
+entire archive, then open `TicTacToe.app` on macOS or `TicTacToeApp.exe` on
+Windows; the Windows executable needs the accompanying files.
 
-- **macOS, Apple silicon:** [TicTacToe.app](src/TicTacToeApp/bin/Release/net11.0/osx-arm64/TicTacToe.app).
-  Double-click the app bundle; publishing again does not automatically update it.
-- **Windows, x64:** [TicTacToeApp.exe](publish-windows/TicTacToeApp.exe).
-  Copy the entire [publish-windows folder](publish-windows/) to Windows, not
-  just the executable.
+These are preview builds: interactive gameplay has not been verified on either
+platform. The macOS apps are not Developer ID signed or notarized, so macOS
+may block them. Windows runtime behavior has not been tested.
 
-An [Intel macOS executable](publish-macos/TicTacToeApp) is also available, but
-it is not packaged as a macOS app and may open through Terminal. Copy its
-entire publish directory when moving it.
-
-`bin` and `obj` contain generated files, not duplicate source. The local macOS
-app bundle is inside `bin`, so cleaning build outputs can remove it.
+Local `bin`, `obj`, and publish folders contain generated files and are not
+included in source checkouts.
 
 ## Validated command
 

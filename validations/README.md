@@ -15,4 +15,4 @@ builds software (documentation floor, verify-after-fix, etc.).
 
 | Fixture        | What it validates                                            |
 |----------------|--------------------------------------------------------------|
-| `tic-tac-toe/` | Cross-platform Avalonia desktop game (macOS verified; Windows runtime testing pending). |
+| `tic-tac-toe/` | Cross-platform Avalonia desktop game (interactive testing pending). |
