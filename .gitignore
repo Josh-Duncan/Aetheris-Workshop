@@ -1,0 +1,37 @@
+# Build output — never commit generated artifacts to this public repo.
+# (Also keeps large bin/obj trees and local absolute paths out of public clones.)
+bin/
+obj/
+out/
+dist/
+build/
+
+# .NET
+*.user
+*.suo
+project.lock.json
+.vs/
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets — belt and suspenders. Secrets must never reach this repo at all;
+# these patterns are a safety net, not a substitute for the no-secrets rule.
+*.env
+.env
+.env.*
+*.pem
+*.key
+secrets.*
