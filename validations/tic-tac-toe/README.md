@@ -24,10 +24,15 @@ Windows is still pending.
 
 Download the preview builds from the
 [Tic-Tac-Toe release](https://github.com/Josh-Duncan/Aetheris-Workshop/releases/tag/tic-tac-toe-v2.0.0-preview).
-Choose the macOS Apple silicon, macOS Intel, or Windows x64 ZIP. Extract the
-entire archive, then open `TicTacToe.app` on macOS or `TicTacToeApp.exe` on
-Windows; the Windows executable needs the accompanying files. On macOS, use
-Finder's Archive Utility to preserve the app's signature metadata.
+
+- [macOS, Apple silicon (M1 and newer)](https://github.com/Josh-Duncan/Aetheris-Workshop/releases/download/tic-tac-toe-v2.0.0-preview/TicTacToe-osx-arm64.zip)
+- [macOS, Intel](https://github.com/Josh-Duncan/Aetheris-Workshop/releases/download/tic-tac-toe-v2.0.0-preview/TicTacToe-osx-x64.zip)
+- [Windows, x64](https://github.com/Josh-Duncan/Aetheris-Workshop/releases/download/tic-tac-toe-v2.0.0-preview/TicTacToe-win-x64.zip)
+
+Extract the entire archive, then open `TicTacToe.app` on macOS or
+`TicTacToeApp.exe` on Windows; the Windows executable needs the accompanying
+files. On macOS, use Finder's Archive Utility to preserve the app's signature
+metadata.
 
 These are preview builds: interactive gameplay has not been verified on either
 platform. The macOS apps have an ad hoc signature but are not Developer ID
