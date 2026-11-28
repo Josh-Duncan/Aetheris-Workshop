@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "project": "Tic-Tac-Toe",
+  "type": "software-development",
+  "orientation": {
+    "agentInstructions": "AGENTS.md",
+    "status": "status.json",
+    "design": "design.md",
+    "readme": "README.md",
+    "lessons": "LESSONS.md"
+  },
+  "readOrder": ["AGENTS.md", "status.json", "design.md", "LESSONS.md"],
+  "implementation": {
+    "sourceRoot": "src",
+    "testRoot": "tests"
+  },
+  "currentPhase": "bootstrap",
+  "nextCheckpoint": "scaffold_and_validate_generated_projects"
+}
