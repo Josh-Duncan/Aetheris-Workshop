@@ -26,11 +26,24 @@ Download the preview builds from the
 [Tic-Tac-Toe release](https://github.com/Josh-Duncan/Aetheris-Workshop/releases/tag/tic-tac-toe-v2.0.0-preview).
 Choose the macOS Apple silicon, macOS Intel, or Windows x64 ZIP. Extract the
 entire archive, then open `TicTacToe.app` on macOS or `TicTacToeApp.exe` on
-Windows; the Windows executable needs the accompanying files.
+Windows; the Windows executable needs the accompanying files. On macOS, use
+Finder's Archive Utility to preserve the app's signature metadata.
 
 These are preview builds: interactive gameplay has not been verified on either
-platform. The macOS apps are not Developer ID signed or notarized, so macOS
-may block them. Windows runtime behavior has not been tested.
+platform. The macOS apps have an ad hoc signature but are not Developer ID
+signed or notarized, so macOS may block them. Windows runtime behavior has not
+been tested.
+
+If macOS reports that the extracted app is damaged, first verify that the
+download came from the release above and matches its SHA-256 checksum. If you
+trust the download, you can remove quarantine from that app only:
+
+```sh
+xattr -dr com.apple.quarantine /path/to/TicTacToe.app
+```
+
+Replace the path with the extracted app's path. This bypasses Gatekeeper's
+download check for that app; it does not make the app notarized.
 
 Local `bin`, `obj`, and publish folders contain generated files and are not
 included in source checkouts.
