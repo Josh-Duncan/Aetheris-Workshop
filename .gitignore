@@ -7,8 +7,17 @@ dist/
 build/
 
 # .NET
+[Bb]in/
+[Oo]bj/
+artifacts/
+TestResults/
+*.trx
+*.nupkg
+*.snupkg
 *.user
+*.userosscache
 *.suo
+*.sln.docstates
 project.lock.json
 .vs/
 
