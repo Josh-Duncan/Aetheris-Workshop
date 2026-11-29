@@ -14,6 +14,10 @@ GET https://api.github.com/repos/{owner}/{repo}/contents/{path}
 
 That's the whole tool. It maps to GitHub REST v3 "Get repository content."
 
+GitHub returns the file **base64-encoded** in the `content` field. This connector includes a
+small **response-transform custom code** script that decodes it and adds a readable
+**`decodedContent`** field, so callers get usable text instead of base64. See Step 5a.
+
 ## Operation
 
 | | |
@@ -121,6 +125,31 @@ The import creates the **`ReadGitHubFile`** action. Confirm:
 
 Then **Create connector**.
 
+### Step 5a — Add the custom code (decode file content)
+
+GitHub returns the file **base64-encoded** in `content`. Without this step the connector
+returns base64 and callers must decode it themselves. The included script decodes it into a
+readable **`decodedContent`** field.
+
+1. Go to the connector's **Code** tab.
+2. Paste the contents of `config/transform-decode-content.csx` (or **Upload** it — only `.cs`
+   or `.csx` files are accepted).
+3. Toggle **Code Enabled**.
+4. Under **Select actions and triggers**, choose **`ReadGitHubFile`** (or leave blank to
+   apply to all operations).
+5. **Update connector.**
+
+Requirements (per Microsoft Learn —
+[Write code in custom connectors](https://learn.microsoft.com/connectors/custom-connectors/write-code)):
+the class **must** be named `Script` and implement `ScriptBase`; target is **.NET Standard
+2.0** with a limited set of supported namespaces; **max 5-second execution, 1 MB file**. The
+editor only does syntax highlighting — test locally if you modify it.
+
+> ?? When code is enabled it **takes precedence** over the codeless definition for the
+> selected operations. This script forwards the request to GitHub unchanged
+> (`Context.SendAsync`) and only transforms the response, so the `GET` still reaches
+> `api.github.com`.
+
 ### Step 6 — Create a connection
 
 1. **New connection** → in the **GitHub PAT** field, enter the FULL header value **including
@@ -136,7 +165,8 @@ Then **Create connector**.
 
 1. **Test** page → select your connection.
 2. Enter a known public file, e.g. `owner = octocat`, `repo = Hello-World`, `path = README`.
-3. **Test operation** → expect **HTTP 200** with the file's JSON (base64 content + metadata).
+3. **Test operation** → expect **HTTP 200** with the file's JSON. With the custom code
+   enabled you'll also see a **`decodedContent`** field containing the readable file text.
 
 ### Troubleshooting
 
@@ -156,6 +186,10 @@ re-enter it with the prefix.
 3. Only if a *genuinely new, correctly-formed* request 404s is it a **token reach** issue →
    widen the PAT's fine-grained Repository access (no connector change needed).
 
+**If `decodedContent` is missing or empty** — confirm the code is **enabled** and bound to
+`ReadGitHubFile` (Step 5a). An empty `decodedContent` on a binary/non-text file is expected
+(the script catches decode failures and returns an empty string rather than erroring).
+
 ### Step 8 (optional) — Use it in Copilot Studio
 
 Add the connector as a tool/action to your agent and bind `owner` / `repo` / `path`.
@@ -169,11 +203,15 @@ Add the connector as a tool/action to your agent and bind `owner` / `repo` / `pa
   blobs / Git Data API or a raw download.
 - **Rate limits apply** (authenticated is higher than anonymous). Handle `403` / rate-limit
   with backoff.
+- The custom code runs under a **5-second / 1 MB** limit and decodes text; very large files
+  may not decode within that budget.
 
 ## Files
 
 - `config/github-file-reader-swagger.json` — the importable, sanitized Swagger 2.0 spec
   (`{owner}/{repo}/{path}` parameterized, PAT as a placeholder).
+- `config/transform-decode-content.csx` — the response-transform custom code that decodes the
+  base64 `content` into a readable `decodedContent` field (Step 5a).
 
 ## License
 
