@@ -40,9 +40,9 @@ presented in the `Authorization` header and stored in the connection — never i
   private repos; a repo-scoped token can't read repos outside its grant. If a read `404`s,
   widen the token's fine-grained Repository access (e.g. to "All repositories") — no
   connector change needed.
-- **?? You must include the literal `Bearer ` prefix on the token value** (with the trailing
-  space). This connector uses a plain API-key header, so Power Platform passes the value
-  through **exactly as typed** — it does **not** prepend `Bearer` for you. A bare token
+- :warning: **You must include the literal `Bearer ` prefix on the token value** (with the
+  trailing space). This connector uses a plain API-key header, so Power Platform passes the
+  value through **exactly as typed** — it does **not** prepend `Bearer` for you. A bare token
   returns **401 Unauthorized**.
 
 ---
@@ -54,8 +54,8 @@ presented in the `Authorization` header and stored in the connection — never i
 - A **Power Platform environment** where you can create custom connectors.
 - A **GitHub fine-grained PAT** (created in Step 1).
 
-> **?? The 1-custom-connector cap.** The number of custom connectors you can create depends
-> on your plan. Per the Microsoft Learn
+> :warning: **The 1-custom-connector cap.** The number of custom connectors you can create
+> depends on your plan. Per the Microsoft Learn
 > [Custom connector FAQ](https://learn.microsoft.com/connectors/custom-connectors/faq#api-and-openapi),
 > for Power Automate and Power Apps:
 >
@@ -93,8 +93,8 @@ When you create it:
 3. **New custom connector → Import an OpenAPI file**.
 4. Name it **`PowerApps-GitHub-File-Reader`**, select
    `config/github-file-reader-swagger.json` from this folder, then **Continue**.
-   - ?? **No parentheses in the connector name** — it causes a silent create failure. Use hyphens.
-   - ?? The spec must be **OpenAPI 2.0 (Swagger)**. 3.0 is not supported for import.
+   - :warning: **No parentheses in the connector name** — it causes a silent create failure. Use hyphens.
+   - :warning: The spec must be **OpenAPI 2.0 (Swagger)**. 3.0 is not supported for import.
 
 ### Step 3 — General page
 
@@ -108,7 +108,7 @@ When you create it:
 - **Parameter name:** `Authorization`
 - **Location:** Header
 
-> ?? **Remember the `Bearer ` prefix.** You'll enter the key value as `Bearer <YOUR_PAT>`
+> :warning: **Remember the `Bearer ` prefix.** You'll enter the key value as `Bearer <YOUR_PAT>`
 > when you create the connection (Step 6). The connector does not add `Bearer` for you.
 
 ### Step 5 — Definition page (verify, don't rebuild)
@@ -145,7 +145,7 @@ the class **must** be named `Script` and implement `ScriptBase`; target is **.NE
 2.0** with a limited set of supported namespaces; **max 5-second execution, 1 MB file**. The
 editor only does syntax highlighting — test locally if you modify it.
 
-> ?? When code is enabled it **takes precedence** over the codeless definition for the
+> :warning: When code is enabled it **takes precedence** over the codeless definition for the
 > selected operations. This script forwards the request to GitHub unchanged
 > (`Context.SendAsync`) and only transforms the response, so the `GET` still reaches
 > `api.github.com`.
@@ -157,9 +157,9 @@ editor only does syntax highlighting — test locally if you modify it.
    ```
    Bearer ghp_your_fine_grained_token_here
    ```
-   ?? Include `Bearer ` and the space. A bare token (no `Bearer`) returns **401 Unauthorized**.
-2. **Create**, then ? wait a minute or two before testing — a fresh API-key connector isn't
-   immediately ready.
+   :warning: Include `Bearer ` and the space. A bare token (no `Bearer`) returns **401 Unauthorized**.
+2. **Create**, then :hourglass_flowing_sand: wait a minute or two before testing — a fresh
+   API-key connector isn't immediately ready.
 
 ### Step 7 — Test
 
