@@ -1,0 +1,76 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "PowerApps-GitHub-File-Reader",
+    "description": "Read-only custom connector: read a single file from any GitHub repository the backing token can access. Maps to GitHub REST v3 'Get repository content'. No write/create/delete.",
+    "version": "1.0.0"
+  },
+  "host": "api.github.com",
+  "basePath": "/",
+  "schemes": ["https"],
+  "consumes": [],
+  "produces": ["application/json"],
+  "paths": {
+    "/repos/{owner}/{repo}/contents/{path}": {
+      "get": {
+        "operationId": "ReadGitHubFile",
+        "summary": "Read a GitHub file",
+        "description": "Reads a single file from any GitHub repository the token can access. Params: owner, repo, path (file paths only; use a directory-listing tool for directories).",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Repository owner (user or org).",
+            "x-ms-url-encoding": "single",
+            "x-ms-summary": "Owner"
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Repository name.",
+            "x-ms-url-encoding": "single",
+            "x-ms-summary": "Repo"
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "File path within the repository (FILE PATHS ONLY; directory paths are out of scope for this operation).",
+            "x-ms-url-encoding": "single",
+            "x-ms-summary": "Path"
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "default": "application/vnd.github+json",
+            "description": "GitHub media type. Internal-visibility param with a default MUST be marked required (Power Platform validator rule). It can alternatively be removed entirely - GitHub returns JSON without it.",
+            "x-ms-visibility": "internal"
+          }
+        ],
+        "responses": {
+          "200": { "description": "File content returned (base64-encoded content plus metadata)." },
+          "401": { "description": "Unauthorized - the Authorization value is almost certainly missing the literal 'Bearer ' prefix." },
+          "403": { "description": "Forbidden / rate-limited. Handle with backoff." },
+          "404": { "description": "Not found - check owner/repo/path and the token's fine-grained repository access." }
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "github_pat": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "Authorization",
+      "description": "GitHub fine-grained PAT. Enter the FULL header value INCLUDING the literal 'Bearer ' prefix, e.g. 'Bearer ghp_your_fine_grained_token_here'. Power Platform passes this value through AS-IS; it does NOT prepend 'Bearer' for you, and a bare token returns 401."
+    }
+  },
+  "security": [{ "github_pat": [] }],
+  "x-sanitized-note": "Public artifact: no real secrets, tenant IDs, connector GUIDs, or internal hosts. Supply your own fine-grained PAT at connection time."
+}
