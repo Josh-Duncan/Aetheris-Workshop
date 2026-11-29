@@ -10,8 +10,6 @@ subfolder with its own README explaining what it is and how to run it.
 
 ## Index
 
-_(Nothing here yet — the first tool will be listed below.)_
-
 | Tool | What it does |
 |------|--------------|
-| —    | —            |
+| [powerapps-github-file-reader](powerapps-github-file-reader/) | Read-only Power Apps / Power Platform custom connector that reads a single file from any GitHub repo (one GET operation; no writes). |
