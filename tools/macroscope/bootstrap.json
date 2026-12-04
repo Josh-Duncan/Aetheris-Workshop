@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "project": "Macroscope",
+  "type": "software-development",
+  "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
+  "orientation": {
+    "agentInstructions": "AGENTS.md",
+    "status": "status.json",
+    "design": "design.md",
+    "lessons": "LESSONS.md",
+    "readme": "README.md"
+  },
+  "readOrder": [
+    "AGENTS.md",
+    "status.json",
+    "design.md",
+    "LESSONS.md",
+    "README.md"
+  ],
+  "authoritativeBoundaries": {
+    "projectRoot": ".",
+    "sourceRoot": "Sources",
+    "testRoot": "Tests",
+    "externalBuildOutputAllowed": true,
+    "externalBuildOutputAuthoritative": false,
+    "parallelImplementationTreesAllowed": false
+  },
+  "currentPhase": "implementation-reset",
+  "nextCheckpoint": "inspect_clean_branch_and_prove_native_scaffold_identity",
+  "implementationOrderAuthority": "design.md",
+  "statusAuthority": "status.json"
+}

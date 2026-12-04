@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 2,
+  "project": "Macroscope",
+  "recordedAt": "2026-12-04T14:38:17-08:00",
+  "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
+  "phase": "implementation-reset",
+  "overallState": "reset_authorized_branch_cleanup_not_verified",
+  "humanAuthorization": {
+    "discardPrototypeImplementation": true,
+    "preserveDurableDocumentationAndLessons": true,
+    "createCleanBranch": "in_progress_by_owner",
+    "commitOrPushByAgent": false
+  },
+  "repositoryObservation": {
+    "inspectedDuringThisDocumentationUpdate": false,
+    "branch": "unknown_pending_direct_inspection",
+    "workingTree": "unknown_pending_direct_inspection",
+    "sourceState": "unknown_pending_owner_cleanup_and_direct_inspection",
+    "testState": "unknown_pending_owner_cleanup_and_direct_inspection",
+    "xcodeProjectState": "unknown_pending_owner_cleanup_and_direct_inspection",
+    "packageState": "unknown_pending_owner_cleanup_and_direct_inspection"
+  },
+  "documentation": {
+    "agents": "reset_contract_prepared",
+    "bootstrap": "reset_contract_prepared",
+    "design": "reset_contract_prepared",
+    "lessons": "prototype_evidence_normalized",
+    "readme": "reset_orientation_prepared",
+    "status": "current_for_documentation_package"
+  },
+  "implementation": {
+    "nativeApp": "not_validated_after_reset",
+    "responsiveLiveCardShell": "not_validated_after_reset",
+    "cpuLive": "not_validated_after_reset",
+    "memoryLive": "not_validated_after_reset",
+    "thermalLive": "not_validated_after_reset",
+    "gpuLive": "not_validated_after_reset",
+    "fanRpm": "not_validated_after_reset",
+    "actualTemperatures": "not_validated_after_reset",
+    "diskLive": "not_validated_after_reset",
+    "networkLive": "not_validated_after_reset",
+    "history": "deferred_until_live_acceptance",
+    "graphs": "deferred_until_live_acceptance",
+    "graphRanges": "deferred_until_graphs",
+    "sqlite": "deferred",
+    "externalAccess": "deferred"
+  },
+  "validation": {
+    "build": "not_run_against_reset_implementation",
+    "tests": "not_run_against_reset_implementation",
+    "launch": "not_run_against_reset_implementation",
+    "runningExecutableIdentity": "not_verified_after_reset",
+    "continuousResize": "not_run_after_reset",
+    "humanAcceptance": "not_run_after_reset",
+    "telemetryAccuracy": "not_run_after_reset",
+    "observerEffect": "not_run_after_reset"
+  },
+  "prototypeDisposition": {
+    "status": "historical_evidence_only",
+    "mustNotBeCopiedByDefault": true,
+    "knownReliableEvidence": [
+      "A direct provider-to-observable-live-value path displayed changing CPU and memory values.",
+      "A freshly built explicit app identity could be launched and distinguished from stale bundles."
+    ],
+    "knownRejectedEvidence": [
+      "Build and test success did not establish GUI acceptance.",
+      "History-driven dashboards repeatedly produced empty or misleading live presentation.",
+      "The prototype disk and network implementations produced implausible rates.",
+      "Prototype memory labeling did not match Activity Monitor Memory Used semantics."
+    ]
+  },
+  "nextCheckpoint": {
+    "name": "inspect_clean_branch_and_prove_native_scaffold_identity",
+    "requiredEvidence": [
+      "Direct Git branch and working-tree inspection",
+      "Confirmed project root under tools/macroscope",
+      "One authoritative native app scaffold",
+      "Clean build to an explicit disposable output directory",
+      "Launch of the exact generated app bundle",
+      "Verification of the running executable path",
+      "Accurate status.json update"
+    ]
+  }
+}
