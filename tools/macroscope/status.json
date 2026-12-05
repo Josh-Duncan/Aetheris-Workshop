@@ -3,22 +3,22 @@
   "project": "Macroscope",
   "recordedAt": "2026-12-04T14:38:17-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "implementation-reset",
-  "overallState": "reset_authorized_branch_cleanup_not_verified",
+  "phase": "gate-0-complete",
+  "overallState": "gate_0_native_scaffold_verified",
   "humanAuthorization": {
     "discardPrototypeImplementation": true,
     "preserveDurableDocumentationAndLessons": true,
-    "createCleanBranch": "in_progress_by_owner",
+    "createCleanBranch": "complete",
     "commitOrPushByAgent": false
   },
   "repositoryObservation": {
-    "inspectedDuringThisDocumentationUpdate": false,
-    "branch": "unknown_pending_direct_inspection",
-    "workingTree": "unknown_pending_direct_inspection",
-    "sourceState": "unknown_pending_owner_cleanup_and_direct_inspection",
-    "testState": "unknown_pending_owner_cleanup_and_direct_inspection",
-    "xcodeProjectState": "unknown_pending_owner_cleanup_and_direct_inspection",
-    "packageState": "unknown_pending_owner_cleanup_and_direct_inspection"
+    "inspectedDuringThisDocumentationUpdate": true,
+    "branch": "macroscope",
+    "workingTree": "clean_except_macroscope_additions",
+    "sourceState": "Sources/Macroscope/App.swift, Sources/Macroscope/MacroscopeApp.swift",
+    "testState": "Tests/MacroscopeTests/MacroscopeTests.swift",
+    "xcodeProjectState": "Macroscope.xcodeproj/project.xcproj (Xcode 27 JSON format)",
+    "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])"
   },
   "documentation": {
     "agents": "reset_contract_prepared",
@@ -29,7 +29,7 @@
     "status": "current_for_documentation_package"
   },
   "implementation": {
-    "nativeApp": "not_validated_after_reset",
+    "nativeApp": "validated_gate_0",
     "responsiveLiveCardShell": "not_validated_after_reset",
     "cpuLive": "not_validated_after_reset",
     "memoryLive": "not_validated_after_reset",
@@ -46,10 +46,10 @@
     "externalAccess": "deferred"
   },
   "validation": {
-    "build": "not_run_against_reset_implementation",
-    "tests": "not_run_against_reset_implementation",
-    "launch": "not_run_against_reset_implementation",
-    "runningExecutableIdentity": "not_verified_after_reset",
+    "build": "succeeded_xcodebuild_debug",
+    "tests": "passed_2_of_2_swift_test",
+    "launch": "succeeded_open_app_bundle",
+    "runningExecutableIdentity": "verified_matches_bundle",
     "continuousResize": "not_run_after_reset",
     "humanAcceptance": "not_run_after_reset",
     "telemetryAccuracy": "not_run_after_reset",
@@ -69,16 +69,33 @@
       "Prototype memory labeling did not match Activity Monitor Memory Used semantics."
     ]
   },
+  "gate0Evidence": {
+    "scaffoldRoot": "tools/macroscope/",
+    "sourceRoot": "tools/macroscope/Sources/Macroscope/",
+    "testRoot": "tools/macroscope/Tests/MacroscopeTests/",
+    "xcodeProject": "tools/macroscope/Macroscope.xcodeproj/project.xcproj",
+    "deploymentTarget": "27.0",
+    "infoPlistMinimumOS": "27.0",
+    "buildCommand": "xcodebuild build -project tools/macroscope/Macroscope.xcodeproj -scheme Macroscope -configuration Debug -derivedDataPath /tmp/macroscope-xcode-build -destination platform=macOS",
+    "buildResult": "BUILD SUCCEEDED",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "executableType": "Mach-O 64-bit executable arm64",
+    "testCommand": "swift test",
+    "testResult": "Executed 2 tests, with 0 failures",
+    "launchPid": 20269,
+    "launchMethod": "open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "guiState": "Window displays Macroscope, native resizable window",
+    "gitStatus": "M .gitignore (pre-existing) ?? tools/macroscope/**"
+  },
   "nextCheckpoint": {
-    "name": "inspect_clean_branch_and_prove_native_scaffold_identity",
+    "name": "gate-1-responsive-live-card-shell",
     "requiredEvidence": [
-      "Direct Git branch and working-tree inspection",
-      "Confirmed project root under tools/macroscope",
-      "One authoritative native app scaffold",
-      "Clean build to an explicit disposable output directory",
-      "Launch of the exact generated app bundle",
-      "Verification of the running executable path",
-      "Accurate status.json update"
+      "Reusable card component with compact/medium/expanded density variants",
+      "Dashboard owns geometry; cards reflow without clipping",
+      "Continuous resize validated in width and height",
+      "Stable numeric field alignment across digit transitions",
+      "Fixture values through resize behavior"
     ]
   }
 }
