@@ -25,8 +25,8 @@
     "externalBuildOutputAuthoritative": false,
     "parallelImplementationTreesAllowed": false
   },
-  "currentPhase": "implementation-reset",
-  "nextCheckpoint": "inspect_clean_branch_and_prove_native_scaffold_identity",
+  "currentPhase": "gate-1-human-acceptance-pending",
+  "nextCheckpoint": "verify_cpu_live_untouched_and_card_resize_then_gate_2_memory",
   "implementationOrderAuthority": "design.md",
   "statusAuthority": "status.json"
 }

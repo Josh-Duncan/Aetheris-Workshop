@@ -129,3 +129,21 @@ Prototype CPU measurements conflicted because different builds, chart states, ca
 The prototype contains useful evidence, but copying its classes risks reintroducing history/live coupling, invalid providers, stale launch procedures, and fixed-layout assumptions.
 
 **Rule:** rebuild from the current design and use this file to avoid known failures. Historical source is reference material, not a component library.
+
+## 21. @State on a class reference does not observe @Published changes
+
+`@State` is designed for value types. When applied to a class reference (such as an `ObservableObject`), `@State` only triggers view re-renders when the reference itself is reassigned — not when the object's `@Published` properties change. A live model that publishes updates on a timer will silently fail to update the UI if the view owns it via `@State`.
+
+**Rule:** use `@StateObject` (to own) or `@ObservedObject` (to observe) for `ObservableObject` instances in SwiftUI views. Reserve `@State` for value types whose identity is the value itself.
+
+## 22. Factory functions that snapshot state are not reactive
+
+A static factory like `LiveMetricCard.cpu(_ model:)` that reads `model.reading` at construction time and embeds it in a config struct captures a single snapshot. Even if the containing view re-renders, the card struct holds stale values unless the factory is called again.
+
+**Rule:** either make the factory return a view that observes the model (via `@ObservedObject`), or ensure the caller re-invokes the factory on every body evaluation by wiring the model through `@StateObject`/`@ObservedObject` so SwiftUI re-evaluates the body.
+
+## 23. Unit strings must not render for unavailable values
+
+Displaying a unit next to `N/A` (e.g. `N/A%`) is semantically wrong — the unit belongs to a measured quantity, not to an absent one. The card must conditionally render the unit based on `MetricState`.
+
+**Rule:** always pair availability state with conditional unit rendering in the card's presentation contract.

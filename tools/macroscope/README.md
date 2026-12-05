@@ -1,46 +1,27 @@
 # Macroscope
 
-Macroscope is a standalone native macOS system monitor being rebuilt from a retired prototype.
+Standalone native macOS 27+ monitoring application in `Aetheris-Workshop/tools/macroscope/`, branch `macroscope`.
 
 ## Current state
 
-The implementation reset is authorized. This package defines the clean starting contract; it does **not** prove that the source tree has already been deleted, rebuilt, compiled, tested, or launched. Read `status.json` for the observed state.
-
-## Product direction
-
-The rebuild is real-time first:
-
-1. deterministic native app and verified build identity;
-2. reusable cards that reflow and change information density with window geometry;
-3. trustworthy live CPU, memory, thermal, GPU, fan/temperature, disk, and network telemetry;
-4. human acceptance of live behavior and continuous resizing;
-5. history and graphs only after the live layer is proven;
-6. persistence and external query surfaces later.
-
-Graph time ranges affect historical visualization only. They never control live collection or current-value publication.
-
-## Project boundary
-
-All authoritative project content belongs under:
-
-```text
-Aetheris-Workshop/tools/macroscope/
-```
-
-Disposable build products may live elsewhere, but external directories are never project state.
+Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live CPU are implemented. Root cause of `N/A` persistence (`@State` on `ObservableObject`) has been fixed by changing to `@StateObject`. `N/A%` formatting corrected to `N/A` (unit hidden when unavailable). All 17 tests pass. Native build succeeds. **Human acceptance remains pending** — Josh must verify CPU transitions from `N/A` to a real percentage without interaction and that the card remains readable on resize. See `status.json` for evidence.
 
 ## Orientation
 
-- `AGENTS.md` — coding-agent operating contract
-- `status.json` — current observed state and validation evidence
-- `design.md` — product requirements and architecture
-- `LESSONS.md` — durable prototype findings and failure modes
-- `bootstrap.json` — machine-readable orientation
+Read `bootstrap.json`, then follow its read order. `design.md` owns architecture; `AGENTS.md` agent behavior; `status.json` observed state; `LESSONS.md` durable lessons.
 
-## Build, test, and run
+## Proven commands (agent-reported for Gate 1)
 
-No commands are advertised yet. After the reset branch is inspected and a clean native scaffold is proven, record exact successful commands in `status.json`; only then add them here.
+From this project root:
 
-## Evidence rule
+```sh
+swift build
+swift test
+xcodebuild build -project Macroscope.xcodeproj -scheme Macroscope -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/macroscope-xcode-build
+```
 
-Passing tests and a successful build are necessary but not sufficient. Claims about live telemetry, reflow, clipping, value stability, or graph behavior require observation of the exact freshly built application instance.
+Agent-reported native app path: `/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app`. Always terminate stale Macroscope processes and verify the running executable path before GUI acceptance.
+
+## Next
+
+Human acceptance: confirm CPU transitions from `N/A` to a measured percentage automatically, remains live, and card resizes cleanly. Then add Memory in Gate 2. No graphs/history yet.

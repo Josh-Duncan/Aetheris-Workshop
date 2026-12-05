@@ -47,24 +47,9 @@ Before editing source on a reset branch:
 
 ## Required implementation sequence
 
-The sequence in `design.md` is a product gate, not a suggestion:
+The authoritative gate definitions and ordering live **only** in `design.md`, section 9. Do not maintain a second enumerated gate sequence here.
 
-1. deterministic native application scaffold and build identity;
-2. reusable, dynamically resizing live-card shell;
-3. live CPU;
-4. live memory with explicit semantics;
-5. live thermal state;
-6. GPU only after source semantics are understood;
-7. fan RPM and actual temperature only through validated capabilities;
-8. disk rebuilt and independently validated;
-9. network rebuilt and independently validated;
-10. human acceptance of every desired live metric and resize behavior;
-11. history subsystem;
-12. graphs inside the same cards;
-13. graph range controls;
-14. persistence and supported external access later.
-
-Do not implement history, charts, graph ranges, SQLite, export, or external APIs before the preceding gates are satisfied.
+Before implementing a gate, read that section and the observed current state in `status.json`. Complete the current gate's evidence and human acceptance requirements before advancing. Gate 1 combines the reusable live-card component and live CPU; Gate 2 reuses the same component for Memory. History, graphs, graph ranges, persistence, and external interfaces remain deferred until their prerequisites are met.
 
 ## Live-state independence
 

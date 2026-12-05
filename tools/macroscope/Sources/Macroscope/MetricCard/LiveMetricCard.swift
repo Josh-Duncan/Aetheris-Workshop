@@ -1,0 +1,155 @@
+import SwiftUI
+
+/// The availability state of a metric card.
+enum MetricState: Sendable {
+    /// A valid current value is available.
+    case active
+    /// No value is available yet (e.g. first sample not yet computed).
+    case unavailable
+}
+
+/// Configuration for a LiveMetricCard.
+///
+/// The card is a reusable, geometry-aware SwiftUI component that presents a
+/// single metric value with a title, unit, and optional secondary detail.
+struct LiveMetricCardConfiguration {
+    let title: String
+    let value: String
+    let unit: String
+    let accentColor: Color
+    let state: MetricState
+    let secondaryDetail: String?
+    let futureContent: (() -> AnyView)?
+
+
+
+    init(
+        title: String,
+        value: String,
+        unit: String,
+        accentColor: Color = .blue,
+        state: MetricState = .active,
+        secondaryDetail: String? = nil,
+        futureContent: (() -> AnyView)? = nil
+    ) {
+        self.title = title
+        self.value = value
+        self.unit = unit
+        self.accentColor = accentColor
+        self.state = state
+        self.secondaryDetail = secondaryDetail
+        self.futureContent = futureContent
+    }
+}
+
+/// A reusable, dynamically resizing metric-card component.
+///
+/// Key layout properties:
+/// - Monospaced digits ensure stable numeric alignment across digit transitions.
+/// - No fixed dimensions; the card uses flexible layouts.
+/// - State-aware: switches between real value and "N/A" without footprint change.
+struct LiveMetricCard: View {
+    let config: LiveMetricCardConfiguration
+
+    var body: some View {
+        VStack(spacing: 4) {
+            titleView
+            Spacer(minLength: 6)
+            valueRow
+            Spacer(minLength: 4)
+            if let detail = config.secondaryDetail {
+                Text(detail)
+                    .font(.system(size: 10, weight: .regular, design: .monospaced))
+                    .foregroundColor(.secondary)
+            }
+            if let content = config.futureContent {
+                Spacer(minLength: 6)
+                content()
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color(NSColor.windowBackgroundColor).opacity(0.6))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(config.accentColor.opacity(0.35), lineWidth: 1)
+                }
+        }
+    }
+
+    private var titleView: some View {
+        Text(config.title)
+            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+            .foregroundColor(.secondary)
+            .tracking(0.08)
+    }
+
+    private var valueRow: some View {
+        HStack(spacing: 3) {
+            Text(config.value)
+                .font(.system(size: 28, weight: .bold, design: .monospaced))
+                .foregroundColor(
+                    config.state == .unavailable ? .secondary : config.accentColor
+                )
+            if config.state == .active {
+                Text(config.unit)
+                    .font(.system(size: 26, weight: .regular, design: .monospaced))
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
+// MARK: - Convenience factories
+
+extension LiveMetricCard {
+    /// Creates a CPU metric card bound to a CPUModel.
+    static func cpu(_ model: CPUModel) -> LiveMetricCard {
+        let isAvailable = model.reading.isAvailable
+        let value: String
+        if isAvailable, let util = model.reading.utilization {
+            value = String(format: "%.1f", util)
+        } else {
+            value = "N/A"
+        }
+        return LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "CPU",
+                value: value,
+                unit: "%",
+                accentColor: .cyan,
+                state: isAvailable ? .active : .unavailable,
+                secondaryDetail: "aggregate host"
+            )
+        )
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    VStack(spacing: 16) {
+        LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "CPU", value: "N/A", unit: "%",
+                accentColor: .cyan, state: .unavailable, secondaryDetail: "initializing"
+            )
+        )
+        LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "CPU", value: "7.4", unit: "%",
+                accentColor: .cyan, state: .active, secondaryDetail: "4 logical processors"
+            )
+        )
+        LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Memory", value: "12.8", unit: "GB",
+                accentColor: .purple, state: .active, secondaryDetail: "of 24 GB physical"
+            )
+        )
+    }
+    .padding()
+}

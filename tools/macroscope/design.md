@@ -8,7 +8,7 @@ The rebuild exists because the prototype repeatedly passed builds and tests whil
 
 ## 2. Platform and project boundary
 
-- Native Swift application for Apple Silicon macOS; the exact deployment target must be confirmed by the clean scaffold.
+- Native Swift application for Apple Silicon, targeting **macOS 27.0 or newer**. Xcode target, test target, package manifest (if present), effective build settings, and built app metadata must agree.
 - SwiftUI for composition, with AppKit where required for precise window and launch behavior.
 - Swift Charts may be introduced only after the live layer is complete and accepted.
 - All authoritative files live below `Aetheris-Workshop/tools/macroscope/`.

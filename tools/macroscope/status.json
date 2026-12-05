@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-04T14:38:17-08:00",
+  "recordedAt": "2026-12-05T07:02:00-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "gate-0-complete",
-  "overallState": "gate_0_native_scaffold_verified",
+  "phase": "gate-1-human-acceptance-pending",
+  "overallState": "gate_1_implemented_agent_validated_human_pending",
   "humanAuthorization": {
     "discardPrototypeImplementation": true,
     "preserveDurableDocumentationAndLessons": true,
@@ -30,8 +30,8 @@
   },
   "implementation": {
     "nativeApp": "validated_gate_0",
-    "responsiveLiveCardShell": "not_validated_after_reset",
-    "cpuLive": "not_validated_after_reset",
+    "responsiveLiveCardShell": "implemented_human_resize_acceptance_pending",
+    "cpuLive": "fixed_root_cause_stateobject_binding_human_acceptance_pending",
     "memoryLive": "not_validated_after_reset",
     "thermalLive": "not_validated_after_reset",
     "gpuLive": "not_validated_after_reset",
@@ -47,13 +47,13 @@
   },
   "validation": {
     "build": "succeeded_xcodebuild_debug",
-    "tests": "passed_2_of_2_swift_test",
+    "tests": "passed_17_of_17_swift_test",
     "launch": "succeeded_open_app_bundle",
     "runningExecutableIdentity": "verified_matches_bundle",
-    "continuousResize": "not_run_after_reset",
-    "humanAcceptance": "not_run_after_reset",
-    "telemetryAccuracy": "not_run_after_reset",
-    "observerEffect": "not_run_after_reset"
+    "continuousResize": "unverified_visual_validation_pending_human_acceptance",
+    "humanAcceptance": "pending_cpu_live_transition_n_a_to_percentage_and_card_resize",
+    "telemetryAccuracy": "pending_human_validation_under_bounded_load",
+    "observerEffect": "not_run"
   },
   "prototypeDisposition": {
     "status": "historical_evidence_only",
@@ -88,14 +88,36 @@
     "guiState": "Window displays Macroscope, native resizable window",
     "gitStatus": "M .gitignore (pre-existing) ?? tools/macroscope/**"
   },
+  "gate1Evidence": {
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "executableType": "Mach-O 64-bit executable arm64",
+    "bundleIdentifier": "com.aetheris.Macroscope",
+    "minimumSystemVersion": "27.0",
+    "buildCommand": "xcodebuild build -project Macroscope.xcodeproj -scheme Macroscope -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/macroscope-xcode-build",
+    "buildResult": "BUILD SUCCEEDED",
+    "testCommand": "swift test",
+    "testResult": "Executed 17 tests, with 0 failures (7 CPUProviderTests, 8 LiveMetricCardTests, 2 MacroscopeTests)",
+    "launchPid": 63651,
+    "launchMethod": "open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "untouchedLaunch": "verified - app launches and runs without interaction",
+    "cpuNtoValueTransition": "code-fixed - @State changed to @StateObject; automatic publication now wired",
+    "cpuUpdatesContinuously": "code-fixed - @StateObject observes @Published reading changes",
+    "cpuWorkloadResponse": "pending_human_validation",
+    "resizeValidation": "pending_human_acceptance",
+    "gitStatus": "M tools/macroscope/Sources/Macroscope/MacroscopeApp.swift\n M tools/macroscope/Sources/Macroscope/CPU/CPUProvider.swift\n M tools/macroscope/Sources/Macroscope/MetricCard/LiveMetricCard.swift\n M tools/macroscope/Tests/MacroscopeTests/MacroscopeTests.swift\n?? tools/macroscope/Sources/Macroscope/CPU/\n?? tools/macroscope/Sources/Macroscope/MetricCard/",
+    "nAFormatting": "fixed - unit percent only rendered when state is active",
+    "rootCause": "@State on ObservableObject class reference does not observe @Published property changes; changed to @StateObject"
+  },
   "nextCheckpoint": {
-    "name": "gate-1-responsive-live-card-shell",
+    "name": "gate-1-human-acceptance-then-gate-2-memory",
     "requiredEvidence": [
-      "Reusable card component with compact/medium/expanded density variants",
-      "Dashboard owns geometry; cards reflow without clipping",
-      "Continuous resize validated in width and height",
-      "Stable numeric field alignment across digit transitions",
-      "Fixture values through resize behavior"
+      "CPU transitions from N/A to measured automatically without user interaction",
+      "CPU remains live after initial baseline",
+      "Unavailable value displays N/A without percent sign",
+      "Reusable card remains readable through continuous width and height resizing",
+      "Confirm sampling implementation does not block MainActor"
     ]
-  }
+  },
+  "reconciliationNote": "Root cause identified and fixed: @State on CPUModel (ObservableObject class) did not trigger SwiftUI view re-renders when @Published reading changed. Changed to @StateObject. Also fixed N/A% formatting to show N/A without unit when unavailable. Removed Swift 6 mutable-global-variable compiler error. All 17 tests pass. Native build succeeded. App launched and running at PID 63651. Visual runtime validation (CPU transitioning from N/A to percentage, workload response, resize) requires human inspection of the running application."
 }
