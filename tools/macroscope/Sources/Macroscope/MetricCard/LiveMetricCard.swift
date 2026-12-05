@@ -126,6 +126,38 @@ extension LiveMetricCard {
             )
         )
     }
+
+    /// Creates a Memory metric card bound to a MemoryModel.
+    ///
+    /// Primary value: utilization percentage.
+    /// Secondary detail: used / total in decimal GB (SI units, 1 GB = 10^9 bytes).
+    static func memory(_ model: MemoryModel) -> LiveMetricCard {
+        let isAvailable = model.reading.isAvailable
+        let value: String
+        let secondaryDetail: String?
+        if isAvailable,
+           let util = model.reading.utilizationPercent,
+           let used = model.reading.usedBytes,
+           let total = model.reading.totalBytes {
+            value = String(format: "%.1f", util)
+            let usedGB = Double(used) / 1_000_000_000.0
+            let totalGB = Double(total) / 1_000_000_000.0
+            secondaryDetail = String(format: "%.1f GB / %.1f GB", usedGB, totalGB)
+        } else {
+            value = "N/A"
+            secondaryDetail = nil
+        }
+        return LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Memory",
+                value: value,
+                unit: "%",
+                accentColor: .purple,
+                state: isAvailable ? .active : .unavailable,
+                secondaryDetail: secondaryDetail
+            )
+        )
+    }
 }
 
 // MARK: - Preview

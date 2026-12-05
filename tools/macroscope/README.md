@@ -4,7 +4,7 @@ Standalone native macOS 27+ monitoring application in `Aetheris-Workshop/tools/m
 
 ## Current state
 
-Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live CPU are implemented. Root cause of `N/A` persistence (`@State` on `ObservableObject`) has been fixed by changing to `@StateObject`. `N/A%` formatting corrected to `N/A` (unit hidden when unavailable). All 17 tests pass. Native build succeeds. **Human acceptance remains pending** — Josh must verify CPU transitions from `N/A` to a real percentage without interaction and that the card remains readable on resize. See `status.json` for evidence.
+Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live CPU are implemented. Gate 2 adds live Memory metric, reusing the same `LiveMetricCard` with purple accent and secondary detail (`used / total` in decimal GB). All 32 tests pass. Native build succeeds. **Gate 2 human acceptance is pending** — Josh must verify both CPU and Memory display real values, update automatically, and layout responds to resize. See `status.json` for evidence.
 
 ## Orientation
 
@@ -27,6 +27,20 @@ swift test
 
 Native app path: `/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app`. Always use `./scripts/build-and-launch.sh` to ensure build identity is verified before GUI acceptance.
 
+## Memory metric semantics
+
+- **Total**: physical RAM from `sysctl hw.memsize`
+- **Used**: `(active + wired) × pageSize` — pages definitively in use
+- **Utilization**: `used / total × 100`, clamped to [0, 100]%
+- Compressed pages are omitted because vm_stat categories overlap.
+- This is explicitly **NOT** claimed to equal Activity Monitor's "Memory Used".
+
+## Reopen command
+
+```sh
+open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app
+```
+
 ## Next
 
-Human acceptance: confirm CPU transitions from `N/A` to a measured percentage automatically, remains live, and card resizes cleanly. Then add Memory in Gate 2. No graphs/history yet.
+Human acceptance: confirm both CPU and Memory show real values, update automatically without interaction, and both cards remain readable on window resize. Then consider Gate 3 (Thermal). No graphs/history yet.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Macroscope",
-  "generatedAt": "2026-12-05T00:00:00-08:00",
+  "generatedAt": "2026-12-05T08:40:00-08:00",
   "projectRoot": "tools/macroscope",
   "components": [
     {
@@ -9,15 +9,21 @@
       "purpose": "SwiftUI @main application entry point; creates the WindowGroup that hosts ContentView.",
       "sourcePath": "Sources/Macroscope/App.swift",
       "testPath": null,
-      "dependencies": ["Sources/Macroscope/MacroscopeApp.swift"],
+      "dependencies": [
+        "Sources/Macroscope/MacroscopeApp.swift"
+      ],
       "utilities": []
     },
     {
       "id": "content-view",
-      "purpose": "Gate 1 ContentView; owns a @StateObject CPUModel and renders a single LiveMetricCard.cpu card. Window is freely resizable.",
+      "purpose": "Gate 2 ContentView; owns @StateObject CPUModel and MemoryModel, renders LiveMetricCard.cpu and LiveMetricCard.memory in a responsive HStack. Window is freely resizable.",
       "sourcePath": "Sources/Macroscope/MacroscopeApp.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
-      "dependencies": ["Sources/Macroscope/CPU/CPUModel.swift", "Sources/Macroscope/MetricCard/LiveMetricCard.swift"],
+      "dependencies": [
+        "Sources/Macroscope/CPU/CPUModel.swift",
+        "Sources/Macroscope/Memory/MemoryModel.swift",
+        "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
+      ],
       "utilities": []
     },
     {
@@ -25,7 +31,9 @@
       "purpose": "ObservableObject that owns a CPUProvider, samples it on a 500 ms MainActor timer, and publishes CPUReading via @Published.",
       "sourcePath": "Sources/Macroscope/CPU/CPUModel.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
-      "dependencies": ["Sources/Macroscope/CPU/CPUProvider.swift"],
+      "dependencies": [
+        "Sources/Macroscope/CPU/CPUProvider.swift"
+      ],
       "utilities": []
     },
     {
@@ -33,23 +41,76 @@
       "purpose": "Mach host_processor_info provider; computes aggregate host CPU utilization from per-processor CPU load counter deltas. Returns unavailable on first sample and on counter resets.",
       "sourcePath": "Sources/Macroscope/CPU/CPUProvider.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
-      "dependencies": ["Darwin", "os.log"],
+      "dependencies": [
+        "Darwin",
+        "os.log"
+      ],
       "utilities": []
     },
     {
       "id": "live-metric-card",
-      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment.",
+      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:) and memory(_:) factory methods.",
       "sourcePath": "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
-      "dependencies": ["SwiftUI"],
+      "dependencies": [
+        "SwiftUI"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "memory-provider",
+      "purpose": "Collects real system memory stats via host_statistics64(HOST_VM_INFO64) and sysctl(hw.memsize, hw.pagesize). Computes used=(active+wired)*pageSize and utilization%. Returns unavailable on first sample and on API failure.",
+      "sourcePath": "Sources/Macroscope/Memory/MemoryProvider.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Darwin",
+        "os.log"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "memory-model",
+      "purpose": "ObservableObject that owns a MemoryProvider, samples it on a 500 ms MainActor timer, and publishes MemoryReading via @Published.",
+      "sourcePath": "Sources/Macroscope/Memory/MemoryModel.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Sources/Macroscope/Memory/MemoryProvider.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "memory-provider",
+      "purpose": "Collects real system memory stats via host_statistics64(HOST_VM_INFO64) and sysctl(hw.memsize, hw.pagesize). Computes used=(active+wired)*pageSize and utilization%. Returns unavailable on first sample and on API failure.",
+      "sourcePath": "Sources/Macroscope/Memory/MemoryProvider.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Darwin",
+        "os.log"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "memory-model",
+      "purpose": "ObservableObject that owns a MemoryProvider, samples it on a 500 ms MainActor timer, and publishes MemoryReading via @Published.",
+      "sourcePath": "Sources/Macroscope/Memory/MemoryModel.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Sources/Macroscope/Memory/MemoryProvider.swift"
+      ],
       "utilities": []
     },
     {
       "id": "test-suite",
-      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, and LiveMetricCard state rendering.",
+      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, and LiveMetricCard state rendering for both CPU and Memory.",
       "sourcePath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "testPath": null,
-      "dependencies": ["Sources/Macroscope/CPU/CPUModel.swift", "Sources/Macroscope/CPU/CPUProvider.swift", "Sources/Macroscope/MetricCard/LiveMetricCard.swift"],
+      "dependencies": [
+        "Sources/Macroscope/CPU/CPUModel.swift",
+        "Sources/Macroscope/CPU/CPUProvider.swift",
+        "Sources/Macroscope/Memory/MemoryModel.swift",
+        "Sources/Macroscope/Memory/MemoryProvider.swift",
+        "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
+      ],
       "utilities": []
     }
   ]

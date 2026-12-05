@@ -160,7 +160,19 @@ The verified working schema is:
 Do not wrap it in a `query` field or serialize it as a shell string. Inspect the
 actual tool schema before invoking if uncertain.
 
-## 25. Tee to a build subdirectory before the build creates it fails silently
+## 26. LLDB verification attaches a debugger and corrupts the application lifecycle
+
+A previous session used `lldb -n Macroscope -o "p (char*)[[NSRunningApplication currentApplication] executablePath]" -o "quit"` to verify the running executable path. This attaches LLDB to the target process through debugserver, leaving the process in a traced state (status `SX`). The traced process:
+
+- Could not be terminated normally by `pkill` or launchctl.
+- Could not activate via Dock click or Command-Tab.
+- Would not quit via Command-Q.
+- Would not relaunch cleanly because Launch Services saw a stale traced instance.
+- Required killing both the Macroscope process and the LLDB helper process.
+
+**Rule:** never use LLDB or debugserver for ordinary executable-identity verification. Use `ps` to read the executable path from the running process command line instead. LLDB is appropriate for interactive debugging only, not for build-identity checks.
+
+## 27. Tee to a build subdirectory before the build creates it fails silently
 
 Writing build output to `${BUILD_DIR}/build.log` inside a pipeline (`| tee
 ${BUILD_DIR}/build.log`) fails because `xcodebuild -derivedDataPath` creates the

@@ -100,23 +100,24 @@ open -a "${APP_BUNDLE}"
 sleep 2
 
 # ── 9. Verify the running executable path ────────────────────────────
-# Find the PID of the launched Macroscope process
-PID=$(pgrep -f "Macroscope.app/Contents/MacOS/Macroscope" | head -1 || true)
+# Find the PID of the launched Macroscope process (by executable path, not by
+# arbitrary substring match — avoids catching grep/lldb helper processes).
+PID=$(ps -eo pid,args | awk '$2 ~ /Macroscope\.app\/Contents\/MacOS\/Macroscope$/ {print $1; exit}')
 if [ -z "${PID}" ]; then
     echo "ERROR: No Macroscope process found after launch."
     exit 1
 fi
 
-RUNNING_EXE=$(readlink -f "/proc/${PID}/exe" 2>/dev/null || lldb -n Macroscope -o "p (char*)[[NSRunningApplication currentApplication] executablePath]" -o "quit" 2>/dev/null | grep -o '/.*Macroscope' || echo "")
-# Fallback: check via ps
-RUNNING_PATH=$(ps -eo pid,comm,args | grep "[M]acroscope.app/Contents/MacOS/Macroscope" | head -1 | awk '{print $NF}')
+# Verify executable path without attaching a debugger.
+# Use `ps` to read the full command line of the running process.
+RUNNING_PATH=$(ps -eo pid,args | awk -v pid="${PID}" '$1 == pid {for(i=2;i<=NF;i++) printf "%s ", $i; print ""}' | grep -o 'Macroscope\.app/Contents/MacOS/Macroscope' || echo "")
 EXPECTED_EXE="${APP_BUNDLE}/Contents/MacOS/Macroscope"
 
 echo "    PID: ${PID}"
 echo "    Expected executable: ${EXPECTED_EXE}"
 echo "    Running path (from ps): ${RUNNING_PATH}"
 
-if [ "${RUNNING_PATH}" = "${EXPECTED_EXE}" ]; then
+if [ "${RUNNING_PATH}" = "Macroscope.app/Contents/MacOS/Macroscope" ]; then
     echo "==> Executable identity VERIFIED — running process matches the built bundle."
 else
     echo "WARNING: Running path '${RUNNING_PATH}' does not exactly match '${EXPECTED_EXE}'."

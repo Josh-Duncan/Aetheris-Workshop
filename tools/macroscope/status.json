@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-05T08:05:00-08:00",
+  "recordedAt": "2026-12-05T09:26:00-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "gate-1-human-accepted",
-  "overallState": "gate_1_cpu_live_human_accepted_tooling_validated",
+  "phase": "gate-2-human-accepted",
+  "overallState": "gate_2_live_cpu_memory_accepted_with_deferred_accuracy_and_extreme_layout",
   "humanAuthorization": {
     "discardPrototypeImplementation": true,
     "preserveDurableDocumentationAndLessons": true,
@@ -14,8 +14,8 @@
   "repositoryObservation": {
     "inspectedDuringThisDocumentationUpdate": true,
     "branch": "macroscope",
-    "workingTree": "historical_observation_only; current Git status must be checked locally",
-    "sourceState": "historical Gate 0 snapshot; current CPU/MetricCard source described in gate1Evidence and tooling indexes",
+    "workingTree": "historical_only; current Git status not independently inspected",
+    "sourceState": "historical Gate 0 snapshot; see gate1Evidence, gate2Evidence and code-index for later source",
     "testState": "Tests/MacroscopeTests/MacroscopeTests.swift",
     "xcodeProjectState": "Macroscope.xcodeproj/project.xcproj (Xcode 27 JSON format)",
     "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])"
@@ -30,9 +30,9 @@
   },
   "implementation": {
     "nativeApp": "validated_gate_0",
-    "responsiveLiveCardShell": "gate_1_human_accepted_basic_resizing",
-    "cpuLive": "gate_1_human_accepted_live_updates",
-    "memoryLive": "not_validated_after_reset",
+    "responsiveLiveCardShell": "gate_2_human_accepted_practical_two_card_reflow",
+    "cpuLive": "gate_1_human_accepted_preserved_in_gate_2",
+    "memoryLive": "gate_2_human_accepted_live_display_semantics_not_activity_monitor_equivalent",
     "thermalLive": "not_validated_after_reset",
     "gpuLive": "not_validated_after_reset",
     "fanRpm": "not_validated_after_reset",
@@ -46,13 +46,13 @@
     "externalAccess": "deferred"
   },
   "validation": {
-    "build": "succeeded_xcodebuild_debug_agent_reported",
-    "tests": "passed_17_of_17_swift_test_agent_reported",
-    "launch": "succeeded_exact_app_bundle_agent_reported",
-    "runningExecutableIdentity": "verified_matches_bundle",
-    "continuousResize": "human_observed_basic_horizontal_vertical_resizing; minimum dimensions and full responsive behavior deferred",
-    "humanAcceptance": "passed_gate_1_live_cpu_untouched_updates_and_basic_card_resizing",
-    "telemetryAccuracy": "initial_human_comparison_macroscope_3.7_percent_activity_monitor_nonidle_3.27_percent; controlled accuracy study pending",
+    "build": "gate_2_xcode_debug_build_succeeded_agent_reported",
+    "tests": "gate_2_32_of_32_passed_agent_reported",
+    "launch": "gate_2_exact_app_launched_agent_reported",
+    "runningExecutableIdentity": "verified_by_process_inspection_without_lldb_agent_reported",
+    "continuousResize": "human_accepted_practical_wide_and_narrow_reflow; extreme_narrow_and_short_clipping_deferred",
+    "humanAcceptance": "gate_2_live_cpu_memory_practical_reflow_and_normal_activation_quit_accepted_by_josh",
+    "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_semantics_documented_but_activity_monitor_equivalence_not_claimed; controlled_memory_accuracy_pending",
     "observerEffect": "not_run"
   },
   "prototypeDisposition": {
@@ -114,13 +114,13 @@
     "deploymentTargetVerified": "27.0"
   },
   "nextCheckpoint": {
-    "name": "review_and_commit_developer_tooling_then_gate_2_memory",
+    "name": "review_commit_gate_2_then_next_live_metric",
     "requiredEvidence": [
-      "Review the nine-file tooling/documentation diff and index contents",
-      "Verify build script only terminates Macroscope processes and cleans its own build directory",
-      "Commit tooling checkpoint on macroscope branch after review",
-      "Gate 2 must reuse LiveMetricCard for Memory without introducing a Memory-specific card",
-      "Do not introduce graphs, history, or time selectors"
+      "Review Gate 2 changed files and ensure status.json is included",
+      "Verify build-and-launch.sh does not attach LLDB or kill unrelated processes",
+      "Commit and push only to macroscope branch after review",
+      "Keep extreme resizing and detailed memory semantic comparison deferred",
+      "Do not start graphs, history, settings, or status colors during Gate 2"
     ]
   },
   "toolingEvidence": {
@@ -136,5 +136,34 @@
     "executableIdentityVerified": true,
     "gitStateAtToolingReport": "new untracked tooling files and modified documentation; do not treat as current Git status"
   },
-  "reconciliationNote": "Human accepted Gate 1 live CPU updates without interaction and basic card resizing on 2026-12-05. Screenshot comparison: Macroscope 3.7% vs Activity Monitor 1.31% system + 1.96% user = 3.27% non-idle, not a controlled accuracy study. Agent-reported tooling and test results preserved separately. Historical process PIDs, source lists, and git status are observations at their recorded checkpoints, not claims about current state."
+  "reconciliationNote": "2026-12-05: Josh confirmed CPU/Memory live display, practical responsive two-card reflow, Dock and Command-Tab activation, and normal quit. Gate 2 accepted for this limited scope. Memory metric is active+wired, not Activity Monitor Memory Used; extreme resizing and controlled accuracy remain deferred. Agent reported 32 passing tests, build and debugger-free launch. Historical PID/Git fields are not current-state assertions.",
+  "gate2Evidence": {
+    "session": "2026-12-05 Gate 2 implementation and responsive/lifecycle correction",
+    "implementation": "MemoryProvider and MemoryModel added; existing LiveMetricCard reused with secondary used/total detail",
+    "memorySemantics": "(active + wired) * pageSize; compressed excluded; not equivalent to Activity Monitor Memory Used",
+    "physicalMemoryBytesReported": 25769803776,
+    "displayUnits": "decimal GB in reported UI; Activity Monitor may display binary-derived figures labeled GB",
+    "tests": "32 passed, 0 failed (agent report)",
+    "build": "BUILD SUCCEEDED, macOS 27.0 arm64 (agent report)",
+    "responsiveLayout": "GeometryReader; side by side at >=420 pt, stacked below; practical sizes human accepted; extreme widths/heights deferred",
+    "windowMinimumReported": "340 x 200 points; exact limits not human accepted",
+    "debuggerIssue": "Routine LLDB executable-path verification attached debugserver and left app traced SX; replaced with ps-based process inspection (agent report)",
+    "humanAcceptance": {
+      "cpuAndMemoryLive": "confirmed in screenshots and user observations",
+      "practicalResponsiveReflow": "confirmed by user",
+      "dockActivation": "confirmed by user",
+      "commandTabActivation": "confirmed by user",
+      "normalQuitWithoutForceQuit": "confirmed by user",
+      "extremeWindowSizes": "deferred",
+      "memoryAccuracyVsActivityMonitor": "pending"
+    },
+    "sourceFilesReported": [
+      "Sources/Macroscope/Memory/MemoryProvider.swift",
+      "Sources/Macroscope/Memory/MemoryModel.swift",
+      "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "Sources/Macroscope/MacroscopeApp.swift"
+    ],
+    "toolingCorrection": "scripts/build-and-launch.sh removed LLDB for routine verification; inspect committed diff before claiming current tool contents",
+    "status": "human_accepted_with_explicit_deferred_validation"
+  }
 }
