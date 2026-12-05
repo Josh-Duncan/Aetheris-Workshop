@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "project": "Macroscope",
+  "generatedAt": "2026-12-05T00:00:00-08:00",
+  "projectRoot": "tools/macroscope",
+  "components": [
+    {
+      "id": "app-entry-point",
+      "purpose": "SwiftUI @main application entry point; creates the WindowGroup that hosts ContentView.",
+      "sourcePath": "Sources/Macroscope/App.swift",
+      "testPath": null,
+      "dependencies": ["Sources/Macroscope/MacroscopeApp.swift"],
+      "utilities": []
+    },
+    {
+      "id": "content-view",
+      "purpose": "Gate 1 ContentView; owns a @StateObject CPUModel and renders a single LiveMetricCard.cpu card. Window is freely resizable.",
+      "sourcePath": "Sources/Macroscope/MacroscopeApp.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": ["Sources/Macroscope/CPU/CPUModel.swift", "Sources/Macroscope/MetricCard/LiveMetricCard.swift"],
+      "utilities": []
+    },
+    {
+      "id": "cpu-model",
+      "purpose": "ObservableObject that owns a CPUProvider, samples it on a 500 ms MainActor timer, and publishes CPUReading via @Published.",
+      "sourcePath": "Sources/Macroscope/CPU/CPUModel.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": ["Sources/Macroscope/CPU/CPUProvider.swift"],
+      "utilities": []
+    },
+    {
+      "id": "cpu-provider",
+      "purpose": "Mach host_processor_info provider; computes aggregate host CPU utilization from per-processor CPU load counter deltas. Returns unavailable on first sample and on counter resets.",
+      "sourcePath": "Sources/Macroscope/CPU/CPUProvider.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": ["Darwin", "os.log"],
+      "utilities": []
+    },
+    {
+      "id": "live-metric-card",
+      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment.",
+      "sourcePath": "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": ["SwiftUI"],
+      "utilities": []
+    },
+    {
+      "id": "test-suite",
+      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, and LiveMetricCard state rendering.",
+      "sourcePath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "testPath": null,
+      "dependencies": ["Sources/Macroscope/CPU/CPUModel.swift", "Sources/Macroscope/CPU/CPUProvider.swift", "Sources/Macroscope/MetricCard/LiveMetricCard.swift"],
+      "utilities": []
+    }
+  ]
+}

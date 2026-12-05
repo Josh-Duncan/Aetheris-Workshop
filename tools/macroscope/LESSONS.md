@@ -144,6 +144,33 @@ A static factory like `LiveMetricCard.cpu(_ model:)` that reads `model.reading` 
 
 ## 23. Unit strings must not render for unavailable values
 
+## 24. run_commands accepts an array of command strings, not a JSON query
+
+A previous session repeatedly failed because `run_commands` was invoked with a
+`query` parameter or a serialized JSON array instead of the correct schema.
+The verified working schema is:
+
+```json
+{
+  "commands": ["pwd"]
+}
+```
+
+**Rule:** always pass commands as a plain JSON array under the `commands` key.
+Do not wrap it in a `query` field or serialize it as a shell string. Inspect the
+actual tool schema before invoking if uncertain.
+
+## 25. Tee to a build subdirectory before the build creates it fails silently
+
+Writing build output to `${BUILD_DIR}/build.log` inside a pipeline (`| tee
+${BUILD_DIR}/build.log`) fails because `xcodebuild -derivedDataPath` creates the
+build directory as a side effect of the build — it does not exist at pipeline
+setup time. The `tee` command returns a non-zero exit status, which kills the
+pipeline under `set -e`, even though `xcodebuild` itself may have succeeded.
+
+**Rule:** redirect build output to a temp path (`/tmp/...`) first, then copy it
+into the build directory after `xcodebuild` completes and the directory exists.
+
 Displaying a unit next to `N/A` (e.g. `N/A%`) is semantically wrong — the unit belongs to a measured quantity, not to an absent one. The card must conditionally render the unit based on `MetricState`.
 
 **Rule:** always pair availability state with conditional unit rendering in the card's presentation contract.

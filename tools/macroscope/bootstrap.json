@@ -5,12 +5,16 @@
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
   "orientation": {
     "agentInstructions": "AGENTS.md",
+    "codeIndex": "code-index.json",
+    "toolIndex": "tool-index.json",
     "status": "status.json",
     "design": "design.md",
     "lessons": "LESSONS.md",
     "readme": "README.md"
   },
   "readOrder": [
+    "code-index.json",
+    "tool-index.json",
     "AGENTS.md",
     "status.json",
     "design.md",

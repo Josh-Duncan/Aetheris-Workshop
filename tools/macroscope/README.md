@@ -8,19 +8,24 @@ Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live C
 
 ## Orientation
 
-Read `bootstrap.json`, then follow its read order. `design.md` owns architecture; `AGENTS.md` agent behavior; `status.json` observed state; `LESSONS.md` durable lessons.
+Read `bootstrap.json`, then follow its read order. Consult `code-index.json` before searching source files and `tool-index.json` before creating utilities. `design.md` owns architecture; `AGENTS.md` agent behavior; `status.json` observed state; `LESSONS.md` durable lessons.
 
-## Proven commands (agent-reported for Gate 1)
+## Proven commands (validated this session)
 
-From this project root:
+From `tools/macroscope/`:
 
 ```sh
-swift build
+# Run the full test suite
 swift test
-xcodebuild build -project Macroscope.xcodeproj -scheme Macroscope -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/macroscope-xcode-build
+
+# Validate all indexed source/test/tool paths exist
+./scripts/validate-paths.sh
+
+# Clean build, launch, and verify executable identity
+./scripts/build-and-launch.sh
 ```
 
-Agent-reported native app path: `/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app`. Always terminate stale Macroscope processes and verify the running executable path before GUI acceptance.
+Native app path: `/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app`. Always use `./scripts/build-and-launch.sh` to ensure build identity is verified before GUI acceptance.
 
 ## Next
 

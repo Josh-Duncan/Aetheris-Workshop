@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "project": "Macroscope",
+  "generatedAt": "2026-12-05T00:00:00-08:00",
+  "projectRoot": "tools/macroscope",
+  "tools": [
+    {
+      "id": "build-and-launch",
+      "purpose": "Terminate stale Macroscope processes, clean canonical build output, build the native Xcode target, verify BUILD SUCCEEDED, verify .app exists, verify macOS deployment target 27.0, launch the exact app bundle, verify running executable path, and report PID.",
+      "path": "scripts/build-and-launch.sh",
+      "invocation": "./scripts/build-and-launch.sh",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "Build log to stdout/stderr",
+        "App bundle at /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+        "Running PID reported to stdout",
+        "Running executable path verified against bundle",
+        "Exit code 0 on success, non-zero on failure"
+      ],
+      "lastValidated": "2026-12-05T07:56:00-08:00",
+      "validatedBehavior": "build-succeeded, app-launched, PID-verified, deployment-target-27.0-verified"
+    },
+    {
+      "id": "validate-paths",
+      "purpose": "Validate that all source, test, and tooling paths indexed in code-index.json and tool-index.json exist on the filesystem.",
+      "path": "scripts/validate-paths.sh",
+      "invocation": "./scripts/validate-paths.sh",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "List of checked paths with EXISTS/MISSING status",
+        "Exit code 0 if all paths exist, 1 if any are missing"
+      ],
+      "lastValidated": "2026-12-05T07:56:00-08:00",
+      "validatedBehavior": "all-22-paths-exist"
+    }
+  ]
+}

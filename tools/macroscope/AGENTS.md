@@ -7,11 +7,13 @@ This file is the operating contract for every human or coding agent working on M
 Read in this order:
 
 1. `bootstrap.json`
-2. `AGENTS.md`
-3. `status.json`
-4. `design.md`
-5. `LESSONS.md`
-6. `README.md`
+2. `code-index.json` — navigation index for all source and test components
+3. `tool-index.json` — index of proven developer utilities
+4. `AGENTS.md`
+5. `status.json`
+6. `design.md`
+7. `LESSONS.md`
+8. `README.md`
 
 Authority order:
 
@@ -131,6 +133,19 @@ Architecture belongs in `design.md`; observed state belongs in `status.json`; du
 - Do not weaken tests to obtain a green result.
 - Do not mark unrelated work validated.
 - Do not add build/run commands to `README.md` until they have succeeded against the current reset implementation.
+
+## Index maintenance
+
+Future agents **must**:
+
+1. Read `bootstrap.json` first, then `code-index.json` before searching source files.
+2. Read `tool-index.json` before creating any new utility or script.
+3. Reuse proven tooling from `tool-index.json` rather than reinventing it.
+4. Update `code-index.json` when source or test files move, are renamed, or are removed.
+5. Update `tool-index.json` when tools are created, renamed, or deprecated.
+6. Validate indexed paths (run `./scripts/validate-paths.sh`) before reporting completion.
+
+Do not create competing authority documents. `design.md` remains the sole architecture authority. `status.json` remains observed state/evidence only.
 
 ## Session completion report
 

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-05T07:02:00-08:00",
+  "recordedAt": "2026-12-05T08:05:00-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "gate-1-human-acceptance-pending",
-  "overallState": "gate_1_implemented_agent_validated_human_pending",
+  "phase": "gate-1-human-accepted",
+  "overallState": "gate_1_cpu_live_human_accepted_tooling_validated",
   "humanAuthorization": {
     "discardPrototypeImplementation": true,
     "preserveDurableDocumentationAndLessons": true,
@@ -14,8 +14,8 @@
   "repositoryObservation": {
     "inspectedDuringThisDocumentationUpdate": true,
     "branch": "macroscope",
-    "workingTree": "clean_except_macroscope_additions",
-    "sourceState": "Sources/Macroscope/App.swift, Sources/Macroscope/MacroscopeApp.swift",
+    "workingTree": "historical_observation_only; current Git status must be checked locally",
+    "sourceState": "historical Gate 0 snapshot; current CPU/MetricCard source described in gate1Evidence and tooling indexes",
     "testState": "Tests/MacroscopeTests/MacroscopeTests.swift",
     "xcodeProjectState": "Macroscope.xcodeproj/project.xcproj (Xcode 27 JSON format)",
     "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])"
@@ -30,8 +30,8 @@
   },
   "implementation": {
     "nativeApp": "validated_gate_0",
-    "responsiveLiveCardShell": "implemented_human_resize_acceptance_pending",
-    "cpuLive": "fixed_root_cause_stateobject_binding_human_acceptance_pending",
+    "responsiveLiveCardShell": "gate_1_human_accepted_basic_resizing",
+    "cpuLive": "gate_1_human_accepted_live_updates",
     "memoryLive": "not_validated_after_reset",
     "thermalLive": "not_validated_after_reset",
     "gpuLive": "not_validated_after_reset",
@@ -46,13 +46,13 @@
     "externalAccess": "deferred"
   },
   "validation": {
-    "build": "succeeded_xcodebuild_debug",
-    "tests": "passed_17_of_17_swift_test",
-    "launch": "succeeded_open_app_bundle",
+    "build": "succeeded_xcodebuild_debug_agent_reported",
+    "tests": "passed_17_of_17_swift_test_agent_reported",
+    "launch": "succeeded_exact_app_bundle_agent_reported",
     "runningExecutableIdentity": "verified_matches_bundle",
-    "continuousResize": "unverified_visual_validation_pending_human_acceptance",
-    "humanAcceptance": "pending_cpu_live_transition_n_a_to_percentage_and_card_resize",
-    "telemetryAccuracy": "pending_human_validation_under_bounded_load",
+    "continuousResize": "human_observed_basic_horizontal_vertical_resizing; minimum dimensions and full responsive behavior deferred",
+    "humanAcceptance": "passed_gate_1_live_cpu_untouched_updates_and_basic_card_resizing",
+    "telemetryAccuracy": "initial_human_comparison_macroscope_3.7_percent_activity_monitor_nonidle_3.27_percent; controlled accuracy study pending",
     "observerEffect": "not_run"
   },
   "prototypeDisposition": {
@@ -94,30 +94,47 @@
     "executableType": "Mach-O 64-bit executable arm64",
     "bundleIdentifier": "com.aetheris.Macroscope",
     "minimumSystemVersion": "27.0",
-    "buildCommand": "xcodebuild build -project Macroscope.xcodeproj -scheme Macroscope -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/macroscope-xcode-build",
+    "buildCommand": "xcodebuild build -project Macroscope.xcodeproj -scheme Macroscope -configuration Debug -destination platform=macOS -derivedDataPath /tmp/macroscope-xcode-build",
     "buildResult": "BUILD SUCCEEDED",
     "testCommand": "swift test",
-    "testResult": "Executed 17 tests, with 0 failures (7 CPUProviderTests, 8 LiveMetricCardTests, 2 MacroscopeTests)",
-    "launchPid": 63651,
-    "launchMethod": "open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
-    "untouchedLaunch": "verified - app launches and runs without interaction",
-    "cpuNtoValueTransition": "code-fixed - @State changed to @StateObject; automatic publication now wired",
-    "cpuUpdatesContinuously": "code-fixed - @StateObject observes @Published reading changes",
-    "cpuWorkloadResponse": "pending_human_validation",
-    "resizeValidation": "pending_human_acceptance",
-    "gitStatus": "M tools/macroscope/Sources/Macroscope/MacroscopeApp.swift\n M tools/macroscope/Sources/Macroscope/CPU/CPUProvider.swift\n M tools/macroscope/Sources/Macroscope/MetricCard/LiveMetricCard.swift\n M tools/macroscope/Tests/MacroscopeTests/MacroscopeTests.swift\n?? tools/macroscope/Sources/Macroscope/CPU/\n?? tools/macroscope/Sources/Macroscope/MetricCard/",
-    "nAFormatting": "fixed - unit percent only rendered when state is active",
-    "rootCause": "@State on ObservableObject class reference does not observe @Published property changes; changed to @StateObject"
+    "testResult": "Executed 17 tests, 0 failures (agent-reported)",
+    "launchPid": 44538,
+    "launchMethod": "./scripts/build-and-launch.sh (agent reported)",
+    "untouchedLaunch": "verified - no user interaction required",
+    "cpuNtoValueTransition": "human observed measured CPU after initial N/A; precise transition timing not measured",
+    "cpuUpdatesContinuously": "human confirmed repeated updates without interaction at approximately 500ms",
+    "cpuWorkloadResponse": "not independently human-validated in current clean rebuild",
+    "resizeValidation": "human observed usable tall/narrow and wide/short window states; continuous resize and minimum dimensions not fully accepted",
+    "gitStatus": "M tools/macroscope/Sources/Macroscope/MacroscopeApp.swift\n M tools/macroscope/Tests/MacroscopeTests/MacroscopeTests.swift\n?? tools/macroscope/Sources/Macroscope/CPU/\n?? tools/macroscope/Sources/Macroscope/MetricCard/",
+    "nAFormatting": "corrected: unavailable N/A has no percent sign (agent-reported fix)",
+    "rootCause": "ObservableObject held in @State rather than @StateObject; corrected; user subsequently observed live updates",
+    "buildScriptPath": "tools/macroscope/scripts/build-and-launch.sh",
+    "validateScriptPath": "tools/macroscope/scripts/validate-paths.sh",
+    "executableIdentityVerified": true,
+    "deploymentTargetVerified": "27.0"
   },
   "nextCheckpoint": {
-    "name": "gate-1-human-acceptance-then-gate-2-memory",
+    "name": "review_and_commit_developer_tooling_then_gate_2_memory",
     "requiredEvidence": [
-      "CPU transitions from N/A to measured automatically without user interaction",
-      "CPU remains live after initial baseline",
-      "Unavailable value displays N/A without percent sign",
-      "Reusable card remains readable through continuous width and height resizing",
-      "Confirm sampling implementation does not block MainActor"
+      "Review the nine-file tooling/documentation diff and index contents",
+      "Verify build script only terminates Macroscope processes and cleans its own build directory",
+      "Commit tooling checkpoint on macroscope branch after review",
+      "Gate 2 must reuse LiveMetricCard for Memory without introducing a Memory-specific card",
+      "Do not introduce graphs, history, or time selectors"
     ]
   },
-  "reconciliationNote": "Root cause identified and fixed: @State on CPUModel (ObservableObject class) did not trigger SwiftUI view re-renders when @Published reading changed. Changed to @StateObject. Also fixed N/A% formatting to show N/A without unit when unavailable. Removed Swift 6 mutable-global-variable compiler error. All 17 tests pass. Native build succeeded. App launched and running at PID 63651. Visual runtime validation (CPU transitioning from N/A to percentage, workload response, resize) requires human inspection of the running application."
+  "toolingEvidence": {
+    "codeIndex": "created: tools/macroscope/code-index.json (6 components; agent reported)",
+    "toolIndex": "created: tools/macroscope/tool-index.json (2 utilities; agent reported)",
+    "buildAndLaunchScript": "tools/macroscope/scripts/build-and-launch.sh (agent validated)",
+    "validatePathsScript": "tools/macroscope/scripts/validate-paths.sh (agent validated)",
+    "indexValidationResult": "22/22 paths OK (agent reported)",
+    "testResult": "17 tests, 0 failures (agent reported)",
+    "buildResult": "BUILD SUCCEEDED (agent reported)",
+    "deploymentTarget": "27.0",
+    "runningPidAtValidation": 79251,
+    "executableIdentityVerified": true,
+    "gitStateAtToolingReport": "new untracked tooling files and modified documentation; do not treat as current Git status"
+  },
+  "reconciliationNote": "Human accepted Gate 1 live CPU updates without interaction and basic card resizing on 2026-12-05. Screenshot comparison: Macroscope 3.7% vs Activity Monitor 1.31% system + 1.96% user = 3.27% non-idle, not a controlled accuracy study. Agent-reported tooling and test results preserved separately. Historical process PIDs, source lists, and git status are observations at their recorded checkpoints, not claims about current state."
 }
