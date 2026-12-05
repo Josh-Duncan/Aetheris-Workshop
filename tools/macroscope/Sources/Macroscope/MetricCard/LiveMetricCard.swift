@@ -158,6 +158,57 @@ extension LiveMetricCard {
             )
         )
     }
+
+    /// Creates a Thermal metric card bound to a ThermalModel.
+    ///
+    /// Primary value: the thermal state label (Nominal / Fair / Serious / Critical).
+    /// Accent color reflects the severity: green → yellow → orange → red.
+    /// Unknown or unavailable states render in gray with "N/A".
+    static func thermal(_ model: ThermalModel) -> LiveMetricCard {
+        let isAvailable = model.reading.isAvailable
+        let value: String
+        let accentColor: Color
+        if isAvailable {
+            let state = model.reading.state
+            value = ThermalProvider.thermalStateLabel(state)
+            accentColor = ThermalStateColor.color(for: state)
+        } else {
+            value = "N/A"
+            accentColor = .gray
+        }
+        return LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Thermal",
+                value: value,
+                unit: "",
+                accentColor: accentColor,
+                state: isAvailable ? .active : .unavailable
+            )
+        )
+    }
+}
+
+// MARK: - Thermal state colors
+
+/// Maps each `ProcessInfo.ThermalState` to a human-readable color.
+///
+/// This is the single agreed exception to the three-sample color-confirmation
+/// rule. The mapping is direct and immediate:
+/// - Nominal  → Green
+/// - Fair     → Yellow
+/// - Serious  → Orange
+/// - Critical → Red
+/// - Unknown  → Gray
+enum ThermalStateColor {
+    static func color(for state: ProcessInfo.ThermalState) -> Color {
+        switch state {
+        case .nominal: return .green
+        case .fair: return .yellow
+        case .serious: return .orange
+        case .critical: return .red
+        @unknown default: return .gray
+        }
+    }
 }
 
 // MARK: - Preview

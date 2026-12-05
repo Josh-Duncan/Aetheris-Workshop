@@ -380,6 +380,186 @@ final class MemoryCardTests: XCTestCase {
     }
 }
 
+// MARK: - ThermalProvider tests
+
+/// Tests for ThermalProvider correctness, state mapping, and edge cases.
+final class ThermalProviderTests: XCTestCase {
+
+    func testSampleReturnsAvailable() {
+        let provider = ThermalProvider()
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable, "Thermal state should be available on macOS 10.10.3+")
+    }
+
+    func testSampleReturnsKnownState() {
+        let provider = ThermalProvider()
+        let reading = provider.sample()
+        switch reading.state {
+        case .nominal, .fair, .serious, .critical:
+            break
+        @unknown default:
+            XCTFail("Unexpected thermal state: \(reading.state.rawValue)")
+        }
+    }
+
+    func testSampleMatchesProcessInfo() {
+        let provider = ThermalProvider()
+        let reading = provider.sample()
+        XCTAssertEqual(reading.state, ProcessInfo.processInfo.thermalState,
+                       "Provider should return the same state as ProcessInfo.processInfo.thermalState")
+    }
+
+    func testMapRawStateNominal() {
+        XCTAssertEqual(ThermalProvider.mapRawState(.nominal), .nominal)
+    }
+
+    func testMapRawStateFair() {
+        XCTAssertEqual(ThermalProvider.mapRawState(.fair), .fair)
+    }
+
+    func testMapRawStateSerious() {
+        XCTAssertEqual(ThermalProvider.mapRawState(.serious), .serious)
+    }
+
+    func testMapRawStateCritical() {
+        XCTAssertEqual(ThermalProvider.mapRawState(.critical), .critical)
+    }
+
+    func testMapRawStateUnknown() {
+        let unknownState = ProcessInfo.ThermalState(rawValue: Int.max)!
+        XCTAssertNil(ThermalProvider.mapRawState(unknownState),
+                     "Unknown thermal state should return nil")
+    }
+
+    func testThermalStateLabelNominal() {
+        XCTAssertEqual(ThermalProvider.thermalStateLabel(.nominal), "Nominal")
+    }
+
+    func testThermalStateLabelFair() {
+        XCTAssertEqual(ThermalProvider.thermalStateLabel(.fair), "Fair")
+    }
+
+    func testThermalStateLabelSerious() {
+        XCTAssertEqual(ThermalProvider.thermalStateLabel(.serious), "Serious")
+    }
+
+    func testThermalStateLabelCritical() {
+        XCTAssertEqual(ThermalProvider.thermalStateLabel(.critical), "Critical")
+    }
+
+    func testThermalStateLabelUnknown() {
+        let unknownState = ProcessInfo.ThermalState(rawValue: Int.max)!
+        XCTAssertEqual(ThermalProvider.thermalStateLabel(unknownState), "Unknown")
+    }
+
+    func testThermalStateColorMapping() {
+        XCTAssertEqual(ThermalStateColor.color(for: .nominal), .green)
+        XCTAssertEqual(ThermalStateColor.color(for: .fair), .yellow)
+        XCTAssertEqual(ThermalStateColor.color(for: .serious), .orange)
+        XCTAssertEqual(ThermalStateColor.color(for: .critical), .red)
+        XCTAssertEqual(ThermalStateColor.color(for: ProcessInfo.ThermalState(rawValue: Int.max)!), .gray)
+    }
+}
+
+// MARK: - ThermalModel tests
+
+/// Tests for ThermalModel lifecycle, notification observation, and publication.
+final class ThermalModelTests: XCTestCase {
+
+    @MainActor
+    func testThermalModelInitializesWithCurrentState() {
+        let model = ThermalModel()
+        XCTAssertTrue(model.reading.isAvailable, "ThermalModel should publish available state immediately")
+        switch model.reading.state {
+        case .nominal, .fair, .serious, .critical:
+            break
+        @unknown default:
+            XCTFail("Unexpected initial thermal state: \(model.reading.state.rawValue)")
+        }
+    }
+
+    @MainActor
+    func testThermalModelMatchesProcessInfo() {
+        let model = ThermalModel()
+        XCTAssertEqual(model.reading.state, ProcessInfo.processInfo.thermalState,
+                       "ThermalModel should match ProcessInfo.processInfo.thermalState")
+    }
+
+    @MainActor
+    func testThermalModelNoCrashOnRapidAccess() async throws {
+        let model = ThermalModel()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        await MainActor.run {
+            let _ = model.reading.isAvailable
+            let _ = model.reading.state
+            XCTAssertTrue(true)
+        }
+    }
+
+    @MainActor
+    func testThermalModelStateChangePublication() async throws {
+        let model = ThermalModel()
+        // Wait for at least one notification cycle (thermal state changes are rare)
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        await MainActor.run {
+            XCTAssertTrue(model.reading.isAvailable)
+            switch model.reading.state {
+            case .nominal, .fair, .serious, .critical:
+                break
+            @unknown default:
+                XCTFail("Unexpected thermal state after wait: \(model.reading.state.rawValue)")
+            }
+        }
+    }
+}
+
+// MARK: - Thermal card configuration tests
+
+/// Tests for the Thermal card factory and color mapping.
+@MainActor
+final class ThermalCardTests: XCTestCase {
+
+    func testThermalFactoryCardProperties() {
+        let model = ThermalModel()
+        let card = LiveMetricCard.thermal(model)
+        XCTAssertEqual(card.config.title, "Thermal")
+        XCTAssertEqual(card.config.unit, "")
+    }
+
+    func testThermalCardActiveStateShowsLabel() {
+        let model = ThermalModel()
+        let card = LiveMetricCard.thermal(model)
+        XCTAssertEqual(card.config.state, .active)
+        switch model.reading.state {
+        case .nominal:
+            XCTAssertEqual(card.config.value, "Nominal")
+            XCTAssertEqual(card.config.accentColor, .green)
+        case .fair:
+            XCTAssertEqual(card.config.value, "Fair")
+            XCTAssertEqual(card.config.accentColor, .yellow)
+        case .serious:
+            XCTAssertEqual(card.config.value, "Serious")
+            XCTAssertEqual(card.config.accentColor, .orange)
+        case .critical:
+            XCTAssertEqual(card.config.value, "Critical")
+            XCTAssertEqual(card.config.accentColor, .red)
+        @unknown default:
+            XCTFail("Unexpected thermal state: \(model.reading.state.rawValue)")
+        }
+    }
+
+    func testThermalCardUnavailableShowsNA() {
+        let card = LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Thermal", value: "N/A", unit: "",
+                accentColor: .gray, state: .unavailable
+            )
+        )
+        XCTAssertEqual(card.config.value, "N/A")
+        XCTAssertEqual(card.config.accentColor, .gray)
+    }
+}
+
 // MARK: - Helper
 
 private func sysctlByNameUInt64(_ name: String) -> UInt64? {

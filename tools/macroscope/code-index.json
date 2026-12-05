@@ -16,7 +16,7 @@
     },
     {
       "id": "content-view",
-      "purpose": "Gate 2 ContentView; owns @StateObject CPUModel and MemoryModel, renders LiveMetricCard.cpu and LiveMetricCard.memory in a responsive HStack. Window is freely resizable.",
+      "purpose": "Gate 3 ContentView; owns @StateObject CPUModel, MemoryModel, and ThermalModel, renders LiveMetricCard.cpu, LiveMetricCard.memory, and LiveMetricCard.thermal in a responsive layout (3-col >= 600pt, 2-col >= 420pt, stacked below). Window is freely resizable.",
       "sourcePath": "Sources/Macroscope/MacroscopeApp.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -49,7 +49,7 @@
     },
     {
       "id": "live-metric-card",
-      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:) and memory(_:) factory methods.",
+      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), and thermal(_:) factory methods. Includes ThermalStateColor enum for state-to-color mapping.",
       "sourcePath": "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -100,8 +100,32 @@
       "utilities": []
     },
     {
+      "id": "thermal-provider",
+      "purpose": "Reads the current macOS thermal state from ProcessInfo.processInfo.thermalState. Maps raw NSProcessInfoThermalState values to Swift ProcessInfo.ThermalState. Returns unavailable for unknown/future values.",
+      "sourcePath": "Sources/Macroscope/Thermal/ThermalProvider.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Foundation",
+        "os.log"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "thermal-model",
+      "purpose": "ObservableObject that owns a ThermalProvider, reads current thermal state at init, subscribes to ProcessInfo.thermalStateDidChangeNotification, and publishes ThermalReading via @Published on MainActor. Stops observation in deinit.",
+      "sourcePath": "Sources/Macroscope/Thermal/ThermalModel.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Combine",
+        "Foundation",
+        "os.log",
+        "Sources/Macroscope/Thermal/ThermalProvider.swift"
+      ],
+      "utilities": []
+    },
+    {
       "id": "test-suite",
-      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, and LiveMetricCard state rendering for both CPU and Memory.",
+      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, ThermalProvider state mapping, ThermalModel lifecycle, LiveMetricCard state rendering for CPU, Memory, and Thermal.",
       "sourcePath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "testPath": null,
       "dependencies": [
@@ -109,7 +133,9 @@
         "Sources/Macroscope/CPU/CPUProvider.swift",
         "Sources/Macroscope/Memory/MemoryModel.swift",
         "Sources/Macroscope/Memory/MemoryProvider.swift",
-        "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
+        "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+        "Sources/Macroscope/Thermal/ThermalProvider.swift",
+        "Sources/Macroscope/Thermal/ThermalModel.swift"
       ],
       "utilities": []
     }

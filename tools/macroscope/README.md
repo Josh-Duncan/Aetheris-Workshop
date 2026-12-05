@@ -4,7 +4,7 @@ Standalone native macOS 27+ monitoring application in `Aetheris-Workshop/tools/m
 
 ## Current state
 
-Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live CPU are implemented. Gate 2 adds live Memory metric, reusing the same `LiveMetricCard` with purple accent and secondary detail (`used / total` in decimal GB). All 32 tests pass. Native build succeeds. **Gate 2 human acceptance is pending** — Josh must verify both CPU and Memory display real values, update automatically, and layout responds to resize. See `status.json` for evidence.
+Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live CPU are implemented. Gate 2 adds live Memory metric, reusing the same `LiveMetricCard` with purple accent and secondary detail (`used / total` in decimal GB). Gate 3 adds live Thermal state metric, reusing the same `LiveMetricCard` with status-color outline (green/yellow/orange/red). All 53 tests pass. Native build succeeds. **Gate 3 human acceptance is pending** — Josh must verify CPU, Memory, and Thermal display real values, update automatically, and the three-card layout responds to resize. See `status.json` for evidence.
 
 ## Orientation
 
@@ -41,6 +41,14 @@ Native app path: `/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.ap
 open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app
 ```
 
+## Thermal metric semantics
+
+- Source: `ProcessInfo.processInfo.thermalState` (public Foundation API, macOS 10.10.3+)
+- Values: `nominal`, `fair`, `serious`, `critical`
+- Update mechanism: `ProcessInfo.thermalStateDidChangeNotification` (documented notification)
+- This is a categorical system condition, NOT a temperature measurement
+- Status colors: Nominal=green, Fair=yellow, Serious=orange, Critical=red, Unknown=gray
+
 ## Next
 
-Human acceptance: confirm both CPU and Memory show real values, update automatically without interaction, and both cards remain readable on window resize. Then consider Gate 3 (Thermal). No graphs/history yet.
+Human acceptance: confirm CPU, Memory, and Thermal show real values, update automatically without interaction, and all three cards remain readable on window resize. Then consider Gate 4 (GPU). No graphs/history yet.
