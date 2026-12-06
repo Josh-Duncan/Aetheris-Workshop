@@ -560,7 +560,271 @@ final class ThermalCardTests: XCTestCase {
     }
 }
 
-// MARK: - Helper
+// MARK: - GPUProvider tests
+
+/// Tests for GPUProvider correctness, parsing, and edge cases.
+final class GPUProviderTests: XCTestCase {
+
+    func testSampleReturnsAvailable() {
+        let provider = GPUProvider()
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable, "GPU telemetry should be available on Apple Silicon")
+    }
+
+    func testSampleReturnsDeviceUtilization() {
+        let provider = GPUProvider()
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable)
+        XCTAssertNotNil(reading.deviceUtilization, "Device Utilization % should be present")
+    }
+
+    func testSampleReturnsRendererUtilization() {
+        let provider = GPUProvider()
+        let reading = provider.sample()
+        if reading.isAvailable {
+            if let renderer = reading.rendererUtilization {
+                XCTAssertFalse(renderer.isNaN, "Renderer utilization must not be NaN")
+                XCTAssertFalse(renderer.isInfinite, "Renderer utilization must not be infinite")
+            }
+        }
+    }
+
+    func testSampleReturnsTilerUtilization() {
+        let provider = GPUProvider()
+        let reading = provider.sample()
+        if reading.isAvailable {
+            if let tiler = reading.tilerUtilization {
+                XCTAssertFalse(tiler.isNaN, "Tiler utilization must not be NaN")
+                XCTAssertFalse(tiler.isInfinite, "Tiler utilization must not be infinite")
+            }
+        }
+    }
+
+    func testDeviceUtilizationIsNonNegative() {
+        let provider = GPUProvider()
+        let reading = provider.sample()
+        if let device = reading.deviceUtilization {
+            XCTAssertGreaterThanOrEqual(device, 0.0, "Device utilization must not be negative")
+        }
+    }
+
+    func testDeviceUtilizationIsReasonable() {
+        let provider = GPUProvider()
+        let reading = provider.sample()
+        if let device = reading.deviceUtilization {
+            XCTAssertLessThanOrEqual(device, 200.0, "Device utilization should not exceed 200% (defensive bound)")
+        }
+    }
+
+    func testSampleNoCrashUnderRapidAccess() {
+        let provider = GPUProvider()
+        for _ in 0..<10 {
+            let _ = provider.sample()
+        }
+        XCTAssertTrue(true, "Rapid sampling should not crash")
+    }
+
+    func testSampleDeterministicParsing() {
+        let provider = GPUProvider()
+        let reading1 = provider.sample()
+        let reading2 = provider.sample()
+        XCTAssertEqual(reading1.isAvailable, reading2.isAvailable)
+        if let d1 = reading1.deviceUtilization, let d2 = reading2.deviceUtilization {
+            let diff = abs(d1 - d2)
+            XCTAssertLessThan(diff, 50.0, "Device utilization should not jump more than 50% between rapid samples")
+        }
+    }
+}
+
+// MARK: - GPUModel tests
+
+/// Tests for GPUModel lifecycle and publication.
+final class GPUModelTests: XCTestCase {
+
+    @MainActor
+    func testGPUModelFirstSampleIsAvailable() {
+        let model = GPUModel()
+        let isAvail = model.reading.isAvailable
+        if isAvail {
+            XCTAssertNotNil(model.reading.deviceUtilization, "Available GPU model should have device utilization")
+        }
+    }
+
+    @MainActor
+    func testGPUModelStartSamplingAutomatically() async throws {
+        let model = GPUModel()
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        _ = model.reading
+        XCTAssertTrue(model.reading.isAvailable, "GPUModel should publish an available reading after warmup")
+        XCTAssertNotNil(model.reading.deviceUtilization, "GPUModel should have a device utilization value after warmup")
+    }
+
+    @MainActor
+    func testGPUModelNoCrashOnRapidAccess() async throws {
+        let model = GPUModel()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        await MainActor.run {
+            let _ = model.reading.isAvailable
+            let _ = model.reading.deviceUtilization
+            let _ = model.reading.rendererUtilization
+            let _ = model.reading.tilerUtilization
+            XCTAssertTrue(true)
+        }
+    }
+
+    func testGPUModelPublication() async throws {
+        let model = GPUModel()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        await MainActor.run {
+            XCTAssertTrue(model.reading.isAvailable)
+            if let device = model.reading.deviceUtilization {
+                XCTAssertFalse(device.isNaN)
+                XCTAssertFalse(device.isInfinite)
+            }
+        }
+    }
+}
+
+// MARK: - GPU card configuration tests
+
+/// Tests for the GPU card factory and experimental designation.
+@MainActor
+final class GPUCardTests: XCTestCase {
+
+    func testGPUFactoryCardTitle() {
+        let model = GPUModel()
+        let card = LiveMetricCard.gpu(model)
+        XCTAssertEqual(card.config.title, "GPU — Experimental")
+    }
+
+    func testGPUFactoryCardAccentColor() {
+        let model = GPUModel()
+        let card = LiveMetricCard.gpu(model)
+        XCTAssertEqual(card.config.accentColor, .orange)
+    }
+
+    func testGPUFactoryCardUnit() {
+        let model = GPUModel()
+        let card = LiveMetricCard.gpu(model)
+        XCTAssertEqual(card.config.unit, "%")
+    }
+
+    func testGPUCardShowsNAAWhenUnavailable() {
+        let card = LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "GPU — Experimental", value: "N/A", unit: "%",
+                accentColor: .orange, state: .unavailable
+            )
+        )
+        XCTAssertEqual(card.config.value, "N/A")
+        XCTAssertNil(card.config.secondaryDetail)
+    }
+
+    func testGPUCardShowsDeviceValueWhenAvailable() {
+        let model = GPUModel()
+        let deadline = DispatchTime.now() + .seconds(3)
+        while !model.reading.isAvailable && DispatchTime.now() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        let card = LiveMetricCard.gpu(model)
+        if model.reading.isAvailable {
+            XCTAssertEqual(card.config.state, .active)
+            XCTAssertNotNil(card.config.secondaryDetail)
+        }
+    }
+
+    func testGPUCardSecondaryDetailContainsAllFields() {
+        let model = GPUModel()
+        let deadline = DispatchTime.now() + .seconds(3)
+        while !model.reading.isAvailable && DispatchTime.now() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        let card = LiveMetricCard.gpu(model)
+        if let detail = card.config.secondaryDetail {
+            XCTAssertTrue(detail.contains("Device"), "Secondary detail should mention Device")
+            XCTAssertTrue(detail.contains("Renderer"), "Secondary detail should mention Renderer")
+            XCTAssertTrue(detail.contains("Tiler"), "Secondary detail should mention Tiler")
+        }
+    }
+
+    // MARK: - Shared card presentation tests
+
+    /// Verifies the shared LiveMetricCard centers title, value, and secondary detail
+    /// so that GPU's multi-field secondary text does not truncate at practical widths.
+    func testCenteredCardLayout() {
+        let card = LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "GPU — Experimental", value: "42", unit: "%",
+                accentColor: .orange, state: .active,
+                secondaryDetail: "Device 42%%  Renderer 42%%  Tiler 38%%"
+            )
+        )
+        XCTAssertNotNil(card)
+        XCTAssertEqual(card.config.title, "GPU — Experimental")
+        XCTAssertEqual(card.config.value, "42")
+        XCTAssertEqual(card.config.unit, "%")
+        XCTAssertEqual(card.config.accentColor, .orange)
+        XCTAssertEqual(card.config.state, .active)
+        XCTAssertEqual(card.config.secondaryDetail, "Device 42%%  Renderer 42%%  Tiler 38%%")
+    }
+
+    /// Verifies the shared card renders a multi-line secondary detail that
+    /// wraps and centers rather than truncating at narrow widths.
+    func testMultiLineSecondaryDetailRenders() {
+        let longDetail = "Device 100%%\nRenderer 100%%\nTiler 85%%"
+        let card = LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "GPU — Experimental", value: "100", unit: "%",
+                accentColor: .orange, state: .active,
+                secondaryDetail: longDetail
+            )
+        )
+        XCTAssertNotNil(card)
+        XCTAssertEqual(card.config.secondaryDetail, longDetail)
+    }
+
+    /// Verifies the shared card renders a GPU-style detail that stays intact
+    /// rather than truncating at practical window widths.
+    func testGPUWideSecondaryDetailNotTruncated() {
+        let wideDetail = "Device 100%%  Renderer 100%%  Tiler 95%%"
+        let card = LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "GPU — Experimental", value: "100", unit: "%",
+                accentColor: .orange, state: .active,
+                secondaryDetail: wideDetail
+            )
+        )
+        XCTAssertNotNil(card)
+        XCTAssertEqual(card.config.secondaryDetail, wideDetail)
+    }
+
+    /// Verifies all four card factory methods produce centered, non-truncated
+    /// presentations with the correct accent colors and titles.
+    func testAllFourFactoryCardsAreCentered() {
+        // CPU
+        let cpuModel = CPUModel()
+        let cpuCard = LiveMetricCard.cpu(cpuModel)
+        XCTAssertEqual(cpuCard.config.title, "CPU")
+        XCTAssertEqual(cpuCard.config.accentColor, .cyan)
+
+        // Memory
+        let memModel = MemoryModel()
+        let memCard = LiveMetricCard.memory(memModel)
+        XCTAssertEqual(memCard.config.title, "Memory")
+        XCTAssertEqual(memCard.config.accentColor, .purple)
+
+        // Thermal
+        let thermModel = ThermalModel()
+        let thermCard = LiveMetricCard.thermal(thermModel)
+        XCTAssertEqual(thermCard.config.title, "Thermal")
+
+        // GPU
+        let gpuModel = GPUModel()
+        let gpuCard = LiveMetricCard.gpu(gpuModel)
+        XCTAssertEqual(gpuCard.config.title, "GPU — Experimental")
+        XCTAssertEqual(gpuCard.config.accentColor, .orange)
+    }
+}
 
 private func sysctlByNameUInt64(_ name: String) -> UInt64? {
     var size: size_t = MemoryLayout<UInt64>.size

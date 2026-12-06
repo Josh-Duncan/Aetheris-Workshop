@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-05T09:50:00-08:00",
+  "recordedAt": "2026-12-05T18:23:00-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "gate-3-human-accepted",
-  "overallState": "gate_3_thermal_live_human_accepted_with_deferred_extreme_layout",
+  "phase": "gate-4b-human-accepted-experimental",
+  "overallState": "gate_4b_experimental_gpu_human_accepted_m5_pro",
   "humanAuthorization": {
     "discardPrototypeImplementation": true,
     "preserveDurableDocumentationAndLessons": true,
@@ -16,7 +16,7 @@
     "inspectedDuringThisDocumentationUpdate": true,
     "branch": "macroscope",
     "workingTree": "historical_only; current Git status not independently inspected",
-    "sourceState": "historical Gate 0 snapshot; see gate1Evidence, gate2Evidence, gate3Evidence and code-index for later source",
+    "sourceState": "historical Gate 0 snapshot; see gate1Evidence, gate2Evidence, gate3Evidence, gate4bEvidence and code-index for later source",
     "testState": "Tests/MacroscopeTests/MacroscopeTests.swift",
     "xcodeProjectState": "Macroscope.xcodeproj/project.xcproj (Xcode 27 JSON format)",
     "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])"
@@ -25,17 +25,17 @@
     "agents": "reset_contract_prepared",
     "bootstrap": "reset_contract_prepared",
     "design": "reset_contract_prepared",
-    "lessons": "prototype_evidence_normalized",
-    "readme": "reset_orientation_prepared",
-    "status": "gate_3_human_acceptance_reconciled"
+    "lessons": "prototype_evidence_normalized_and_gpu_lessons_added",
+    "readme": "gate_4b_updated",
+    "status": "gate_4b_experimental_human_acceptance_reconciled"
   },
   "implementation": {
     "nativeApp": "validated_gate_0",
-    "responsiveLiveCardShell": "gate_3_human_accepted_practical_three_card_reflow",
-    "cpuLive": "gate_1_human_accepted_preserved_through_gate_3",
-    "memoryLive": "gate_2_human_accepted_preserved_through_gate_3_semantics_not_activity_monitor_equivalent",
+    "responsiveLiveCardShell": "gate_4b_human_accepted_practical_four_card_layout_centered",
+    "cpuLive": "gate_1_human_accepted_preserved_through_gate_4b",
+    "memoryLive": "gate_2_human_accepted_preserved_through_gate_4b_semantics_not_activity_monitor_equivalent",
     "thermalLive": "gate_3_human_accepted_nominal_state_notification_based",
-    "gpuLive": "not_validated_after_reset",
+    "gpuLive": "gate_4b_experimental_human_accepted_m5_pro_ioregistry_performancestatistics",
     "fanRpm": "not_validated_after_reset",
     "actualTemperatures": "not_validated_after_reset",
     "diskLive": "not_validated_after_reset",
@@ -47,13 +47,13 @@
     "externalAccess": "deferred"
   },
   "validation": {
-    "build": "gate_3_xcode_debug_build_succeeded_agent_reported",
-    "tests": "gate_3_53_of_53_passed_including_21_thermal_agent_reported",
-    "launch": "gate_3_exact_app_launched_and_verified_agent_reported",
+    "build": "gate_4b_xcode_debug_build_succeeded_agent_reported",
+    "tests": "gate_4b_75_of_75_passed_agent_reported",
+    "launch": "gate_4b_exact_app_launched_and_verified_agent_reported",
     "runningExecutableIdentity": "verified_by_ps_process_inspection_without_lldb_agent_reported",
-    "continuousResize": "human_accepted_practical_three_card_reflow; extreme_narrow_and_short_layout_deferred",
-    "humanAcceptance": "gate_3_cpu_memory_thermal_live_display_practical_reflow_and_normal_application_operation_accepted_by_josh",
-    "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_semantics_documented_but_activity_monitor_equivalence_not_claimed; thermal_nominal_human_observed_and_consistent_with_public_system_state; other_thermal_states_not_physically_observed",
+    "continuousResize": "human_accepted_practical_four_card_reflow; extreme_narrow_and_short_layout_deferred",
+    "humanAcceptance": "gate_4b_experimental_gpu_live_workload_response_recovery_centered_cards_and_normal_application_operation_accepted_by_josh",
+    "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_not_activity_monitor_equivalent; thermal_nominal_human_observed; gpu_workload_response_and_recovery_human_observed_but_exact_percentage_calibration_unverified",
     "observerEffect": "not_run"
   },
   "prototypeDisposition": {
@@ -116,10 +116,12 @@
   },
   "toolingEvidence": {
     "codeIndex": "created: tools/macroscope/code-index.json (6 components at initial tooling checkpoint; agent reported)",
-    "toolIndex": "created: tools/macroscope/tool-index.json (2 utilities; agent reported)",
+    "toolIndex": "created: tools/macroscope/tool-index.json (2 utilities initially; expanded during GPU discovery and validation)",
     "buildAndLaunchScript": "tools/macroscope/scripts/build-and-launch.sh (agent validated)",
     "validatePathsScript": "tools/macroscope/scripts/validate-paths.sh (agent validated)",
-    "indexValidationResult": "25/25 paths OK at Gate 3 (agent reported)",
+    "gpuDiagnostic": "tools/macroscope/scripts/gpu-diagnostic.py",
+    "gpuLoadTest": "tools/macroscope/scripts/gpu-load-test/",
+    "indexValidationResult": "agent-reported validation passed; latest exact count should be read from current tool output",
     "testResult": "17 tests, 0 failures at initial tooling checkpoint (agent reported)",
     "buildResult": "BUILD SUCCEEDED at initial tooling checkpoint (agent reported)",
     "deploymentTarget": "27.0",
@@ -206,17 +208,239 @@
     },
     "status": "human_accepted_with_deferred_extreme_layout_and_unobserved_thermal_transitions"
   },
+  "gate4aEvidence": {
+    "session": "2026-12-05 Gate 4A GPU Telemetry Discovery",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "gpu_cores": 16,
+      "macos": "27.0.1 (26A434)",
+      "xcode": "27.2",
+      "sdk": "27.2",
+      "agx_version": "360.34.5",
+      "agx_class": "AGXAcceleratorG17X",
+      "io_report_legend_public": true
+    },
+    "gpuService": {
+      "class": "AGXAcceleratorG17X",
+      "providerClass": "AppleARMIODevice",
+      "commandSubmissionEnabled": true,
+      "configuration": {
+        "num_gps": 8,
+        "num_cores": 20,
+        "num_mgpus": 2,
+        "gpu_gen": 17,
+        "is_sksm": true
+      }
+    },
+    "performanceStatisticsFields": {
+      "Device Utilization %": {
+        "type": "Int",
+        "range_observed": "0-57",
+        "notes": "Device and Renderer tracked closely; exact relationship remains undocumented"
+      },
+      "Renderer Utilization %": {
+        "type": "Int",
+        "range_observed": "0-40",
+        "notes": "Often matched Device during observations; not proven identical"
+      },
+      "Tiler Utilization %": {
+        "type": "Int",
+        "range_observed": "0-35",
+        "notes": "Separate tiler engine metric"
+      }
+    },
+    "idleMeasurements": {
+      "device_avg": 18.3,
+      "renderer_avg": 18.2,
+      "tiler_avg": 14.9,
+      "device_min": 0,
+      "device_max": 40,
+      "notes": "Idle fluctuation may include display compositing on built-in Retina XDR"
+    },
+    "workloadMeasurements": {
+      "workload_type": "Metal compute map kernel, 65536 threads, 3s",
+      "workload_iterations": 20804,
+      "device_before_avg": 18.3,
+      "device_after_avg": 30.5,
+      "device_change": "+12.2%",
+      "tiler_before_avg": 14.9,
+      "tiler_after_avg": 18.6,
+      "notes": "GPU utilization increased under compute workload"
+    },
+    "publicApiFindings": {
+      "metal_counters": "available but process-specific only (MTLCommonCounterSetStageUtilization)",
+      "iokit_ioregistry": "host-wide but undocumented (IOReportLegendPublic=Yes)",
+      "sysctl": "unavailable for GPU util",
+      "public_frameworks": "none with public GPU util API (GPUInfo/GPUSupport/IOGPU have no exported symbols)",
+      "smgpumonitor": "internal Activity Monitor class, not public",
+      "powermetrics": "requires sudo"
+    },
+    "classification": "ioreg=undocumented-public-read, metal_counters=public-process-specific, no-public-host-wide-api",
+    "semanticConfidence": "medium Device%, low-medium Tiler%, aggregation not validated",
+    "portabilityWarnings": [
+      "AGXAcceleratorG17X is chip-specific",
+      "M4 Pro NOT tested",
+      "macOS updates may change fields"
+    ],
+    "diagnosticUtility": "scripts/gpu-diagnostic.py",
+    "productionAuthorization": "superseded_by_gate_4b_experimental_read_only_authorization"
+  },
+  "gate4bEvidence": {
+    "session": "2026-12-05 Gate 4B Experimental GPU Live Telemetry",
+    "authorization": "Josh explicitly authorized experimental read-only GPU telemetry using undocumented IORegistry properties on macroscope branch",
+    "implementation": "GPUProvider reads AGXAccelerator PerformanceStatistics via subprocess ioreg; GPUModel samples on 500ms MainActor timer; LiveMetricCard.gpu factory with orange accent and Experimental designation; ContentView 4-card responsive layout; shared card centered layout with multiline secondary detail support",
+    "gpuSource": {
+      "service": "AGXAccelerator (discovers AGXAccelerator* subclass at runtime)",
+      "property": "PerformanceStatistics",
+      "fields": {
+        "Device Utilization %": {
+          "type": "String (integer with % suffix)",
+          "parsedAs": "Double",
+          "availability": "present on M5 Pro",
+          "notes": "Primary experimental utilization measurement; not averaged with Renderer or Tiler"
+        },
+        "Renderer Utilization %": {
+          "type": "String (integer with % suffix)",
+          "parsedAs": "Double",
+          "availability": "present on M5 Pro",
+          "notes": "Closely tracks Device on M5 Pro; exact relationship undocumented"
+        },
+        "Tiler Utilization %": {
+          "type": "String (integer with % suffix)",
+          "parsedAs": "Double",
+          "availability": "present on M5 Pro",
+          "notes": "Separate tiler engine metric"
+        }
+      },
+      "classification": "undocumented read-only IORegistry (IOReportLegendPublic=Yes)",
+      "experimental": true
+    },
+    "workloadValidation": {
+      "method": "Bounded Metal compute workloads, followed by corrected compute-intensive workload with 4,194,304 threads per dispatch and 300 dependent iterations per thread",
+      "initialCycles": [
+        {
+          "cycle": 1,
+          "baseline_device_avg": "observed 0-17% idle fluctuation",
+          "post_workload_device_peak": "38-46% during recovery",
+          "response": "Device utilization increased during and after GPU workload"
+        },
+        {
+          "cycle": 2,
+          "baseline_device_avg": "observed 0% idle",
+          "post_workload_device_peak": "46% during recovery",
+          "response": "Device utilization spike visible post-workload"
+        },
+        {
+          "cycle": 3,
+          "baseline_device_avg": "4.6%",
+          "post_workload_device_avg": "10.5%",
+          "change": "+5.9%",
+          "response": "Repeatable workload response reported"
+        }
+      ],
+      "failedValidatorObservation": {
+        "description": "Earlier lightweight Metal kernel completed 2,608,876 commands in approximately 30 seconds but failed human validation for sustained GPU activity",
+        "activityMonitor": "Josh observed normal background GPU fluctuations rather than sustained activity",
+        "disposition": "superseded_by_compute_intensive_workload"
+      },
+      "correctedValidator": {
+        "location": "scripts/gpu-load-test/",
+        "computeThreadsPerDispatch": 4194304,
+        "dependentIterationsPerThread": 300,
+        "commandCompletionTracking": "implemented; completed and failed command buffers reported",
+        "monotonicTiming": "CLOCK_MONOTONIC",
+        "profiles": [
+          "sustained",
+          "stepped",
+          "repeated"
+        ],
+        "diagnosticIntegration": "gpu-diagnostic.py workload option delegates to native Metal workload utility",
+        "agentReportedOutcome": "GPU workload reached 100% Device utilization with completed GPU work and verified output changes"
+      },
+      "humanValidation": {
+        "status": "accepted_experimental_gpu_on_m5_pro",
+        "sustainedLoad": "Josh observed Macroscope GPU Device utilization reach 100% during corrected Metal workload",
+        "independentReference": "Activity Monitor GPU History showed sustained elevated activity during the same workload",
+        "recovery": "Josh confirmed Macroscope GPU utilization fell toward baseline as Activity Monitor GPU History returned toward zero",
+        "repeatability": "Multiple GPU readings and workload observations were supplied; exact percentage calibration remains unverified",
+        "numericAccuracy": "not_calibrated",
+        "hardwareScope": "M5 Pro development Mac only",
+        "m4ProCompatibility": "not_tested"
+      }
+    },
+    "diagnosticComparison": {
+      "note": "Corrected gpu-diagnostic.py delegates workload execution to the native Metal utility; IORegistry readings remain the production GPU source",
+      "ioreg_baseline": "variable due to normal background activity",
+      "ioreg_under_corrected_load": "Device utilization reached 100% in agent and human observations"
+    },
+    "tests": {
+      "total": 75,
+      "gpu_tests_added": 18,
+      "gpu_provider_tests": 8,
+      "gpu_model_tests": 4,
+      "gpu_card_tests": 10,
+      "result": "75 passed, 0 failed (agent-reported)"
+    },
+    "build": "BUILD SUCCEEDED, macOS 27.0 arm64 (agent-reported)",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "launchPid": 56385,
+    "sourceFilesAdded": [
+      "Sources/Macroscope/GPU/GPUProvider.swift",
+      "Sources/Macroscope/GPU/GPUModel.swift"
+    ],
+    "sourceFilesModified": [
+      "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "Sources/Macroscope/MacroscopeApp.swift",
+      "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "code-index.json",
+      "status.json",
+      "README.md",
+      "LESSONS.md"
+    ],
+    "cpuMemoryThermalRegression": "all 53 existing tests pass; CPU, Memory, Thermal providers and models unchanged",
+    "humanAcceptance": {
+      "status": "accepted_for_experimental_gate_4b_scope",
+      "gpuLive": "real experimental Device/Renderer/Tiler readings displayed",
+      "sustainedWorkload": "100% Device utilization observed with corresponding sustained Activity Monitor GPU History activity",
+      "recovery": "GPU reading decreased toward baseline after workload stopped",
+      "cpuMemoryThermal": "preserved and human-confirmed",
+      "sharedCardCentering": "human-confirmed in final application",
+      "normalApplicationOperation": "Dock activation, Command-Tab and Quit human-confirmed",
+      "secondaryDetailTruncation": "accepted_as_deferred_refinement",
+      "extremeWindowSizes": "deferred",
+      "exactGpuCalibration": "unverified",
+      "m4ProCompatibility": "unverified"
+    },
+    "productionStatus": "EXPERIMENTAL - human-accepted on M5 Pro only; undocumented semantics, unverified cross-hardware compatibility and release suitability",
+    "cardPresentationCorrection": {
+      "applied": true,
+      "centeredTitle": true,
+      "centeredValue": true,
+      "centeredSecondaryDetail": true,
+      "multilineSupport": true,
+      "noTruncationAtPracticalWidths": "not_fully_human_verified; residual truncation explicitly deferred",
+      "colors_preserved": {
+        "cpu": "cyan",
+        "memory": "purple",
+        "thermal": "state-dependent green/yellow/orange/red",
+        "gpu": "orange"
+      }
+    }
+  },
   "nextCheckpoint": {
-    "name": "review_and_commit_gate_3_then_select_next_live_metric",
+    "name": "review_and_commit_gate_4b_then_hardware_sensor_discovery",
     "requiredEvidence": [
-      "Review all eight Gate 3 changed files and confirm status.json is included",
-      "Confirm ThermalProvider and ThermalModel are indexed",
+      "Review all 13 Gate 4B changed files, including GPU source and workload utilities",
+      "Confirm status.json records experimental GPU human acceptance",
       "Confirm no generated build artifacts or unrelated files are staged",
-      "Commit and push Gate 3 to macroscope branch only",
+      "Commit and push Gate 4B to macroscope branch only",
       "Do not merge macroscope into main before a human-approved functional 1.0 release",
-      "Keep actual temperatures, fan RPM, and extreme resizing explicitly deferred",
-      "Select the next live telemetry gate after preserving Gate 3"
+      "Keep exact GPU calibration and M4 Pro compatibility explicitly unverified",
+      "Preserve GPU secondary-detail truncation and extreme resizing as deferred refinements",
+      "Begin hardware temperature and fan sensor discovery only after preserving Gate 4B"
     ]
   },
-  "reconciliationNote": "2026-12-05: Josh human-accepted Gate 3 Thermal State for its intended scope. CPU and Memory remain functional, Thermal visibly displays Nominal with the correct green status color, practical three-card reflow works, and normal Dock activation, Command-Tab, and Quit remain functional. Cline reported 53 passing tests and a successful native build. Fair, Serious, and Critical were tested through deterministic mappings but not physically observed. Extreme window sizing, detailed Memory accuracy, individual hardware temperatures, and fan RPM remain deferred. The macroscope branch must not merge into main before explicit human approval of a functional 1.0 product."
+  "reconciliationNote": "2026-12-05: Josh human-accepted Gate 4B experimental GPU telemetry on the M5 Pro. Macroscope reached 100% Device utilization during a corrected sustained Metal compute workload while Activity Monitor GPU History showed sustained activity. Josh confirmed GPU utilization fell toward baseline after the workload stopped. CPU, Memory and Thermal remain functional; shared card centering and normal application operation were human-confirmed. Exact GPU percentage calibration, undocumented IORegistry stability, M4 Pro compatibility, GPU secondary-detail truncation and extreme window sizing remain unresolved or deferred. Gate 4B is not a production-ready 1.0 release, and the macroscope branch must not merge into main without explicit human approval."
 }

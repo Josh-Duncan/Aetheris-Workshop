@@ -16,12 +16,14 @@
     },
     {
       "id": "content-view",
-      "purpose": "Gate 3 ContentView; owns @StateObject CPUModel, MemoryModel, and ThermalModel, renders LiveMetricCard.cpu, LiveMetricCard.memory, and LiveMetricCard.thermal in a responsive layout (3-col >= 600pt, 2-col >= 420pt, stacked below). Window is freely resizable.",
+      "purpose": "Gate 4 ContentView; owns @StateObject CPUModel, MemoryModel, ThermalModel, and GPUModel, renders LiveMetricCard.cpu, LiveMetricCard.memory, LiveMetricCard.thermal, and LiveMetricCard.gpu in a responsive layout (4-col >= 780pt, 3+1 >= 540pt, 2+2 >= 400pt, stacked below). Window is freely resizable.",
       "sourcePath": "Sources/Macroscope/MacroscopeApp.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
         "Sources/Macroscope/CPU/CPUModel.swift",
         "Sources/Macroscope/Memory/MemoryModel.swift",
+        "Sources/Macroscope/Thermal/ThermalModel.swift",
+        "Sources/Macroscope/GPU/GPUModel.swift",
         "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
       ],
       "utilities": []
@@ -49,7 +51,7 @@
     },
     {
       "id": "live-metric-card",
-      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), and thermal(_:) factory methods. Includes ThermalStateColor enum for state-to-color mapping.",
+      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), thermal(_:), and gpu(_) factory methods. Includes ThermalStateColor enum for state-to-color mapping. GPU card title includes \"Experimental\" designation.",
       "sourcePath": "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -124,8 +126,32 @@
       "utilities": []
     },
     {
+      "id": "gpu-provider",
+      "purpose": "Reads GPU utilization from IORegistry AGXAccelerator service via subprocess ioreg. Parses PerformanceStatistics dictionary for Device Utilization %, Renderer Utilization %, and Tiler Utilization %. Returns unavailable when service is missing. Never fabricates values. Experimental/undocumented source.",
+      "sourcePath": "Sources/Macroscope/GPU/GPUProvider.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Foundation",
+        "os.log"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "gpu-model",
+      "purpose": "ObservableObject that owns a GPUProvider, samples it on a 500 ms MainActor timer, and publishes GPUReading via @Published. Sampling begins automatically on init. Experimental/undocumented GPU source.",
+      "sourcePath": "Sources/Macroscope/GPU/GPUModel.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Combine",
+        "SwiftUI",
+        "os.log",
+        "Sources/Macroscope/GPU/GPUProvider.swift"
+      ],
+      "utilities": []
+    },
+    {
       "id": "test-suite",
-      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, ThermalProvider state mapping, ThermalModel lifecycle, LiveMetricCard state rendering for CPU, Memory, and Thermal.",
+      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, ThermalProvider state mapping, ThermalModel lifecycle, GPUProvider IORegistry parsing, GPUModel publication, LiveMetricCard state rendering for CPU, Memory, Thermal, and GPU.",
       "sourcePath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "testPath": null,
       "dependencies": [
@@ -133,9 +159,22 @@
         "Sources/Macroscope/CPU/CPUProvider.swift",
         "Sources/Macroscope/Memory/MemoryModel.swift",
         "Sources/Macroscope/Memory/MemoryProvider.swift",
-        "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
         "Sources/Macroscope/Thermal/ThermalProvider.swift",
-        "Sources/Macroscope/Thermal/ThermalModel.swift"
+        "Sources/Macroscope/Thermal/ThermalModel.swift",
+        "Sources/Macroscope/GPU/GPUProvider.swift",
+        "Sources/Macroscope/GPU/GPUModel.swift",
+        "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "gpu-load-test",
+      "purpose": "Native Swift/Metal GPU workload generator. Supports sustained, stepped, and repeated profiles with configurable duration, intensity, warmup, cooldown, and memory. Emits structured JSONL results. Uses embedded Metal shader compiled at runtime.",
+      "sourcePath": "scripts/gpu-load-test/Sources/gpu-load-test/main.swift",
+      "testPath": null,
+      "dependencies": [
+        "Metal",
+        "Foundation"
       ],
       "utilities": []
     }

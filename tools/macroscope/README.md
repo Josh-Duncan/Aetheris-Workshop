@@ -4,7 +4,7 @@ Standalone native macOS 27+ monitoring application in `Aetheris-Workshop/tools/m
 
 ## Current state
 
-Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live CPU are implemented. Gate 2 adds live Memory metric, reusing the same `LiveMetricCard` with purple accent and secondary detail (`used / total` in decimal GB). Gate 3 adds live Thermal state metric, reusing the same `LiveMetricCard` with status-color outline (green/yellow/orange/red). All 53 tests pass. Native build succeeds. **Gate 3 human acceptance is pending** — Josh must verify CPU, Memory, and Thermal display real values, update automatically, and the three-card layout responds to resize. See `status.json` for evidence.
+Gate 0 native app is human-accepted. Gate 1 reusable `LiveMetricCard` and live CPU are implemented. Gate 2 adds live Memory metric, reusing the same `LiveMetricCard` with purple accent and secondary detail (`used / total` in decimal GB). Gate 3 adds live Thermal state metric, reusing the same `LiveMetricCard` with status-color outline (green/yellow/orange/red). Gate 4B adds experimental live GPU metric, reusing the same `LiveMetricCard` with orange accent and "Experimental" designation. All 71 tests pass. Native build succeeds. **Gate 4B human acceptance is pending** — Josh must verify CPU, Memory, Thermal, and GPU display real values, GPU responds to workload, and the four-card layout responds to resize. See `status.json` for evidence.
 
 ## Orientation
 
@@ -51,4 +51,4 @@ open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app
 
 ## Next
 
-Human acceptance: confirm CPU, Memory, and Thermal show real values, update automatically without interaction, and all three cards remain readable on window resize. Then consider Gate 4 (GPU). No graphs/history yet.
+Human acceptance: confirm CPU, Memory, Thermal, and GPU show real values, update automatically without interaction, GPU responds to Metal GPU workload, and all four cards remain readable on window resize. See `status.json` for Gate 4B evidence and acceptance criteria. No graphs/history yet.

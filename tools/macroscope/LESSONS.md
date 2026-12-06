@@ -186,3 +186,35 @@ into the build directory after `xcodebuild` completes and the directory exists.
 Displaying a unit next to `N/A` (e.g. `N/A%`) is semantically wrong — the unit belongs to a measured quantity, not to an absent one. The card must conditionally render the unit based on `MetricState`.
 
 **Rule:** always pair availability state with conditional unit rendering in the card's presentation contract.
+## 28. GPU telemetry source is undocumented but readable
+
+The AGXAcceleratorG17X IORegistry service exposes PerformanceStatistics with Device Utilization %, Renderer Utilization %, and Tiler Utilization % fields. Readable without privileges (IOReportLegendPublic=Yes). Values respond to GPU workload.
+
+Field semantics, scale, and aggregation are NOT documented. Device and Renderer utilization are equal on M5 Pro. Tiler measures a separate engine.
+
+**Rule:** do not present undocumented GPU percentages as authoritative. Keep GPU implementation isolated behind a capability boundary until semantics are established.
+
+## 29. No public API exists for host-wide GPU utilization
+
+Activity Monitor uses an internal SMGPUMonitor class, not a public framework. Metal counters (MTLCommonCounterSetStageUtilization) are process-specific only. No sysctl, no public framework, no documented API provides host-wide GPU utilization.
+
+**Rule:** do not assume Metal provides host-wide GPU telemetry. The only path is IORegistry read-only inspection of AGXAccelerator PerformanceStatistics, which is undocumented.
+
+## 30. Apple Silicon GPU idle is never truly zero
+
+Device/Renderer/Tiler fluctuate (0-40% on M5 Pro idle) due to display compositing for the built-in Retina XDR display. Zero readings do not mean GPU absence.
+
+**Rule:** establish idle baseline before claiming workload changed utilization. A +10% change from 20% idle is meaningful; +5% from 2% may be noise.
+## 32. GPU workload generator must do real compute, not just submit buffers
+
+The original gpu-load-test submitted millions of trivial command buffers per second (2.6M in 30s) but Activity Monitor showed no GPU activity increase. Root cause: the compute kernel processed only 1,024 floats with a simple `sin+cos` operation, completing each command in microseconds. The GPU never sat busy.
+
+**Correction**: Replace with a kernel that dispatches 4M threads, each doing 300 dependent floating-point iterations (sin/cos/tanh dependency chain that prevents compiler optimization), reading from an input buffer and writing to an output buffer. Output verification confirms 100% of elements changed. Post-workload IORegistry readings show Device=100%.
+
+**Rule**: Command-buffer completion count is not evidence of GPU work. The kernel must do computationally meaningful work that cannot be optimized away, and output must be verified to prove the GPU executed it.
+
+
+Direct IOKit Swift bindings failed to compile through Swift Package Manager on this project. The `IOServiceGetNextObject` function was not found in scope despite `import IOKit`. The working solution uses `Process` with `Pipe()` to run `/usr/sbin/ioreg` and parse the output via regex. This is still read-only IORegistry access, just through the command-line tool rather than the framework API.
+
+**Rule:** when Swift/IOKit interop fails through SPM, subprocess ioreg is a valid fallback for read-only IORegistry inspection. It produces identical data and avoids framework linking issues.
+

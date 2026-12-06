@@ -61,6 +61,8 @@ struct LiveMetricCard: View {
                 Text(detail)
                     .font(.system(size: 10, weight: .regular, design: .monospaced))
                     .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .multilineTextAlignment(.center)
             }
             if let content = config.futureContent {
                 Spacer(minLength: 6)
@@ -69,7 +71,7 @@ struct LiveMetricCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background {
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color(NSColor.windowBackgroundColor).opacity(0.6))
@@ -85,6 +87,7 @@ struct LiveMetricCard: View {
             .font(.system(size: 11, weight: .semibold, design: .monospaced))
             .foregroundColor(.secondary)
             .tracking(0.08)
+            .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private var valueRow: some View {
@@ -100,6 +103,7 @@ struct LiveMetricCard: View {
                     .foregroundColor(.secondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 }
 
@@ -183,6 +187,46 @@ extension LiveMetricCard {
                 unit: "",
                 accentColor: accentColor,
                 state: isAvailable ? .active : .unavailable
+            )
+        )
+    }
+
+    /// Creates a GPU metric card bound to a GPUModel.
+    ///
+    /// Primary value: Device utilization percentage (the most reliable field).
+    /// Secondary detail shows all available utilization fields when present.
+    /// The card title includes "Experimental" to indicate the undocumented source.
+    /// Accent color is amber/orange to distinguish from other metrics.
+    /// If no fields are available, renders "N/A" with gray accent.
+    static func gpu(_ model: GPUModel) -> LiveMetricCard {
+        let isAvailable = model.reading.isAvailable
+        let value: String
+        let secondaryDetail: String?
+        if isAvailable,
+            let device = model.reading.deviceUtilization,
+            let renderer = model.reading.rendererUtilization,
+            let tiler = model.reading.tilerUtilization {
+            value = String(format: "%.0f", device)
+            secondaryDetail = String(
+                format: "Device %.0f%%  Renderer %.0f%%  Tiler %.0f%%",
+                device, renderer, tiler
+            )
+        } else if isAvailable,
+                  let device = model.reading.deviceUtilization {
+            value = String(format: "%.0f", device)
+            secondaryDetail = String(format: "Device %.0f%%", device)
+        } else {
+            value = "N/A"
+            secondaryDetail = nil
+        }
+        return LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "GPU — Experimental",
+                value: value,
+                unit: "%",
+                accentColor: .orange,
+                state: isAvailable ? .active : .unavailable,
+                secondaryDetail: secondaryDetail
             )
         )
     }

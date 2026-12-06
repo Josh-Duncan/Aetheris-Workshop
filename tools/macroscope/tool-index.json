@@ -32,6 +32,34 @@
       ],
       "lastValidated": "2026-12-05T07:56:00-08:00",
       "validatedBehavior": "all-22-paths-exist"
+    },
+    {
+      "id": "gpu-diagnostic",
+      "purpose": "Read GPU telemetry from IORegistry AGXAcceleratorG17X PerformanceStatistics",
+      "path": "scripts/gpu-diagnostic.py",
+      "invocation": "python3 scripts/gpu-diagnostic.py [--samples N] [--interval SEC] [--workload]",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "GPU utilization readings",
+        "Memory stats",
+        "Recovery count"
+      ],
+      "lastValidated": "2026-12-05T16:20:00-08:00",
+      "validatedBehavior": "reads-AGXPerformanceStatistics-via-ioreg; delegates-workload-to-gpu-load-test"
+    },
+    {
+      "id": "gpu-load-test",
+      "purpose": "Native Swift/Metal command-line GPU workload generator for validating Macroscope GPU telemetry. Supports sustained, stepped, and repeated profiles. Emits JSONL output with timestamps, submission counts, and phase tracking.",
+      "path": "scripts/gpu-load-test/Sources/gpu-load-test/main.swift",
+      "invocation": "./scripts/gpu-load-test/.build/debug/gpu-load-test [--duration SEC] [--intensity F] [--warmup SEC] [--cooldown SEC] [--memory-mb N] [--report-interval S] [--profile sustained|stepped|repeated]",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "JSONL reports to stdout",
+        "Status messages to stderr",
+        "Exit code 0=ok, 1=arg error, 2=metal failure, 3=cancelled"
+      ],
+      "lastValidated": "2026-12-05T17:15:00-08:00",
+      "validatedBehavior": "builds-cleanly, three-profiles-validated, metal-kernel-from-source, command-buffer-completion-tracking, accurate-timing, output-verification-100pct-changed"
     }
   ]
 }
