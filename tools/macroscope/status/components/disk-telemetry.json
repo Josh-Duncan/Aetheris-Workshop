@@ -2,12 +2,69 @@
   "schemaVersion": 1,
   "component": "disk-telemetry",
   "implementationKey": "diskLive",
-  "state": "not_started",
-  "implementationState": "not_validated_after_reset",
+  "state": "gate_6a_live_disk_io_display_human_accepted_numerical_calibration_pending",
   "workItemReferences": [],
-  "files": [],
-  "validation": {},
+  "files": [
+    "Sources/Macroscope/Disk/DiskProvider.swift",
+    "Sources/Macroscope/Disk/DiskModel.swift",
+    "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+    "Sources/Macroscope/MacroscopeApp.swift",
+    "Tests/MacroscopeTests/MacroscopeTests.swift"
+  ],
+  "validation": {
+    "sourceApi": "IOBlockStorageDriver.Statistics in IORegistry (ioreg subprocess)",
+    "counters": "Bytes (Read), Bytes (Write), Operations (Read), Operations (Write), Total Time (Read), Total Time (Write), Errors (Read), Errors (Write), Retries (Read)",
+    "semantics": "host-wide physical disk I/O in bytes; cumulative counters; delta-based rate calculation",
+    "units": "decimal SI (B/s, KB/s=1000, MB/s=10^6, GB/s=10^9)",
+    "filtering": "excludes disk images and inactive USB card readers (requires at least one non-zero counter)",
+    "counterResetHandling": "detects downward delta and returns unavailable",
+    "firstSampleBehavior": "unavailable (baseline required)",
+    "samplingInterval": "1.0 second (MainActor timer)",
+    "tests": "17 disk tests reported (14 original + 3 total-throughput regressions)",
+    "totalTests": "110 (93 prior + 17 disk tests), 0 failures, agent-reported",
+    "buildResult": "BUILD SUCCEEDED",
+    "pathValidation": "all paths pass",
+    "humanAcceptance": "Josh observed live read/write, automatic unit scaling, and correct Read + Write total in three screenshots",
+    "numericalCalibration": "not established against independently synchronized physical-disk reference"
+  },
   "workItems": {},
-  "knownIssues": [],
-  "observations": []
+  "knownIssues": [
+    "Device discovery excludes zero-cumulative-activity devices; a valid physical disk could be excluded until its first activity. Requires future review.",
+    "Exact numerical agreement with Activity Monitor has not been established; sampling windows and counter scopes may differ."
+  ],
+  "corrections": [
+    {
+      "timestamp": "2026-12-07T07:46:00-08:00",
+      "issue": "Primary disk I/O value showed only readBytesPerSecond instead of total throughput (read + write)",
+      "rootCause": "LiveMetricCard.disk() bound the config value to model.reading.readBytesPerSecond rather than the sum of read and write rates",
+      "fix": "Calculate totalValue = formatByteRate(readRateRaw + writeRateRaw) from unrounded numeric values; format only after summing",
+      "filesChanged": [
+        "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
+      ],
+      "testEvidence": "3 new tests: testDiskCardPrimaryValueIsTotalThroughput, testDiskCardTotalCrossesUnitBoundary, testDiskCardZeroRatesShowZeroTotal",
+      "humanObservation": "Josh initially observed incorrect totals; after correction, three screenshots confirmed 102.39+4.10=106.49 KB/s, 110.59+12.29=122.88 KB/s, and 57.34+4.10=61.44 KB/s (displayed rounded values)."
+    }
+  ],
+  "observations": [
+    {
+      "timestamp": "2026-12-07T07:07:00-08:00",
+      "finding": "IOBlockStorageDriver.Statistics provides cumulative Bytes (Read) and Bytes (Write) counters accessible via ioreg subprocess without privileges",
+      "method": "ioreg -r -d 2 -w 300 -c IOBlockStorageDriver"
+    },
+    {
+      "timestamp": "2026-12-07T07:07:00-08:00",
+      "finding": "Main NVMe device (APPLE SSD AP1024Z, id 0x100000cd0) shows ~7.75 TB cumulative reads and ~1.39 TB cumulative writes since boot",
+      "method": "ioreg Statistics parsing"
+    },
+    {
+      "timestamp": "2026-12-07T07:07:00-08:00",
+      "finding": "Disk images and USB card readers have zero Statistics and are correctly filtered out",
+      "method": "ioreg device enumeration"
+    },
+    {
+      "timestamp": "2026-12-07T07:07:00-08:00",
+      "finding": "Counters are monotonic cumulative since boot; delta-based rate calculation produces valid bytes/sec rates",
+      "method": "swift_test_counter_monotonicity"
+    }
+  ]
 }

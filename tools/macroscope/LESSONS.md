@@ -481,6 +481,23 @@ The proposed 250ms collection latency target is not met in practice. Measured la
 
 **Rule:** do not optimize based on assumptions. Measure actual latency and identify the slowest collector. The IOHID subprocess is the bottleneck; optimizing it would require in-process IOHID access rather than subprocess invocation.
 
+## 51. GPU Collection Uses Subprocess ioreg with ~103-120ms Overhead Per Sample
+The existing GPUProvider launches `/usr/sbin/ioreg` as a subprocess for every 500ms sample. The ioreg subprocess itself takes ~19ms mean, but the total GPU collector overhead in the telemetry harness reaches 103-120ms per sample due to ManagedProcess polling overhead. The overall collection latency averages ~327-336ms, with the IOHID temperature diagnostic being the dominant bottleneck (~223ms) and GPU being the second (~103-120ms).
+**Rule:** do not assume GPU collection is cheap. The subprocess approach adds measurable latency. If direct IOKit access becomes available, it would eliminate the ~19ms subprocess startup but the dominant cost is the ManagedProcess polling loop, not the ioreg execution itself.
+
+## 52. Direct IOKit GPU Read Works Standalone But Fails in XCTest
+A prototype using `import IOKit` with `IOServiceGetMatchingService` + `IORegistryEntryCreateCFProperty` works correctly in standalone Swift scripts (returns valid GPU utilization). However, in the XCTest test environment, `IOServiceGetMatchingService` returns `MACH_PORT_NULL` (service not found) even though the same IOKit symbols resolve and the standalone script finds the service. The standalone script finds the service (port 15619) and reads PerformanceStatistics successfully. This is likely a sandboxing/entitlements difference between the XCTest bundle and a standalone process.
+**Rule:** do not assume a working standalone script proves test-environment correctness. The subprocess ioreg approach remains the only validated GPU collection method across both production and test contexts. Do not replace GPUProvider without validated test-environment evidence.
+
+## 53. Observer Effect Measured via Controlled A/B/C Comparison
+A controlled 5-minute observation per condition (Macroscope running, stopped, restarted) measured:
+- Macroscope CPU overhead: ~1.83-1.88%
+- Macroscope RSS: ~96-98 MB
+- System CPU delta between running/stopped: ~0.2% (within normal variation, not statistically significant)
+- Harness CPU: ~1.38-1.44% (consistent across all conditions)
+- Collection latency: ~327-336ms (IOHID bottleneck at ~223ms, GPU at ~103-120ms)
+**Rule:** small CPU differences (<1%) between conditions should not be claimed as definitive observer effect without statistical significance. Report measured values and let the human judge significance.
+
 ## 50. All 14 PMU tdie Sensors Are CPU-Responsive
 On M5 Pro macOS 27.0.1, all 14 PMU tdie sensors show significant temperature response to bounded multicore CPU workload (deltas of 10.8-18.7C). Three sensors (tdie1, tdie6, tdie8) also show meaningful GPU-responsive deltas (5.5-9.6C), consistent with SoC heat spread. No sensor is GPU-only responsive.
 

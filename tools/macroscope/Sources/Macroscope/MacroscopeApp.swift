@@ -29,6 +29,7 @@ struct ContentView: View {
     @StateObject private var thermalModel = ThermalModel()
     @StateObject private var gpuModel = GPUModel()
     @StateObject private var tempModel = TemperatureModel()
+    @StateObject private var diskModel = DiskModel()
 
     var body: some View {
         // GeometryReader measures the available window space.
@@ -80,6 +81,9 @@ struct ContentView: View {
                             LiveMetricCard.gpu(gpuModel)
                         }
                     }
+
+                    // ── Disk I/O ──────────────────────────────
+                    LiveMetricCard.disk(diskModel)
 
                     // ── Die temperature sensors ─────────────────
                     temperatureSection

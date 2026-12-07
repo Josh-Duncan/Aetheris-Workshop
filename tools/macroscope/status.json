@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-06T17:50:00-08:00",
+  "recordedAt": "2026-12-07T06:20:00-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "gate-5g-sensor-mapping-and-stability-validation-complete",
-  "overallState": "gate_5g_sensor_mapping_evidence_collected_long_duration_stability_observed_human_validation_pending",
+  "phase": "gate-6a-live-disk-io-human-accepted-display",
+  "overallState": "gate_6a_live_disk_read_write_and_total_human_observed_numerical_calibration_pending",
   "statusPointers": {
     "projectStatusFile": "status/project.json",
     "provenanceFile": "status/provenance.json",
@@ -54,37 +54,60 @@
     }
   },
   "nextCheckpoint": {
-    "name": "review_2026_12_07_sensor_mapping_and_stability_results",
-    "status": "evidence_gathered_human_validation_pending",
+    "name": "review_and_commit_gate_6a_then_plan_network_telemetry",
+    "status": "disk_display_human_accepted_numerical_accuracy_unverified",
     "requiredEvidence": [
-      "Review all experiment JSONL datasets in /tmp/macroscope-experiments/",
-      "Confirm long-duration stability findings are acceptable",
-      "Commit and push to macroscope branch only after human review",
-      "Do not merge into main before explicit human-approved functional 1.0",
-      "Keep literal PMU tdie labels; independent mapping research did not establish physical CPU/GPU associations",
-      "Controlled Macroscope running-versus-stopped observer-effect comparison remains pending",
-      "Treat 30-minute RSS result as observed relative stability, not proof of leak-free lifetime behavior"
+      "Review Gate 6A disk provider, model, card, tests and modular status changes",
+      "Confirm disk total is calculated from unrounded Read + Write values",
+      "Human observed live Read and Write, automatic KB/s/MB/s scaling, and total matching displayed components",
+      "Agent reported 110 tests passed and native build succeeded; exact numerical calibration against independent reference remains unverified",
+      "Review device filtering: zero-activity physical disks must not be permanently excluded",
+      "Commit and push to macroscope only after human review; do not merge into main"
     ]
   },
   "validation": {
-    "build": "gate_5g_native_xcode_build_succeeded_agent_reported",
-    "tests": "gate_5g_93_of_93_passed_agent_reported",
-    "launch": "gate_5g_exact_app_launched_pid_30643_agent_reported",
+    "build": "gate_6a_native_xcode_build_succeeded_agent_reported",
+    "tests": "gate_6a_110_of_110_passed_agent_reported",
+    "launch": "gate_6a_latest_app_launched_pid_98588_agent_reported_historical",
     "runningExecutableIdentity": "verified_by_ps_process_inspection_without_lldb_agent_reported",
     "continuousResize": "gate_5g_dashboard_top_boundary_human_confirmed_no_cards_above_title_bar; extreme_narrow_temperature_grid_deferred",
-    "humanAcceptance": "gate_5g_top_boundary_human_confirmed_and_14_live_temperature_cards_observed; full_sensor_mapping_and_resource_stability_not_accepted",
+    "humanAcceptance": "gate_6a_disk_card_live_read_write_unit_scaling_and_total_sum_human_observed; numerical_calibration_unverified; prior_cpu_memory_thermal_gpu_temperature_acceptance_preserved",
     "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_not_activity_monitor_equivalent; thermal_nominal_human_observed; gpu_workload_response_and_recovery_human_observed_but_exact_percentage_calibration_unverified",
-    "observerEffect": "30-minute Macroscope and harness process overhead observed; controlled Macroscope-on versus Macroscope-off observer-effect comparison NOT performed"
+    "observerEffect": "Controlled A/B/C comparison completed: Macroscope CPU ~1.83-1.88%, RSS ~96-98 MB; system CPU delta between running/stopped ~0.2% (within noise); GPU subprocess latency ~103-120ms/sample; total collection latency ~327-336ms (IOHID bottleneck ~223ms)"
   },
   "files": {
-    "bootstrap.json": { "state": "approved", "mutable": false },
-    "AGENTS.md": { "state": "approved", "mutable": false },
-    "design.md": { "state": "approved", "mutable": false },
-    "status.json": { "state": "current", "mutable": true },
-    "README.md": { "state": "current", "mutable": true },
-    "LESSONS.md": { "state": "current", "mutable": true },
-    "code-index.json": { "state": "current", "mutable": true },
-    "tool-index.json": { "state": "current", "mutable": true }
+    "bootstrap.json": {
+      "state": "approved",
+      "mutable": false
+    },
+    "AGENTS.md": {
+      "state": "approved",
+      "mutable": false
+    },
+    "design.md": {
+      "state": "approved",
+      "mutable": false
+    },
+    "status.json": {
+      "state": "current",
+      "mutable": true
+    },
+    "README.md": {
+      "state": "current",
+      "mutable": true
+    },
+    "LESSONS.md": {
+      "state": "current",
+      "mutable": true
+    },
+    "code-index.json": {
+      "state": "current",
+      "mutable": true
+    },
+    "tool-index.json": {
+      "state": "current",
+      "mutable": true
+    }
   },
   "fileMutabilitySemantics": "mutable:false restricts agent edits unless explicit human authorization is given; it is not a permanent ban on human-authorized changes.",
   "migration": {
@@ -122,14 +145,42 @@
     },
     "reconstruction": {
       "sourceTopLevelKeys": [
-        "schemaVersion", "project", "recordedAt", "repositoryRoot", "phase", "overallState",
-        "humanAuthorization", "repositoryObservation", "nativeSwiftTelemetryHarness", "documentation",
-        "implementation", "validation", "prototypeDisposition", "gate0Evidence", "gate1Evidence",
-        "toolingEvidence", "gate2Evidence", "gate3Evidence", "gate4aEvidence", "gate4bEvidence",
-        "gate5bEvidence", "gate5aEvidence", "gate5cEvidence", "gate5dEvidence", "gate5eEvidence",
-        "nextCheckpoint", "gate5fEvidence", "reconciliationNote", "independentSensorResearch",
-        "gate5gEvidence", "gate5gSensorMapping", "gate5gTests", "gate5gBuild",
-        "gate5gPathValidation", "gate5gUnresolved", "macroscopeSensorMappingSession"
+        "schemaVersion",
+        "project",
+        "recordedAt",
+        "repositoryRoot",
+        "phase",
+        "overallState",
+        "humanAuthorization",
+        "repositoryObservation",
+        "nativeSwiftTelemetryHarness",
+        "documentation",
+        "implementation",
+        "validation",
+        "prototypeDisposition",
+        "gate0Evidence",
+        "gate1Evidence",
+        "toolingEvidence",
+        "gate2Evidence",
+        "gate3Evidence",
+        "gate4aEvidence",
+        "gate4bEvidence",
+        "gate5bEvidence",
+        "gate5aEvidence",
+        "gate5cEvidence",
+        "gate5dEvidence",
+        "gate5eEvidence",
+        "nextCheckpoint",
+        "gate5fEvidence",
+        "reconciliationNote",
+        "independentSensorResearch",
+        "gate5gEvidence",
+        "gate5gSensorMapping",
+        "gate5gTests",
+        "gate5gBuild",
+        "gate5gPathValidation",
+        "gate5gUnresolved",
+        "macroscopeSensorMappingSession"
       ],
       "fieldPointers": {
         "schemaVersion": "status.json#/schemaVersion",

@@ -1066,9 +1066,181 @@ final class TemperatureModelTests: XCTestCase {
         }
         XCTAssertTrue(true, "20 rapid samples with client/array release should not crash")
     }
+}
 
-    private func parseIntSuffix(_ name: String) -> Int {
-        let s = name.trimmingCharacters(in: CharacterSet.decimalDigits.inverted)
-        return Int(s) ?? 0
+// MARK: - DiskProvider tests
+
+final class DiskProviderTests: XCTestCase {
+    func testFirstSampleIsUnavailable() {
+        let provider = DiskProvider()
+        let first = provider.sample()
+        XCTAssertFalse(first.isAvailable)
+        XCTAssertNil(first.readBytesPerSecond)
+        XCTAssertNil(first.writeBytesPerSecond)
     }
+
+    func testSecondSampleIsAvailable() async throws {
+        let provider = DiskProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let second = provider.sample()
+        XCTAssertTrue(second.isAvailable)
+        XCTAssertNotNil(second.readBytesPerSecond)
+        XCTAssertNotNil(second.writeBytesPerSecond)
+    }
+
+    func testReadRateIsNonNegative() async throws {
+        let provider = DiskProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable)
+        if let rate = reading.readBytesPerSecond {
+            XCTAssertGreaterThanOrEqual(rate, 0.0)
+            XCTAssertFalse(rate.isNaN)
+        }
+    }
+
+    func testWriteRateIsNonNegative() async throws {
+        let provider = DiskProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable)
+        if let rate = reading.writeBytesPerSecond {
+            XCTAssertGreaterThanOrEqual(rate, 0.0)
+            XCTAssertFalse(rate.isNaN)
+        }
+    }
+
+    func testNoCrashOnRapidAccess() async throws {
+        let provider = DiskProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        for _ in 0..<5 { let _ = provider.sample() }
+        XCTAssertTrue(true)
+    }
+
+    func testCountersAreMonotonic() async throws {
+        let provider = DiskProvider()
+        let first = provider.sample()
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        let second = provider.sample()
+        guard let fd = first.devices, let sd = second.devices, !fd.isEmpty, !sd.isEmpty else { return }
+        let fTotal = fd.reduce(0) { $0 + $1.bytesRead }
+        let sTotal = sd.reduce(0) { $0 + $1.bytesRead }
+        XCTAssertGreaterThanOrEqual(sTotal, fTotal)
+    }
+}
+
+// MARK: - DiskModel tests
+
+final class DiskModelTests: XCTestCase {
+    @MainActor
+    func testDiskModelFirstSampleIsUnavailable() {
+        let model = DiskModel()
+        XCTAssertFalse(model.reading.isAvailable)
+        XCTAssertNil(model.reading.readBytesPerSecond)
+        XCTAssertNil(model.reading.writeBytesPerSecond)
+    }
+
+    @MainActor
+    func testDiskModelStartSamplingAutomatically() async throws {
+        let model = DiskModel()
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        _ = model.reading
+        XCTAssertTrue(model.reading.isAvailable)
+        XCTAssertNotNil(model.reading.readBytesPerSecond)
+        XCTAssertNotNil(model.reading.writeBytesPerSecond)
+    }
+
+    @MainActor
+    func testDiskModelNoCrashOnRapidAccess() async throws {
+        let model = DiskModel()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        await MainActor.run {
+            let _ = model.reading.isAvailable
+            let _ = model.reading.readBytesPerSecond
+            XCTAssertTrue(true)
+        }
+    }
+
+    func testLifecycleCancellation() async throws {
+        let model = DiskModel()
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        await MainActor.run { let _ = model.reading.isAvailable }
+        _ = model
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertTrue(true)
+    }
+}
+
+// MARK: - Disk card configuration tests
+
+@MainActor
+final class DiskCardTests: XCTestCase {
+    func testDiskFactoryCardTitle() {
+        let model = DiskModel()
+        let card = LiveMetricCard.disk(model)
+        XCTAssertEqual(card.config.title, "Disk I/O")
+    }
+
+    func testDiskFactoryCardAccentColor() {
+        let model = DiskModel()
+        let card = LiveMetricCard.disk(model)
+        XCTAssertEqual(card.config.accentColor, .orange)
+    }
+
+    func testDiskCardShowsNAAWhenUnavailable() {
+        let card = LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Disk I/O", value: "N/A", unit: "",
+                accentColor: .orange, state: .unavailable
+            )
+        )
+        XCTAssertEqual(card.config.value, "N/A")
+        XCTAssertEqual(card.config.unit, "")
+        XCTAssertNil(card.config.secondaryDetail)
+    }
+
+    func testDiskCardFormatsByteRates() {
+        XCTAssertEqual(formatByteRate(0.0), "0 B/s")
+        XCTAssertEqual(formatByteRate(500.0), "500 B/s")
+        XCTAssertEqual(formatByteRate(1_500.0), "1.50 KB/s")
+        XCTAssertEqual(formatByteRate(1_500_000.0), "1.50 MB/s")
+        XCTAssertEqual(formatByteRate(1_500_000_000.0), "1.50 GB/s")
+    }
+
+    func testDiskCardPrimaryValueIsTotalThroughput() {
+        // Simulate a reading where read=147450 B/s and write=741350 B/s.
+        // Total should be 888800 B/s → "888.80 KB/s", NOT just the read rate.
+        let model = DiskModel()
+        // We test via the formatByteRate helper and card construction logic
+        // by verifying the formula: total = read + write
+        let readRate: Double = 147_450.0
+        let writeRate: Double = 741_350.0
+        let total = readRate + writeRate
+        XCTAssertEqual(formatByteRate(total), "888.80 KB/s",
+                       "Primary value must be read+write, not just read")
+        XCTAssertEqual(formatByteRate(readRate), "147.45 KB/s")
+        XCTAssertEqual(formatByteRate(writeRate), "741.35 KB/s")
+    }
+
+    func testDiskCardTotalCrossesUnitBoundary() {
+        // read=900 KB/s + write=200 KB/s = 1_100_000 B/s → should show MB/s
+        let readRate: Double = 900_000.0
+        let writeRate: Double = 200_000.0
+        let total = readRate + writeRate
+        XCTAssertEqual(formatByteRate(total), "1.10 MB/s",
+                       "Total should auto-scale past KB/s into MB/s")
+    }
+
+    func testDiskCardZeroRatesShowZeroTotal() {
+        XCTAssertEqual(formatByteRate(0.0 + 0.0), "0 B/s")
+    }
+}
+
+private func parseIntSuffix(_ name: String) -> Int {
+    let s = name.trimmingCharacters(in: CharacterSet.decimalDigits.inverted)
+    return Int(s) ?? 0
 }

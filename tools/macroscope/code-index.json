@@ -16,7 +16,7 @@
     },
     {
       "id": "content-view",
-      "purpose": "Gate 4+5F ContentView; owns @StateObject CPUModel, MemoryModel, ThermalModel, GPUModel, and TemperatureModel. Renders LiveMetricCard.cpu, .memory, .thermal, .gpu in main section and LiveMetricCard.temperature for each validated PMU tdie sensor below. Responsive layout: 4-col >= 780pt, 3+1 >= 540pt, 2+2 >= 400pt, temperature section in rows of 7. Gate 5G places ScrollView inside GeometryReader to keep the dashboard top boundary accessible. Window is freely resizable.",
+      "purpose": "Gate 4+5F+6A ContentView; owns @StateObject CPUModel, MemoryModel, ThermalModel, GPUModel, DiskModel, and TemperatureModel. Renders LiveMetricCard.cpu, .memory, .thermal, .gpu in main section, LiveMetricCard.disk below main cards, and LiveMetricCard.temperature for each validated PMU tdie sensor below. Responsive layout: 4-col >= 780pt, 3+1 >= 540pt, 2+2 >= 400pt, temperature section in rows of 7. Gate 5G places ScrollView inside GeometryReader to keep the dashboard top boundary accessible. Window is freely resizable.",
       "sourcePath": "Sources/Macroscope/MacroscopeApp.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -52,7 +52,7 @@
     },
     {
       "id": "live-metric-card",
-      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), thermal(_:), gpu(_), and temperature(_:sensorIndex:) factory methods. Includes ThermalStateColor enum for state-to-color mapping. GPU card title includes \"Experimental\" designation. Temperature cards use green accent and Celsius units.",
+      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), thermal(_:), gpu(_), disk(_), and temperature(_:sensorIndex:) factory methods. Includes ThermalStateColor enum for state-to-color mapping. GPU card title includes \"Experimental\" designation. Temperature cards use green accent and Celsius units. Disk card uses orange accent and decimal SI byte-rate units.",
       "sourcePath": "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -131,6 +131,29 @@
       "utilities": []
     },
     {
+      "id": "disk-provider",
+      "purpose": "Reads cumulative physical disk I/O counters (Bytes Read/Write, Operations Read/Write) from IOBlockStorageDriver.Statistics in the IORegistry via subprocess ioreg. Filters out non-physical devices (disk images, USB card readers with zero activity). Aggregates host-wide by summing all active devices. Uses monotonic Mach time for elapsed calculations. Returns unavailable on first sample and on counter resets.",
+      "sourcePath": "Sources/Macroscope/Disk/DiskProvider.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Foundation",
+        "os.log"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "disk-model",
+      "purpose": "ObservableObject that owns a DiskProvider, samples it on a 1-second MainActor timer, and publishes DiskReading via @Published. Sampling begins automatically on init. Clean cancellation in deinit. Displayed units are decimal SI (B/s, KB/s, MB/s, GB/s).",
+      "sourcePath": "Sources/Macroscope/Disk/DiskModel.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Combine",
+        "SwiftUI",
+        "os.log",
+        "Sources/Macroscope/Disk/DiskProvider.swift"
+      ],
+      "utilities": []
+    },
       "id": "gpu-provider",
       "purpose": "Reads GPU utilization from IORegistry AGXAccelerator service via subprocess ioreg. Parses PerformanceStatistics dictionary for Device Utilization %, Renderer Utilization %, and Tiler Utilization %. Returns unavailable when service is missing. Never fabricates values. Experimental/undocumented source.",
       "sourcePath": "Sources/Macroscope/GPU/GPUProvider.swift",
@@ -156,7 +179,7 @@
     },
     {
       "id": "test-suite",
-      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, ThermalProvider state mapping, ThermalModel lifecycle, GPUProvider IORegistry parsing, GPUModel publication, TemperatureProvider sensor discovery/identity/Celsius/filtering, TemperatureModel publication/lifecycle, LiveMetricCard state rendering for CPU, Memory, Thermal, GPU, and Temperature. 93 tests total reported at Gate 5G (3 new regression tests); confirm against current test execution.",
+      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, ThermalProvider state mapping, ThermalModel lifecycle, GPUProvider IORegistry parsing, GPUModel publication, DiskProvider counter parsing/rate calculation/monotonicity, DiskModel publication/lifecycle, TemperatureProvider sensor discovery/identity/Celsius/filtering, TemperatureModel publication/lifecycle, LiveMetricCard state rendering for CPU, Memory, Thermal, GPU, Disk, and Temperature. 107 tests total (93 original + 14 new disk tests).",
       "sourcePath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "testPath": null,
       "dependencies": [
@@ -168,6 +191,8 @@
         "Sources/Macroscope/Thermal/ThermalModel.swift",
         "Sources/Macroscope/GPU/GPUProvider.swift",
         "Sources/Macroscope/GPU/GPUModel.swift",
+        "Sources/Macroscope/Disk/DiskProvider.swift",
+        "Sources/Macroscope/Disk/DiskModel.swift",
         "Sources/Macroscope/Temperature/TemperatureProvider.swift",
         "Sources/Macroscope/Temperature/TemperatureModel.swift",
         "Sources/Macroscope/MetricCard/LiveMetricCard.swift"

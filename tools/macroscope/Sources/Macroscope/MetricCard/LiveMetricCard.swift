@@ -231,6 +231,50 @@ extension LiveMetricCard {
         )
     }
 
+    /// Creates a disk I/O metric card bound to a DiskModel.
+    ///
+    /// Primary value: total throughput = Read + Write (decimal SI, auto-scaled).
+    /// Secondary detail shows separate Read and Write rates.
+    /// Uses amber/orange accent to distinguish from other metrics.
+    static func disk(_ model: DiskModel) -> LiveMetricCard {
+        let isAvailable = model.reading.isAvailable
+        let readRate: String
+        let writeRate: String
+        if isAvailable {
+            readRate = model.reading.readBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+            writeRate = model.reading.writeBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+        } else {
+            readRate = "N/A"
+            writeRate = "N/A"
+        }
+        let secondaryDetail: String?
+        if isAvailable {
+            secondaryDetail = "Read: \(readRate)\nWrite: \(writeRate)"
+        } else {
+            secondaryDetail = nil
+        }
+        // Primary value is total throughput: read + write, calculated from
+        // unrounded numeric values and formatted only after the sum.
+        let totalValue: String
+        if isAvailable,
+           let readRateRaw = model.reading.readBytesPerSecond,
+           let writeRateRaw = model.reading.writeBytesPerSecond {
+            totalValue = formatByteRate(readRateRaw + writeRateRaw)
+        } else {
+            totalValue = "N/A"
+        }
+        return LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Disk I/O",
+                value: totalValue,
+                unit: "",
+                accentColor: .orange,
+                state: isAvailable ? .active : .unavailable,
+                secondaryDetail: secondaryDetail
+            )
+        )
+    }
+
     /// Creates a die-temperature metric card for a specific sensor.
     ///
     /// Primary value: temperature in degrees Celsius.

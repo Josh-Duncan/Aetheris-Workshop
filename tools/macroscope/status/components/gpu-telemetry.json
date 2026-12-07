@@ -8,8 +8,32 @@
     "Sources/Macroscope/GPU/GPUModel.swift",
     "Sources/Macroscope/GPU/GPUProvider.swift"
   ],
-  "validation": {},
+  "validation": {
+    "gpuCollectionMethod": "subprocess_ioreg",
+    "gpuCollectionLatencyMs": "mean_103_120_per_sample",
+    "directReadIOKitPrototype": "works_standalone_swift_script_fails_in_xctest_sandbox",
+    "providerChanged": false,
+    "reasonForNoChange": "direct_read_not_validated_in_test_environment;_task_rules_require_validated_evidence_before_production_change"
+  },
   "workItems": {},
-  "knownIssues": [],
-  "observations": []
+  "knownIssues": [
+    "GPU collection uses subprocess ioreg (~103-120ms per sample); direct IOKit read works standalone but not in XCTest sandbox"
+  ],
+  "observations": [
+    {
+      "timestamp": "2026-12-07T06:20:00-08:00",
+      "finding": "GPU subprocess latency measured at 18.8ms mean for ioreg alone; total GPU collector in harness includes additional overhead reaching 103-120ms per sample",
+      "method": "swift_test_validation_harness_collector_metrics"
+    },
+    {
+      "timestamp": "2026-12-07T06:20:00-08:00",
+      "finding": "Direct IOKit API (IOServiceGetMatchingService + IORegistryEntryCreateCFProperty) works in standalone Swift scripts but returns MACH_PORT_NULL in XCTest environment; likely sandboxing difference",
+      "method": "standalone_swift_script_vs_xctest_comparison"
+    },
+    {
+      "timestamp": "2026-12-07T06:20:00-08:00",
+      "finding": "Standard import IOKit compiles and links but IOServiceGetMatchingService returns NULL service in XCTest; subprocess ioreg remains the reliable approach",
+      "method": "swift_test_with_import_iokit"
+    }
+  ]
 }

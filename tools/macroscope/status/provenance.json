@@ -14,6 +14,13 @@
       "harness": "VS Code Copilot SDK",
       "date": "2026-12-06",
       "summary": "Corrected modular status organization and added exact reconstruction validation."
+    },
+    {
+      "agent": "Cline",
+      "model": "claude-opus-4-6",
+      "harness": "VS Code Cline",
+      "date": "2026-12-07",
+      "summary": "GPU collection efficiency investigation: measured subprocess overhead (~103-120ms/sample), performed controlled A/B/C observer-effect comparison (Macroscope CPU ~1.8%, RSS ~96-98 MB), prototyped direct IOKit read (works standalone, fails in XCTest sandbox), left GPUProvider unchanged per task rules."
     }
   ]
 }
