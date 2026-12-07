@@ -236,6 +236,24 @@
       ],
       "lastValidated": "2026-12-06T21:16:45-08:00",
       "validatedBehavior": "40-detail-files, 15-components, exact-recursive-comparison-pass, zero-missing-or-changed-fields, all-pointers-resolve"
+    },
+    {
+      "id": "network-validation-harness",
+      "purpose": "Native Swift smoke and sequential network-share validation with streaming file generation, SHA-256 verification, interface counter snapshots, real SIGINT cancellation, and manifest-owned cleanup.",
+      "path": "scripts/network-validation/",
+      "invocation": "cd scripts/network-validation && swift test && swift build -c release && .build/out/Products/Release/network-validation --share <mounted-directory> --mode smoke --size 256000000 --output-dir /tmp/network-validation",
+      "requiredInputs": [
+        "An existing mounted network directory supplied at runtime"
+      ],
+      "expectedOutputs": [
+        "JSONL experiment records",
+        "Network counter samples",
+        "SHA-256 upload/download evidence",
+        "Cleanup result",
+        "Exit 130 with incomplete phase markers on SIGINT"
+      ],
+      "lastValidated": "2026-12-07T23:31:17Z",
+      "validatedBehavior": "34-tests-pass, 256MB-smoke-transferred-and-checksum-verified, interface-counters-sampled, cleanup-pass, exact-PID-SIGINT-exited-130"
     }
   ]
 }

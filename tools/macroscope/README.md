@@ -104,6 +104,20 @@ It supports `observe`, `cpu`, `gpu`, and `sequential-cpu-gpu`; reuses the existi
 
 Diagnostic output is evidence only. Do not present guessed sensor associations or uncalibrated GPU percentages as authoritative. Do not require sudo or attempt fan control as part of normal operation.
 
+### Network Validation Harness
+
+The native Swift network-validation harness is at `scripts/network-validation/`:
+
+```bash
+cd scripts/network-validation
+swift test
+swift build -c release
+.build/out/Products/Release/network-validation --share <mounted-directory> --mode smoke \
+  --size 256000000 --output-dir /tmp/network-validation
+```
+
+The harness requires an already mounted network share and does not mount, configure, or authenticate the network. It emits JSONL and summary records, validates checksum integrity, collects interface counter samples, and removes only manifest-owned artifacts. Missing or corrupted manifests fail closed and preserve uncertain artifacts.
+
 ## Current limitations and next validation
 
 - **Temperatures:** Sensor identities remain literal `PMU tdie` labels. CPU/GPU mapping requires repeated, independently corroborated workload experiments.

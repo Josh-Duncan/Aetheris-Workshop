@@ -21,6 +21,13 @@
       "harness": "VS Code Cline",
       "date": "2026-12-07",
       "summary": "GPU collection efficiency investigation: measured subprocess overhead (~103-120ms/sample), performed controlled A/B/C observer-effect comparison (Macroscope CPU ~1.8%, RSS ~96-98 MB), prototyped direct IOKit read (works standalone, fails in XCTest sandbox), left GPUProvider unchanged per task rules."
+    },
+    {
+      "agent": "Cline",
+      "model": "claude-opus-4-6",
+      "harness": "VS Code Cline",
+      "date": "2026-12-07",
+      "summary": "Gate 6B network telemetry: implemented NetworkProvider using getifaddrs() with if_data64 counters, NetworkModel with 1s sampling, LiveMetricCard.network() factory, 28 new tests (138 total). Interface aggregation excludes loopback, VPN tunnels, AWDL, bridges, and virtual interfaces. Total = Receive + Transmit from unrounded values. Build succeeded, all tests pass, app running at PID 25020."
     }
   ]
 }

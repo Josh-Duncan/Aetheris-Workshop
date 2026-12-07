@@ -275,6 +275,50 @@ extension LiveMetricCard {
         )
     }
 
+    /// Creates a network I/O metric card bound to a NetworkModel.
+    ///
+    /// Primary value: total throughput = Receive + Transmit (decimal SI, auto-scaled).
+    /// Secondary detail shows separate Receive and Transmit rates.
+    /// Uses blue/teal accent to distinguish from other metrics.
+    static func network(_ model: NetworkModel) -> LiveMetricCard {
+        let isAvailable = model.reading.isAvailable
+        let receiveRate: String
+        let transmitRate: String
+        if isAvailable {
+            receiveRate = model.reading.receiveBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+            transmitRate = model.reading.transmitBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+        } else {
+            receiveRate = "N/A"
+            transmitRate = "N/A"
+        }
+        let secondaryDetail: String?
+        if isAvailable {
+            secondaryDetail = "Recv: \(receiveRate)\nXmit: \(transmitRate)"
+        } else {
+            secondaryDetail = nil
+        }
+        // Primary value is total throughput: receive + transmit, calculated from
+        // unrounded numeric values and formatted only after the sum.
+        let totalValue: String
+        if isAvailable,
+           let recvRateRaw = model.reading.receiveBytesPerSecond,
+           let txRateRaw = model.reading.transmitBytesPerSecond {
+            totalValue = formatByteRate(recvRateRaw + txRateRaw)
+        } else {
+            totalValue = "N/A"
+        }
+        return LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Network I/O",
+                value: totalValue,
+                unit: "",
+                accentColor: .blue,
+                state: isAvailable ? .active : .unavailable,
+                secondaryDetail: secondaryDetail
+            )
+        )
+    }
+
     /// Creates a die-temperature metric card for a specific sensor.
     ///
     /// Primary value: temperature in degrees Celsius.

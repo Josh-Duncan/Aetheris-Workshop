@@ -154,6 +154,7 @@
       ],
       "utilities": []
     },
+    {
       "id": "gpu-provider",
       "purpose": "Reads GPU utilization from IORegistry AGXAccelerator service via subprocess ioreg. Parses PerformanceStatistics dictionary for Device Utilization %, Renderer Utilization %, and Tiler Utilization %. Returns unavailable when service is missing. Never fabricates values. Experimental/undocumented source.",
       "sourcePath": "Sources/Macroscope/GPU/GPUProvider.swift",
@@ -296,6 +297,48 @@
         "TestWorkloadController: workload execution",
         "TestHarnessExperiment: phase scheduling",
         "TestAnalyzer: JSONL processing and analysis"
+      ]
+    },
+    {
+      "id": "network-provider",
+      "purpose": "Reads host-wide network receive and transmit throughput from getifaddrs() with if_data64 structures. Classifies interfaces for aggregation eligibility (physical en* interfaces only). Sums cumulative byte counters across eligible interfaces and computes delta-based rate calculation. Returns unavailable on first sample and on counter resets.",
+      "sourcePath": "Sources/Macroscope/Network/NetworkProvider.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Darwin",
+        "os.log"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "network-model",
+      "purpose": "ObservableObject that owns a NetworkProvider, samples it on a 1-second MainActor timer, and publishes NetworkReading via @Published. Displayed units are decimal SI (B/s, KB/s, MB/s, GB/s). Total throughput = Receive + Transmit.",
+      "sourcePath": "Sources/Macroscope/Network/NetworkModel.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Combine",
+        "SwiftUI",
+        "os.log",
+        "Sources/Macroscope/Network/NetworkProvider.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "network-validation-harness",
+      "purpose": "Native Swift CLI for bounded network-share transfer validation. Uses streaming SHA-256, manifest-owned cleanup, real interface counter snapshots, JSONL evidence, and fail-closed missing/corrupt manifest handling.",
+      "sourcePath": "scripts/network-validation/Sources/NetworkValidation/",
+      "testPath": "scripts/network-validation/Tests/NetworkValidationTests/",
+      "dependencies": [
+        "Darwin",
+        "Foundation",
+        "CommonCrypto"
+      ],
+      "utilities": [
+        "CleanupManager",
+        "NetworkCounterCollector",
+        "NetworkShareVerifier",
+        "TestFileGenerator",
+        "TransferPhases"
       ]
     }
   ]

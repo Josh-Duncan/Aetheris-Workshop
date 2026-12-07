@@ -2,12 +2,72 @@
   "schemaVersion": 1,
   "component": "network-telemetry",
   "implementationKey": "networkLive",
-  "state": "not_started",
-  "implementationState": "not_validated_after_reset",
+  "state": "gate_6b_live_network_receive_transmit_and_total_human_observation_pending",
+  "implementationState": "implemented_and_tests_passing",
   "workItemReferences": [],
-  "files": [],
-  "validation": {},
+  "files": [
+    "Sources/Macroscope/Network/NetworkProvider.swift",
+    "Sources/Macroscope/Network/NetworkModel.swift",
+    "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+    "Sources/Macroscope/MacroscopeApp.swift",
+    "Tests/MacroscopeTests/MacroscopeTests.swift"
+  ],
+  "validation": {
+    "sourceApi": "netstat -nib subprocess (8ms per invocation; -n suppresses DNS lookups that make -ib take ~5s)",
+    "counters": "Ibytes (cumulative receive bytes), Obytes (cumulative transmit bytes) from netstat -nib fixed-width columns",
+    "semantics": "host-wide network throughput in bytes/sec; cumulative counters; delta-based rate calculation",
+    "units": "decimal SI (B/s, KB/s=1000, MB/s=10^6, GB/s=10^9)",
+    "aggregation": "sum of eligible physical en* interfaces that are running (IFF_RUNNING)",
+    "excluded": ["lo0 (loopback)", "utun* (VPN tunnels - would double-count)", "awdl0 (AWDL - double-counts WiFi on en0)", "bridge* (bridge - members counted separately)", "anpi* (USB CDC NCM - virtual)", "nan0 (Nano pipe - virtual)", "llw0 (Low Latency WiFi - virtual)", "ap1 (access point mode)", "gif*/*stf0 (tunnel interfaces)"],
+    "counterResetHandling": "detects downward delta and returns unavailable",
+    "firstSampleBehavior": "unavailable (baseline required)",
+    "samplingInterval": "1.0 second (MainActor timer)",
+    "tests": "28 network tests (12 provider + 5 model + 7 card + 4 shared format)",
+    "totalTests": "138 (110 prior + 28 network tests), 0 failures",
+    "buildResult": "BUILD SUCCEEDED",
+    "pathValidation": "all paths pass",
+    "humanAcceptance": "pending",
+    "numericalCalibration": "not yet established against independently synchronized network reference",
+    "rootCauseOfGate6bFailure": "THREE COMPOUND BUGS: (1) macOS getifaddrs() ifa_data points to sockaddr_dl (20 bytes), NOT if_data64 (128 bytes) — reading counters from wrong memory. (2) runNetstat() used /usr/bin/netstat (does not exist) instead of /usr/sbin/netstat — silent subprocess failure. (3) parseNetstatCounters() used split(separator:\" \", omittingEmptySubsequences:false) on fixed-width netstat output with variable whitespace — field indices were misaligned, producing empty network names and zero counter parses. All three bugs combined to produce exactly 0 B/s for every sample.",
+    "netstatPerformance": "netstat -ib (no -n): ~5050ms per invocation due to reverse DNS lookups; netstat -nib (with -n): ~8ms per invocation"
+  },
   "workItems": {},
-  "knownIssues": [],
-  "observations": []
+  "knownIssues": [
+    "Exact numerical agreement with Activity Monitor has not been established; sampling windows and counter scopes may differ.",
+    "awdl0 is excluded to avoid double-counting with en0, but on systems where en0 is inactive and awdl0 is the primary wireless interface, this could miss traffic.",
+    "Counter wraparound not explicitly handled (64-bit counters make this extremely unlikely in practice).",
+    "netstat subprocess adds ~8ms per sample; measurable but low overhead compared to other collectors (IOHID ~223ms, GPU ioreg ~19ms)."
+  ],
+  "observations": [
+    {
+      "timestamp": "2026-12-07T08:36:00-08:00",
+      "finding": "getifaddrs() provides cumulative ifi_ibytes and ifi_obytes counters accessible without privileges via standard C API",
+      "method": "getifaddrs() + if_data64 binding"
+    },
+    {
+      "timestamp": "2026-12-07T08:36:00-08:00",
+      "finding": "Interface classification correctly excludes loopback, VPN tunnels, AWDL, bridges, and virtual interfaces",
+      "method": "testExcludes* tests"
+    },
+    {
+      "timestamp": "2026-12-07T08:36:00-08:00",
+      "finding": "Counter deltas produce valid bytes/sec rates; monotonicity verified",
+      "method": "testCountersAreMonotonic, testReceiveRateIsNonNegative, testTransmitRateIsNonNegative"
+    },
+    {
+      "timestamp": "2026-12-07T09:45:00-08:00",
+      "finding": "ROOT CAUSE: macOS getifaddrs() ifa_data points to sockaddr_dl (20 bytes) for AF_LINK, NOT if_data64 (128 bytes). Reading ifi_ibytes at offset 64 reads garbage memory. netstat -nib is the correct user-space source for cumulative byte counters.",
+      "method": "Python ctypes diagnostic comparing getifaddrs ifa_data interpretation vs netstat -nib output; C struct layout verification via sizeof/offsetof"
+    },
+    {
+      "timestamp": "2026-12-07T09:45:00-08:00",
+      "finding": "netstat -ib takes ~5050ms per invocation; netstat -nib takes ~8ms (2000x faster with -n flag)",
+      "method": "Python time measurement of 3 sequential invocations"
+    },
+    {
+      "timestamp": "2026-12-07T09:50:00-08:00",
+      "finding": "Fixed NetworkProvider to use netstat -nib for counters; all 138 tests pass; Xcode build succeeds; app launched at PID 73135",
+      "method": "Swift build, swift test, build-and-launch.sh, path validation"
+    }
+  ]
 }

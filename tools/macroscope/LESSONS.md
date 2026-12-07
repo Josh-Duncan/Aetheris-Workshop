@@ -489,6 +489,38 @@ The existing GPUProvider launches `/usr/sbin/ioreg` as a subprocess for every 50
 A prototype using `import IOKit` with `IOServiceGetMatchingService` + `IORegistryEntryCreateCFProperty` works correctly in standalone Swift scripts (returns valid GPU utilization). However, in the XCTest test environment, `IOServiceGetMatchingService` returns `MACH_PORT_NULL` (service not found) even though the same IOKit symbols resolve and the standalone script finds the service. The standalone script finds the service (port 15619) and reads PerformanceStatistics successfully. This is likely a sandboxing/entitlements difference between the XCTest bundle and a standalone process.
 **Rule:** do not assume a working standalone script proves test-environment correctness. The subprocess ioreg approach remains the only validated GPU collection method across both production and test contexts. Do not replace GPUProvider without validated test-environment evidence.
 
+## 56. netstat fixed-width output requires whitespace-collapse parsing
+
+macOS `netstat -nib` output uses fixed-width columns with **variable whitespace** between fields. Using `split(separator: " ", omittingEmptySubsequences: false)` produces empty strings for consecutive spaces, shifting all field indices and causing every parsed value to be wrong.
+
+**Evidence:** Debug output showed `network=''` for every line, `ibytes_field=''` for most lines, and field indices completely misaligned. The fix: use `components(separatedBy: .whitespaces).filter { !$0.isEmpty }` to collapse all whitespace runs into single delimiters.
+
+**Rule:** never use `split(separator: " ")` on fixed-width columnar output. Always collapse whitespace or use regex-based parsing. Verify parser output against actual command output before trusting parsed values.
+
+## 55. macOS netstat is at /usr/sbin/netstat, not /usr/bin/netstat
+
+The `netstat` command lives at `/usr/sbin/netstat`, NOT `/usr/bin/netstat`. Using the wrong path in `Process.executableURL` causes `Process.run()` to throw a `NoSuchFileError`, which is caught and logged at `.error` level, but the method returns an empty string. This produces silently zeroed counters with no visible test failure (since tests use synthetic fixtures, not live netstat).
+
+**Evidence:** `which netstat` returns `/usr/sbin/netstat`. `/usr/bin/netstat` does not exist. The NetworkProvider was using `URL(fileURLWithPath: "/usr/bin/netstat")`, causing every sample to return empty counters → 0 B/s rates.
+
+**Rule:** verify executable paths with `which` or `ls` before hard-coding them. Do not assume standard utilities are in `/usr/bin/`; many system utilities live in `/usr/sbin/` (administrative/networking tools) or `/sbin/` (system administration).
+
+## 54. macOS getifaddrs() ifa_data is NOT if_data64 for AF_LINK entries
+
+The prototype (and Gate 6B initial implementation) assumed that `getifaddrs()` populates `ifa_data` with `if_data64` structures containing interface statistics (`ifi_ibytes`, `ifi_obytes`, etc.). This is **incorrect** on macOS.
+
+**Actual behavior:** On macOS, `getifaddrs()` populates `ifa_data` with `sockaddr_dl` (20 bytes) for AF_LINK entries — this is link-layer address information, NOT interface statistics. The `if_data64` structure is 128 bytes. Casting `ifa_data` to `if_data64*` and reading `ifi_ibytes` (at offset 64) and `ifi_obytes` (at offset 72) reads undefined memory beyond the `sockaddr_dl` allocation.
+
+**Evidence:**
+- Python ctypes diagnostic confirmed `ifa_data` points to `sockaddr_dl` (sdl_len=6 for most interfaces, sdl_len=24 for lo0)
+- C struct verification: `sizeof(if_data64)=128`, `sizeof(sockaddr_dl)=20`
+- `ifi_ibytes` was always 0 in the diagnostic (reading garbage at offset 64)
+- `netstat -nib` shows real cumulative byte counters (en0: 23.6GB RX, en8: 8.1GB RX)
+
+**Correct approach:** Use `netstat -nib` subprocess for cumulative byte counters. The `-n` flag suppresses reverse DNS lookups, making each invocation ~8ms instead of ~5s. Use `getifaddrs()` only for interface name/flag discovery and classification.
+
+**Rule:** do not assume macOS `getifaddrs()` `ifa_data` contains `if_data64`. It contains `sockaddr_dl` for AF_LINK entries. Use `netstat -nib` for cumulative byte counters.
+
 ## 53. Observer Effect Measured via Controlled A/B/C Comparison
 A controlled 5-minute observation per condition (Macroscope running, stopped, restarted) measured:
 - Macroscope CPU overhead: ~1.83-1.88%
@@ -512,3 +544,13 @@ An earlier agent reported 253 ms Swift and 864 ms Python average collection late
 The first signal implementation set SIGINT to ignored but kept its dispatch signal source only in a local variable, so the source was released while SIGINT remained ignored. A global dispatch queue alone did not solve the lifetime problem. Retain the source for the entire experiment, test real signals, and use interruptible waits and bounded child cleanup. A 2026-12-06 follow-up observed 0.091–0.165 seconds from SIGINT to exit in five live phase-specific tests; GPU cancellation was sent after a report confirmed Metal submissions. The GPU diagnostic's JSONL was buffered when redirected; flushing each report was necessary to verify activity before cancellation.
 
 The Python analyzer accepts the closed partial phase but ignores its incomplete status and cancellation record. Inspect raw JSONL or the summary to distinguish cancellation from completion. A short post-fix observation averaged 316.57 ms across four samples, above the proposed 250 ms target; this is not a controlled before/after comparison.
+
+## 55. Network validation transfer size and cleanup evidence
+
+A live SMB smoke test exposed a false-success bug: URL resource-value file-size detection produced zero transferred bytes while the 256 MB test completed with a success-shaped JSONL status. Transfer loops must use `FileManager.attributesOfItem(...)[.size]` as the authoritative local/remote file size and must report incomplete transfers when the bytes read or written differ from that size.
+
+Network cleanup was also previously unsafe: it could remove every non-symlink in a run directory without proving ownership. The current contract is fail-closed: a missing, corrupt, mismatched, outside-run, or symlink-substituted manifest preserves uncertain artifacts and emits an explicit cleanup error. Cleanup may remove only the regular file named by the validated manifest, the manifest itself, and an empty run directory.
+
+Real SIGINT testing is not implied by unit cancellation tests. In live validation, the exact harness PID must receive SIGINT, exit status 130 must be observed, JSONL cancellation records and incomplete phase markers must be validated, and remote/local artifacts must be checked after shutdown.
+
+**Rule:** never call a live transfer successful until transmitted bytes, elapsed time, checksum match, JSONL records, and cleanup evidence agree. Never weaken manifest ownership checks to make cleanup appear complete.

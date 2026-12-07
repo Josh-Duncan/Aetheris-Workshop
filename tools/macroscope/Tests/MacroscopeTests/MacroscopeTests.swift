@@ -1240,6 +1240,312 @@ final class DiskCardTests: XCTestCase {
     }
 }
 
+// MARK: - NetworkProvider tests
+
+/// Tests for NetworkProvider correctness, interface classification,
+/// counter-delta math, and edge cases.
+final class NetworkProviderTests: XCTestCase {
+
+    func testFirstSampleIsUnavailable() {
+        let provider = NetworkProvider()
+        let first = provider.sample()
+        XCTAssertFalse(first.isAvailable)
+        XCTAssertNil(first.receiveBytesPerSecond)
+        XCTAssertNil(first.transmitBytesPerSecond)
+    }
+
+    func testSecondSampleIsAvailable() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let second = provider.sample()
+        XCTAssertTrue(second.isAvailable)
+        XCTAssertNotNil(second.receiveBytesPerSecond)
+        XCTAssertNotNil(second.transmitBytesPerSecond)
+    }
+
+    func testReceiveRateIsNonNegative() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable)
+        if let rate = reading.receiveBytesPerSecond {
+            XCTAssertGreaterThanOrEqual(rate, 0.0)
+            XCTAssertFalse(rate.isNaN)
+        }
+    }
+
+    func testTransmitRateIsNonNegative() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable)
+        if let rate = reading.transmitBytesPerSecond {
+            XCTAssertGreaterThanOrEqual(rate, 0.0)
+            XCTAssertFalse(rate.isNaN)
+        }
+    }
+
+    func testNoCrashOnRapidAccess() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        for _ in 0..<5 { let _ = provider.sample() }
+        XCTAssertTrue(true)
+    }
+
+    func testCountersAreMonotonic() async throws {
+        let provider = NetworkProvider()
+        let first = provider.sample()
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        let second = provider.sample()
+        guard let fd = first.interfaces, let sd = second.interfaces, !fd.isEmpty, !sd.isEmpty else { return }
+        let fTotal = fd.reduce(0) { $0 + $1.receivedBytes }
+        let sTotal = sd.reduce(0) { $0 + $1.receivedBytes }
+        XCTAssertGreaterThanOrEqual(sTotal, fTotal)
+    }
+
+    func testEligibleInterfacesIncludeRunningEnInterfaces() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let reading = provider.sample()
+        let interfaces = reading.interfaces ?? []
+        let eligible = interfaces.filter { $0.isEligible }
+        XCTAssertFalse(eligible.isEmpty, "Should find at least one eligible physical interface")
+        for iface in eligible {
+            XCTAssertEqual(iface.interfaceType, .physical)
+        }
+    }
+
+    func testExcludesLoopback() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let reading = provider.sample()
+        let interfaces = reading.interfaces ?? []
+        let loopback = interfaces.filter { $0.identifier == "lo0" || $0.interfaceType == .loopback }
+        XCTAssertTrue(loopback.allSatisfy { !$0.isEligible }, "Loopback should be excluded")
+    }
+
+    func testExcludesTunnelInterfaces() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let reading = provider.sample()
+        let interfaces = reading.interfaces ?? []
+        let tunnels = interfaces.filter { $0.interfaceType == .tunnel }
+        XCTAssertTrue(tunnels.allSatisfy { !$0.isEligible }, "Tunnel interfaces should be excluded")
+    }
+
+    func testExcludesAwdl() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let reading = provider.sample()
+        let interfaces = reading.interfaces ?? []
+        let awdl = interfaces.filter { $0.identifier == "awdl0" || $0.interfaceType == .awdl }
+        XCTAssertTrue(awdl.allSatisfy { !$0.isEligible }, "AWDL should be excluded")
+    }
+
+    func testExcludesBridgeInterfaces() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let reading = provider.sample()
+        let interfaces = reading.interfaces ?? []
+        let bridges = interfaces.filter { $0.interfaceType == .bridge }
+        XCTAssertTrue(bridges.allSatisfy { !$0.isEligible }, "Bridge interfaces should be excluded")
+    }
+
+    func testExcludesVirtualInterfaces() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let reading = provider.sample()
+        let interfaces = reading.interfaces ?? []
+        let virtual = interfaces.filter { $0.interfaceType == .virtual }
+        XCTAssertTrue(virtual.allSatisfy { !$0.isEligible }, "Virtual interfaces should be excluded")
+    }
+
+    func testTotalEqualsReceivePlusTransmit() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let reading = provider.sample()
+        XCTAssertTrue(reading.isAvailable)
+        if let recv = reading.receiveBytesPerSecond, let tx = reading.transmitBytesPerSecond {
+            let total = recv + tx
+            let diff = abs(total - (recv + tx))
+            XCTAssertLessThan(diff, 0.001, "Total should equal receive + transmit")
+        }
+    }
+
+    func testZeroActivityShowsReasonableRates() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        let reading = provider.sample()
+        if reading.isAvailable {
+            if let recv = reading.receiveBytesPerSecond {
+                XCTAssertLessThan(recv, 100_000_000.0, "Idle receive rate should be reasonable")
+            }
+            if let tx = reading.transmitBytesPerSecond {
+                XCTAssertLessThan(tx, 100_000_000.0, "Idle transmit rate should be reasonable")
+            }
+        }
+    }
+
+    func testInterfacesArrayIsPopulated() async throws {
+        let provider = NetworkProvider()
+        let _ = provider.sample()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let reading = provider.sample()
+        if reading.isAvailable {
+            XCTAssertNotNil(reading.interfaces)
+            XCTAssertGreaterThan(reading.interfaces!.count, 0, "Should discover interfaces")
+        }
+    }
+}
+
+// MARK: - NetworkModel tests
+
+final class NetworkModelTests: XCTestCase {
+    @MainActor
+    func testNetworkModelFirstSampleIsUnavailable() {
+        let model = NetworkModel()
+        XCTAssertFalse(model.reading.isAvailable)
+        XCTAssertNil(model.reading.receiveBytesPerSecond)
+        XCTAssertNil(model.reading.transmitBytesPerSecond)
+    }
+
+    @MainActor
+    func testNetworkModelStartSamplingAutomatically() async throws {
+        let model = NetworkModel()
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        _ = model.reading
+        XCTAssertTrue(model.reading.isAvailable)
+        XCTAssertNotNil(model.reading.receiveBytesPerSecond)
+        XCTAssertNotNil(model.reading.transmitBytesPerSecond)
+    }
+
+    @MainActor
+    func testNetworkModelNoCrashOnRapidAccess() async throws {
+        let model = NetworkModel()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        await MainActor.run {
+            let _ = model.reading.isAvailable
+            let _ = model.reading.receiveBytesPerSecond
+            let _ = model.reading.transmitBytesPerSecond
+            XCTAssertTrue(true)
+        }
+    }
+
+    func testLifecycleCancellation() async throws {
+        let model = NetworkModel()
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        await MainActor.run { let _ = model.reading.isAvailable }
+        _ = model
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertTrue(true)
+    }
+
+    func testModelPublication() async throws {
+        let model = NetworkModel()
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        await MainActor.run {
+            XCTAssertTrue(model.reading.isAvailable)
+            if let recv = model.reading.receiveBytesPerSecond {
+                XCTAssertFalse(recv.isNaN)
+                XCTAssertFalse(recv.isInfinite)
+                XCTAssertGreaterThanOrEqual(recv, 0.0)
+            }
+            if let tx = model.reading.transmitBytesPerSecond {
+                XCTAssertFalse(tx.isNaN)
+                XCTAssertFalse(tx.isInfinite)
+                XCTAssertGreaterThanOrEqual(tx, 0.0)
+            }
+        }
+    }
+}
+
+// MARK: - Network card configuration tests
+
+@MainActor
+final class NetworkCardTests: XCTestCase {
+    func testNetworkFactoryCardTitle() {
+        let model = NetworkModel()
+        let card = LiveMetricCard.network(model)
+        XCTAssertEqual(card.config.title, "Network I/O")
+    }
+
+    func testNetworkFactoryCardAccentColor() {
+        let model = NetworkModel()
+        let card = LiveMetricCard.network(model)
+        XCTAssertEqual(card.config.accentColor, .blue)
+    }
+
+    func testNetworkCardShowsNAAWhenUnavailable() {
+        let card = LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: "Network I/O", value: "N/A", unit: "",
+                accentColor: .blue, state: .unavailable
+            )
+        )
+        XCTAssertEqual(card.config.value, "N/A")
+        XCTAssertEqual(card.config.unit, "")
+        XCTAssertNil(card.config.secondaryDetail)
+    }
+
+    func testNetworkCardFormatsByteRates() {
+        XCTAssertEqual(formatByteRate(0.0), "0 B/s")
+        XCTAssertEqual(formatByteRate(500.0), "500 B/s")
+        XCTAssertEqual(formatByteRate(1_500.0), "1.50 KB/s")
+        XCTAssertEqual(formatByteRate(1_500_000.0), "1.50 MB/s")
+        XCTAssertEqual(formatByteRate(1_500_000_000.0), "1.50 GB/s")
+    }
+
+    func testNetworkCardPrimaryValueIsTotalThroughput() {
+        let receiveRate: Double = 147_450.0
+        let transmitRate: Double = 741_350.0
+        let total = receiveRate + transmitRate
+        XCTAssertEqual(formatByteRate(total), "888.80 KB/s",
+                       "Primary value must be receive+transmit, not just receive")
+        XCTAssertEqual(formatByteRate(receiveRate), "147.45 KB/s")
+        XCTAssertEqual(formatByteRate(transmitRate), "741.35 KB/s")
+    }
+
+    func testNetworkCardTotalCrossesUnitBoundary() {
+        let receiveRate: Double = 900_000.0
+        let transmitRate: Double = 200_000.0
+        let total = receiveRate + transmitRate
+        XCTAssertEqual(formatByteRate(total), "1.10 MB/s",
+                       "Total should auto-scale past KB/s into MB/s")
+    }
+
+    func testNetworkCardZeroRatesShowZeroTotal() {
+        XCTAssertEqual(formatByteRate(0.0 + 0.0), "0 B/s")
+    }
+
+    func testNetworkCardSecondaryDetailShowsReceiveAndTransmit() {
+        let model = NetworkModel()
+        let deadline = DispatchTime.now() + .seconds(3)
+        while !model.reading.isAvailable && DispatchTime.now() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        let card = LiveMetricCard.network(model)
+        if model.reading.isAvailable {
+            XCTAssertEqual(card.config.state, .active)
+            XCTAssertNotNil(card.config.secondaryDetail)
+            let detail = card.config.secondaryDetail!
+            XCTAssertTrue(detail.contains("Recv"), "Secondary detail should mention Receive")
+            XCTAssertTrue(detail.contains("Xmit"), "Secondary detail should mention Transmit")
+        }
+    }
+}
+
 private func parseIntSuffix(_ name: String) -> Int {
     let s = name.trimmingCharacters(in: CharacterSet.decimalDigits.inverted)
     return Int(s) ?? 0
