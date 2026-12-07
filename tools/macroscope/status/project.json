@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "repositoryObservation": {
+    "inspectedDuringThisDocumentationUpdate": true,
+    "branch": "macroscope",
+    "workingTree": "historical_only; current Git status not independently inspected",
+    "sourceState": "historical Gate 0 snapshot; see gate1Evidence, gate2Evidence, gate3Evidence, gate4bEvidence and code-index for later source",
+    "testState": "Tests/MacroscopeTests/MacroscopeTests.swift",
+    "xcodeProjectState": "Macroscope.xcodeproj/project.xcproj (Xcode 27 JSON format)",
+    "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])"
+  },
+  "documentation": {
+    "agents": "reset_contract_prepared",
+    "bootstrap": "gate_5g_checkpoint_pointer_updated",
+    "design": "reset_contract_prepared",
+    "lessons": "prototype_evidence_normalized_and_gpu_and_smc_hid_lessons_added",
+    "readme": "gate_4b_updated",
+    "status": "gate_5g_human_observation_reconciled"
+  },
+  "toolingEvidence": {
+    "codeIndex": "created: tools/macroscope/code-index.json (6 components at initial tooling checkpoint; agent reported)",
+    "toolIndex": "created: tools/macroscope/tool-index.json (2 utilities initially; expanded during GPU discovery and validation)",
+    "buildAndLaunchScript": "tools/macroscope/scripts/build-and-launch.sh (agent validated)",
+    "validatePathsScript": "tools/macroscope/scripts/validate-paths.sh (agent validated)",
+    "gpuDiagnostic": "tools/macroscope/scripts/gpu-diagnostic.py",
+    "gpuLoadTest": "tools/macroscope/scripts/gpu-load-test/",
+    "indexValidationResult": "agent-reported validation passed; latest exact count should be read from current tool output",
+    "testResult": "17 tests, 0 failures at initial tooling checkpoint (agent reported)",
+    "buildResult": "BUILD SUCCEEDED at initial tooling checkpoint (agent reported)",
+    "deploymentTarget": "27.0",
+    "runningPidAtValidation": 79251,
+    "executableIdentityVerified": true,
+    "gitStateAtToolingReport": "new untracked tooling files and modified documentation; historical observation only"
+  },
+  "migrationHistory": {
+    "migratedFrom": {
+      "source": "status.json (flat file modularization)",
+      "migratedAt": "2026-12-06T21:03:19.877481Z",
+      "intention": "Lossless migration to modular status structure per Aetheris Coding Project Standard"
+    }
+  }
+}

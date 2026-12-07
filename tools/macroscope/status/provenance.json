@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "humanAuthorization": {
+    "discardPrototypeImplementation": true,
+    "preserveDurableDocumentationAndLessons": true,
+    "createCleanBranch": "complete",
+    "commitOrPushByAgent": false,
+    "mergeIntoMain": "requires_explicit_human_authorization_after_functional_1_0_release"
+  },
+  "provenance": [
+    {
+      "agent": "Copilot",
+      "model": "gpt-6-luna",
+      "harness": "VS Code Copilot SDK",
+      "date": "2026-12-06",
+      "summary": "Corrected modular status organization and added exact reconstruction validation."
+    }
+  ]
+}

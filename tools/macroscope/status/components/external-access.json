@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "component": "external-access",
+  "implementationKey": "externalAccess",
+  "state": "not_started",
+  "implementationState": "deferred",
+  "workItemReferences": [],
+  "files": [],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

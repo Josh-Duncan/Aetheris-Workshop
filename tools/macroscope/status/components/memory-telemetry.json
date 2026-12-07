@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "component": "memory-telemetry",
+  "implementationKey": "memoryLive",
+  "state": "gate_2_human_accepted_preserved_through_gate_4b_semantics_not_activity_monitor_equivalent",
+  "workItemReferences": [],
+  "files": [
+    "Sources/Macroscope/Memory/MemoryModel.swift",
+    "Sources/Macroscope/Memory/MemoryProvider.swift"
+  ],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

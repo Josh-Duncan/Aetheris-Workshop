@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "component": "persistence",
+  "implementationKey": "sqlite",
+  "state": "not_started",
+  "implementationState": "deferred",
+  "workItemReferences": [],
+  "files": [],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

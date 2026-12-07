@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "component": "history",
+  "implementationKey": "history",
+  "state": "not_started",
+  "implementationState": "deferred_until_live_acceptance",
+  "workItemReferences": [],
+  "files": [],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

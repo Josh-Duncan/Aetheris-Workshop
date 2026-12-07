@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate3Evidence']",
+  "gate3": {
+    "session": "2026-12-05 Gate 3 thermal state implementation",
+    "agentReportedStart": "2026-12-05T09:30:00-08:00",
+    "userConfirmedStart": "2026-12-05T09:31:00-08:00",
+    "agentReportedFinish": "2026-12-05T09:42:00-08:00",
+    "humanAcceptanceRecordedAt": "2026-12-05T09:50:00-08:00",
+    "implementation": "ThermalProvider reads ProcessInfo.processInfo.thermalState; ThermalModel subscribes to ProcessInfo.thermalStateDidChangeNotification and publishes on MainActor; LiveMetricCard.thermal factory with status-color mapping; ContentView updated to three-card responsive layout",
+    "updateMechanism": "notification-based via ProcessInfo.thermalStateDidChangeNotification; reads current state at init; no polling timer; observer cancelled in deinit",
+    "thermalSemantics": "categorical system condition from Apple public API; NOT temperature measurement; no SMC/fan RPM/actual temperatures",
+    "statusColorMapping": "Nominal=green, Fair=yellow, Serious=orange, Critical=red, Unknown=gray; card background neutral; colored outline for status",
+    "responsiveLayout": "3-col HStack >= 600pt, 2-col (CPU+Memory top, Thermal bottom) >= 420pt, stacked below; twoCardThreshold=420, sideBySideThreshold=600",
+    "tests": "53 passed, 0 failed (14 ThermalProvider + 4 ThermalModel + 3 ThermalCard + 32 existing CPU/Memory), agent-reported",
+    "build": "BUILD SUCCEEDED, macOS 27.0 arm64, agent-reported",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "executableType": "Mach-O 64-bit executable arm64",
+    "bundleIdentifier": "com.aetheris.Macroscope",
+    "minimumSystemVersion": "27.0",
+    "launchPid": null,
+    "launchMethod": "./scripts/build-and-launch.sh",
+    "observableState": "Nominal (raw=0) on development Mac; pmset confirms no thermal warnings",
+    "cpuMemoryRegression": "existing 32 CPU/Memory tests pass; CPUProvider and MemoryProvider unchanged",
+    "sourceFilesAdded": [
+      "Sources/Macroscope/Thermal/ThermalProvider.swift",
+      "Sources/Macroscope/Thermal/ThermalModel.swift"
+    ],
+    "sourceFilesModified": [
+      "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "Sources/Macroscope/MacroscopeApp.swift",
+      "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "code-index.json"
+    ],
+    "indexValidation": "25/25 paths OK (agent-reported)",
+    "humanAcceptance": {
+      "status": "accepted_for_gate_3_scope",
+      "cpuLive": "preserved_and_visually_confirmed",
+      "memoryLive": "preserved_and_visually_confirmed",
+      "thermalDisplay": "Nominal visibly displayed",
+      "thermalColor": "green outline and value visually confirmed",
+      "practicalThreeCardLayout": "accepted; wide columns and narrow stacked arrangement observed",
+      "dockActivation": "confirmed by Josh",
+      "commandTabActivation": "confirmed by Josh",
+      "normalQuit": "confirmed by Josh",
+      "extremeWindowSizes": "deferred",
+      "physicalFairSeriousCriticalStates": "not_observed",
+      "hardwareTemperatures": "not_implemented",
+      "fanRpm": "not_implemented"
+    },
+    "status": "human_accepted_with_deferred_extreme_layout_and_unobserved_thermal_transitions"
+  }
+}

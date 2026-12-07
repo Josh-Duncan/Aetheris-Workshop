@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5fEvidence']",
+  "gate5f": {
+    "session": "2026-12-06 Gate 5F Experimental Live Die Temperatures",
+    "startTime": "2026-12-06T23:00:00Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null
+    },
+    "implementation": {
+      "provider": "TemperatureProvider reads PMU tdie sensors via IOHID event system (IOHIDEventSystemClientCreate -> CopyServices -> CopyEvent -> GetFloatValue). Symbol resolution via dlopen at runtime. Excludes PMU tcal and PMU tdev. Preserves literal sensor identities.",
+      "model": "TemperatureModel polls provider on 1-second MainActor timer. Publishes [TemperatureSensorReading] via @Published. Auto-starts on init. Clean cancellation in deinit.",
+      "card": "LiveMetricCard.temperature(_:sensorIndex:) factory reuses existing card. Green accent, Celsius units, N/A for unavailable. No CPU/GPU labels.",
+      "layout": "Temperature section below main 4-card row. Rows of up to 7 cards. Scrollable when tall."
+    },
+    "sensorSource": {
+      "interface": "IOHID event system (IOHIDEventSystemClient)",
+      "accessRequirement": "None - read-only unprivileged",
+      "validatedIn": "Gate 5E (scripts/smc-hid-event-diagnostic/)",
+      "runtimeBridge": "dlopen IOKit.framework + dlsym for private symbols"
+    },
+    "discoveredSensors": [
+      "PMU tdie1",
+      "PMU tdie2",
+      "PMU tdie3",
+      "PMU tdie4",
+      "PMU tdie5",
+      "PMU tdie6",
+      "PMU tdie7",
+      "PMU tdie8",
+      "PMU tdie9",
+      "PMU tdie10",
+      "PMU tdie11",
+      "PMU tdie12",
+      "PMU tdie13",
+      "PMU tdie14"
+    ],
+    "excludedSensors": [
+      "PMU tcal (calibration reference)",
+      "PMU tdev1-tdev8 (garbage values ~-9200C)"
+    ],
+    "samplingInterval": "1.0 second",
+    "buildResult": "BUILD SUCCEEDED (Xcode 27, macOS 27.0, arm64)",
+    "testResult": "90 tests passed, 0 failures (75 existing + 15 new)",
+    "pathValidation": "All indexed paths validated",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "deploymentTarget": "27.0",
+    "runningPid": null,
+    "sourceFilesAdded": [
+      "Sources/Macroscope/Temperature/TemperatureProvider.swift",
+      "Sources/Macroscope/Temperature/TemperatureModel.swift"
+    ],
+    "sourceFilesModified": [
+      "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "Sources/Macroscope/MacroscopeApp.swift",
+      "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "code-index.json",
+      "status.json",
+      "README.md",
+      "LESSONS.md"
+    ],
+    "cpuMemoryThermalGpuRegression": "all 75 existing tests pass; CPU, Memory, Thermal, GPU providers and models unchanged",
+    "humanAcceptance": {
+      "status": "pending",
+      "note": "Root cause identified and corrected. Temperature provider now returns 14 sensors via inline CIOHID wrappers (no C build target needed). SwiftUI section now always renders. Human observation required for final acceptance."
+    }
+  }
+}

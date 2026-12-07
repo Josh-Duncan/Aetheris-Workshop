@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Session data extracted from original status.json['macroscopeSensorMappingSession']",
+  "macroscopeSensorMappingSession": {
+    "session": "2026-12-07 Sensor Mapping and Monitoring Stability",
+    "startTime": "2026-12-07T03:00:00Z",
+    "endTime": "2026-12-07T04:29:30Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "cores": 15,
+      "ram_gb": 24,
+      "macos": "27.0.1 (26A434)"
+    },
+    "swiftHarnessValidation": {
+      "build": "succeeded",
+      "tests": "18/18 passed",
+      "modesValidated": [
+        "observe",
+        "cpu",
+        "gpu",
+        "sequential-cpu-gpu"
+      ],
+      "cancellationLatency": "0.085-0.162s"
+    },
+    "macroscopeRegression": {
+      "tests": "93/93 passed",
+      "productionSourceChanged": false
+    },
+    "baselineObservation": {
+      "duration_s": 10,
+      "samples": 8,
+      "cpu_avg": 16.0,
+      "gpu_device_avg": 35.25,
+      "thermal": "nominal",
+      "macroscope_rss_kb": 49738,
+      "macroscope_cpu_pct": 4.03,
+      "harness_cpu_pct": 0.85,
+      "latency_ms": {
+        "avg": 328.2,
+        "max": 344.4
+      }
+    },
+    "cpuWorkloadExperiment": {
+      "config": "15s baseline + 30s workload + 30s recovery, 15 workers, 0.8 intensity",
+      "baseline_cpu": 15.25,
+      "workload_cpu_avg": 73.54,
+      "workload_cpu_max": 78.0,
+      "thermal": "nominal",
+      "harness_cpu_during_workload": 100.0,
+      "latency_ms": {
+        "avg": 311.3,
+        "max": 345.3
+      },
+      "top_deltas": {
+        "tdie1": 18.1,
+        "tdie6": 14.4,
+        "tdie8": 12.0,
+        "tdie2": 13.0,
+        "tdie7": 12.5
+      }
+    },
+    "gpuWorkloadExperiment": {
+      "config": "15s baseline + 30s workload + 30s recovery",
+      "baseline_gpu_device": 33.33,
+      "workload_gpu_device_avg": 83.71,
+      "workload_gpu_device_max": 100,
+      "recovery_gpu_device": 36.78,
+      "thermal": "nominal",
+      "harness_cpu_avg": 0.61,
+      "latency_ms": {
+        "avg": 281.8,
+        "max": 371.6
+      },
+      "top_deltas": {
+        "tdie1": 9.1,
+        "tdie8": 7.8,
+        "tdie6": 6.7,
+        "tdie3": 7.0
+      }
+    },
+    "sequentialCpuGpuExperiment": {
+      "config": "15s baseline + 30s CPU + 15s recovery + 30s GPU + 15s recovery",
+      "cpu_workload_avg": 78.69,
+      "cpu_peak_deltas": {
+        "tdie1": 21.7,
+        "tdie6": 18.2,
+        "tdie8": 15.4
+      },
+      "gpu_workload_avg": 77.08,
+      "gpu_peak_deltas": {
+        "tdie1": 11.0,
+        "tdie6": 10.5,
+        "tdie8": 7.1
+      },
+      "gpu_recovery_device": 6.33,
+      "thermal_all_phases": "nominal"
+    },
+    "sensorClassification": {
+      "likely_cpu_responsive_high": [
+        "tdie2",
+        "tdie3",
+        "tdie4",
+        "tdie5",
+        "tdie7",
+        "tdie9",
+        "tdie10",
+        "tdie11",
+        "tdie12",
+        "tdie13",
+        "tdie14"
+      ],
+      "so_c_shared_responsive_medium": [
+        "tdie1",
+        "tdie6",
+        "tdie8"
+      ],
+      "likely_gpu_responsive_only": [],
+      "note": "All 14 PMU sensors respond to both CPU and GPU workloads through shared SoC heating. Physical CPU/GPU mapping remains unknown; retain literal identifiers."
+    },
+    "longDurationStability": {
+      "duration_s": 1800,
+      "samples": 1353,
+      "missing_gaps_over_2s": 0,
+      "thermal": "nominal",
+      "macroscope_rss": {
+        "first_kb": 49968,
+        "last_kb": 70704,
+        "min_kb": 49968,
+        "max_kb": 82832,
+        "first_half_mean_kb": 70472,
+        "second_half_mean_kb": 71434,
+        "change_pct": 1.4
+      },
+      "harness_rss": {
+        "first_kb": 12288,
+        "last_kb": 31136
+      },
+      "macroscope_cpu_avg": 3.56,
+      "harness_cpu_avg": 1.0,
+      "latency_ms": {
+        "avg": 327.2,
+        "median": 327.6,
+        "max": 406.9
+      },
+      "rss_stable": "relative_stability_observed_over_30_minutes_not_proof_of_no_leak",
+      "latency_stable": "no_material_drift_observed_over_30_minutes",
+      "all_14_sensors_present": true,
+      "conclusion": "30-minute RSS first-half versus second-half mean changed +1.4%; no convincing continuing leak observed, but longer-term leak-free operation not established."
+    },
+    "collectionPerformance": {
+      "baseline_latency_ms": {
+        "avg": 328.2,
+        "p95": 344.4
+      },
+      "cpu_latency_ms": {
+        "avg": 321.8,
+        "p95": 344.8
+      },
+      "gpu_latency_ms": {
+        "avg": 314.3,
+        "p95": 343.8
+      },
+      "long_duration_latency_ms": {
+        "avg": 327.2,
+        "max": 406.9
+      },
+      "target_250ms": "not_met",
+      "bottleneck": "IOHID diagnostic subprocess (~200-250ms of ~330ms total)"
+    },
+    "evidenceFiles": [
+      "/tmp/macroscope-experiments/baseline-observe/swift-2026-12-07T03-43-29Z.jsonl",
+      "/tmp/macroscope-experiments/cpu-workload/swift-2026-12-07T03-43-39Z.jsonl",
+      "/tmp/macroscope-experiments/gpu-workload/swift-2026-12-07T03-45-06Z.jsonl",
+      "/tmp/macroscope-experiments/sequential-cpu-gpu/swift-2026-12-07T03-46-30Z.jsonl",
+      "/tmp/macroscope-experiments/long-duration/swift-2026-12-07T03-48-42Z.jsonl"
+    ],
+    "unresolved": [
+      "M4 Pro NOT tested",
+      "Extreme narrow layout deferred",
+      "Sensor physical mapping speculative",
+      "GPU percentage calibration unverified",
+      "Observer effect comparison not performed"
+    ]
+  }
+}

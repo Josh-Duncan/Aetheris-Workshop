@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Session data extracted from original status.json['independentSensorResearch']",
+  "independentSensorResearch": {
+    "status": "validated_on_m5_pro",
+    "finding": "IOHID event system (IOHIDEventSystemClientCreate) VALIDATED as working temperature source. 14 PMU tdie sensors provide valid CPU/SoC die temperatures (34-41C). Fan RPM keys (F0Ac-F4Ac) exist but return no data. SMC temperature keys (Tp*/Te*/Tg*) return no data. Gen 4 AppleSMC exposes zero keys.",
+    "validatedLeads": [
+      {
+        "lead": "IOHID event-system access",
+        "status": "VALIDATED",
+        "source": "bradr23/mac-fan-speed (MIT)"
+      },
+      {
+        "lead": "Fan keys F0Ac/F1Ac",
+        "status": "EXISTS_BUT_BLOCKED",
+        "source": "bradr23/mac-fan-speed (MIT)"
+      },
+      {
+        "lead": "Temperature keys Tp*/Te*/Tg*",
+        "status": "BLOCKED",
+        "source": "Independent research"
+      }
+    ],
+    "requiredNextStep": "None for Gate 5E. Validation complete. If production temperature cards are authorized, use IOHID event system with CIOHIDShim bridge.",
+    "doNotInfer": "SMC key blocking does not prove IOHID event system is blocked. Different interfaces have different access controls."
+  }
+}

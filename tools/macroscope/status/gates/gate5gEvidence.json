@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5gEvidence']",
+  "gate5g": {
+    "session": "2026-12-06 Gate 5G Core Stabilization and Sensor Mapping",
+    "startTime": "2026-12-06T23:30:00Z",
+    "endTime": "2026-12-07T01:35:00Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null
+    },
+    "dashboardFix": {
+      "rootCause": "GeometryReader nested inside ScrollView (via scrollableWhenTall) caused content to shift above visible area. The GeometryReader inside ScrollView reports content size, and the VStack frame(maxHeight:.infinity) conflicted with ScrollView layout.",
+      "correction": "Restructured ContentView so ScrollView is nested INSIDE GeometryReader. GeometryReader measures available window space; ScrollView scrolls when content exceeds it. Removed scrollableWhenTall() extension.",
+      "successCriterion": "THE DASHBOARD FIRST ROW REMAINS ACCESSIBLE"
+    },
+    "iohidLifecycle": {
+      "before": "ciohidReleaseClient did nothing. CFArray from CopyServices never released. Each sample leaked one client + one CFArray.",
+      "after": "Added CFRelease function pointer resolved via dlopen. ciohidReleaseClient calls resolved CFRelease. CFArray released via defer. Each sample creates and properly releases one client + one CFArray.",
+      "swift6Note": "CFRelease is unavailable in macOS 27 Swift SDK; resolved via dlopen+dlsym runtime function pointer."
+    },
+    "collectionOverhead": {
+      "method": "ps -eo pid,rss,%cpu sampled every 1s",
+      "rss_kb": null,
+      "cpu_percent": null,
+      "samplingInterval": "1.0s temperature, 500ms CPU/Memory/GPU/Thermal",
+      "cadenceVerified": null
+    },
+    "humanAcceptance": {
+      "dashboardTopBoundary": "Josh confirmed no cards move above top boundary during resizing",
+      "temperatureCards": "14 PMU tdie cards visibly rendered and live updates previously confirmed",
+      "applicationLifecycle": "previously human-confirmed normal behavior; no new regression reported",
+      "extremeNarrowLayout": "deferred",
+      "sensorMapping": "CPU-responsive agent evidence only; GPU association not established",
+      "resourceStability": "short-term agent observation only; long-duration validation pending",
+      "overall": "development_checkpoint_accepted_for_continued_testing_not_full_release_acceptance"
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5cEvidence']",
+  "gate5c": {
+    "session": "2026-12-06 Gate 5C Direct Sensor Access Validation",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null,
+      "firmware": "20457.1.29"
+    },
+    "appleSMC": {
+      "kextLoaded": null,
+      "kextVersion": "3.1.9",
+      "endpointPresent": null,
+      "endpointClass": "AppleSMCKeysEndpoint",
+      "ioUserClientClass": "AppleSMCClient",
+      "generation": null,
+      "serviceFound": null,
+      "findResult": "KERN_SUCCESS",
+      "clientOpenAttempted": null,
+      "clientOpenResult": "KERN_SUCCESS",
+      "clientOpenPort": null,
+      "keyReadAttempts": [
+        {
+          "key": "MSST",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "ASIC%",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "F0SN",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "F1SN",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "XXTc",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "pSg ",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "CM ",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "KEd ",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        }
+      ],
+      "classification": "client_connectable_but_key_reads_blocked",
+      "notes": "AppleSMCClient I/O user client connection succeeds (KERN_SUCCESS). All key info (selector 4) and key read (selector 2) calls fail with KERN_INVALID_ARGUMENT and KERN_FAILURE. Generation 4 AppleSMC enforces access controls ordinary user processes cannot satisfy."
+    },
+    "ioHID": {
+      "appleARM PMUTempSensor": {
+        "servicesDiscovered": null,
+        "ioServiceGetMatchingServices": "KERN_SUCCESS",
+        "IOHIDDeviceCreateSucceeded": null,
+        "IOHIDDeviceCreateFailed": null,
+        "classification": "services_exist_but_not_openable_as_hid_devices",
+        "notes": "75 AppleARMPMUTempSensor services found. All failed at IOHIDDeviceCreate. HID sensors (Usage Page 0xFF00, Usage 5) not accessible as IOHIDDevice from unprivileged processes."
+      },
+      "appleBTM": {
+        "discovered": null,
+        "IOHIDDeviceCreateSucceeded": null,
+        "IOHIDDeviceOpenSucceeded": null,
+        "openResult": "KERN_SUCCESS",
+        "featureReportResult": "no_data_returned",
+        "inputReportResult": "no_data_returned",
+        "btmReports": [],
+        "classification": "device_openable_but_no_report_data",
+        "notes": "AppleBTM successfully opened as IOHIDDevice. Feature and input report reads completed without error but returned no data."
+      }
+    },
+    "diagnosticUtility": "scripts/smc-hid-diagnostic/",
+    "buildResult": "BUILD SUCCEEDED (Swift 6.4.2, macOS 27.0, IOKit + IOKit.hid linked)",
+    "testResult": "75 Macroscope tests passed, 0 failures",
+    "productionSourceChanged": null,
+    "confidence": {
+      "batteryTemperature": "medium",
+      "armPMUTempSensors": "none - IOHIDDeviceCreate fails",
+      "nvmeTemperature": "none - not tested",
+      "btmTemperature": "low - device opens but no report data",
+      "fanRPM": "none - SMC key reads blocked",
+      "smcKeyRead": "blocked - client connects but operations fail",
+      "iohidReportRead": "blocked - device create fails for temp sensors; BTM opens but returns no data"
+    },
+    "portabilityWarnings": [
+      "M5 Pro only - M4 Pro NOT tested",
+      "Apple Silicon Generation 4 SMC differs from Generation 3",
+      "HID-based sensors not accessible as IOHIDDevice from unprivileged processes",
+      "BTM device access pattern may differ from temperature sensors"
+    ],
+    "status": "investigation_complete - no readable sensors via direct Swift/IOKit; only battery temp remains accessible"
+  }
+}

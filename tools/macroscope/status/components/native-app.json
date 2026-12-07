@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "component": "native-app",
+  "implementationKey": "nativeApp",
+  "state": "validated_gate_0",
+  "workItemReferences": [],
+  "files": [
+    "Sources/Macroscope/App.swift"
+  ],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

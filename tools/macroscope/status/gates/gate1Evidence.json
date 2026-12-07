@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate1Evidence']",
+  "gate1": {
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "executableType": "Mach-O 64-bit executable arm64",
+    "bundleIdentifier": "com.aetheris.Macroscope",
+    "minimumSystemVersion": "27.0",
+    "buildCommand": "xcodebuild build -project Macroscope.xcodeproj -scheme Macroscope -configuration Debug -destination platform=macOS -derivedDataPath /tmp/macroscope-xcode-build",
+    "buildResult": "BUILD SUCCEEDED",
+    "testCommand": "swift test",
+    "testResult": "Executed 17 tests, 0 failures (agent-reported)",
+    "launchPid": 44538,
+    "launchMethod": "./scripts/build-and-launch.sh (agent reported)",
+    "untouchedLaunch": "verified - no user interaction required",
+    "cpuNtoValueTransition": "human observed measured CPU after initial N/A; precise transition timing not measured",
+    "cpuUpdatesContinuously": "human confirmed repeated updates without interaction at approximately 500ms",
+    "cpuWorkloadResponse": "not independently human-validated in current clean rebuild",
+    "resizeValidation": "human observed usable tall/narrow and wide/short window states; continuous resize and minimum dimensions not fully accepted",
+    "gitStatus": "M tools/macroscope/Sources/Macroscope/MacroscopeApp.swift\n M tools/macroscope/Tests/MacroscopeTests/MacroscopeTests.swift\n?? tools/macroscope/Sources/Macroscope/CPU/\n?? tools/macroscope/Sources/Macroscope/MetricCard/",
+    "nAFormatting": "corrected: unavailable N/A has no percent sign (agent-reported fix)",
+    "rootCause": "ObservableObject held in @State rather than @StateObject; corrected; user subsequently observed live updates",
+    "buildScriptPath": "tools/macroscope/scripts/build-and-launch.sh",
+    "validateScriptPath": "tools/macroscope/scripts/validate-paths.sh",
+    "executableIdentityVerified": true,
+    "deploymentTargetVerified": "27.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5gBuild']",
+  "gate5gBuild": {
+    "result": "BUILD SUCCEEDED",
+    "target": "macOS 27.0 arm64",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5gUnresolved']",
+  "gate5gUnresolved": [
+    "GPU workload phase limited samples",
+    "CPU util parsing needs validation under load",
+    "Thermal state API unclear on macOS 27",
+    "M4 Pro NOT tested",
+    "Extreme narrow temperature-card layout deferred",
+    "M4 Pro hardware compatibility not tested"
+  ]
+}

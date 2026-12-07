@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5gTests']",
+  "gate5gTests": {
+    "total": null,
+    "passed": null,
+    "failed": null,
+    "new": [
+      "testMultipleSamplesDoNotAccumulateResources",
+      "testProviderReleaseClientAndArrayOnEachSample",
+      "testDashboardContentStartsAccessible"
+    ]
+  }
+}

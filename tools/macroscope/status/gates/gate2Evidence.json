@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate2Evidence']",
+  "gate2": {
+    "session": "2026-12-05 Gate 2 implementation and responsive/lifecycle correction",
+    "implementation": "MemoryProvider and MemoryModel added; existing LiveMetricCard reused with secondary used/total detail",
+    "memorySemantics": "(active + wired) * pageSize; compressed excluded; not equivalent to Activity Monitor Memory Used",
+    "physicalMemoryBytesReported": 25769803776,
+    "displayUnits": "decimal GB in reported UI; Activity Monitor may display binary-derived figures labeled GB",
+    "tests": "32 passed, 0 failed (agent report)",
+    "build": "BUILD SUCCEEDED, macOS 27.0 arm64 (agent report)",
+    "responsiveLayout": "GeometryReader; side by side at >=420 pt, stacked below; practical sizes human accepted; extreme widths/heights deferred",
+    "windowMinimumReported": "340 x 200 points; exact limits not human accepted",
+    "debuggerIssue": "Routine LLDB executable-path verification attached debugserver and left app traced SX; replaced with ps-based process inspection (agent report)",
+    "humanAcceptance": {
+      "cpuAndMemoryLive": "confirmed in screenshots and user observations",
+      "practicalResponsiveReflow": "confirmed by user",
+      "dockActivation": "confirmed by user",
+      "commandTabActivation": "confirmed by user",
+      "normalQuitWithoutForceQuit": "confirmed by user",
+      "extremeWindowSizes": "deferred",
+      "memoryAccuracyVsActivityMonitor": "pending"
+    },
+    "sourceFilesReported": [
+      "Sources/Macroscope/Memory/MemoryProvider.swift",
+      "Sources/Macroscope/Memory/MemoryModel.swift",
+      "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "Sources/Macroscope/MacroscopeApp.swift"
+    ],
+    "toolingCorrection": "scripts/build-and-launch.sh removed LLDB for routine verification; inspect committed diff before claiming current tool contents",
+    "status": "human_accepted_with_explicit_deferred_validation"
+  }
+}

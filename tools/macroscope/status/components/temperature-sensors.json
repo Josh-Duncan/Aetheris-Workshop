@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "component": "temperature-sensors",
+  "implementationKey": "actualTemperatures",
+  "state": "gate_5f_14_live_pmu_tdie_sensors_human_observed_specific_cpu_gpu_associations_unverified",
+  "workItemReferences": [],
+  "files": [
+    "Sources/Macroscope/Temperature/TemperatureModel.swift",
+    "Sources/Macroscope/Temperature/TemperatureProvider.swift"
+  ],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

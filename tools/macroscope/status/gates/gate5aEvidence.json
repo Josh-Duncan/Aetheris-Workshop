@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5aEvidence']",
+  "gate5a": {
+    "session": "2026-12-06 Gate 5A Hardware Temperature and Fan Discovery",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null
+    },
+    "temperatureSensors": {
+      "discovered": [
+        {
+          "type": "AppleARMPMUTempSensor",
+          "products": [
+            "PMU tcal",
+            "PMU tdev1",
+            "PMU tdev2",
+            "PMU tdev3",
+            "PMU tdev4",
+            "PMU tdev5",
+            "PMU tdev6",
+            "PMU tdev7",
+            "PMU tdev8",
+            "PMU tdie1",
+            "PMU tdie2",
+            "PMU tdie3",
+            "PMU tdie4",
+            "PMU tdie5",
+            "PMU tdie6",
+            "PMU tdie7",
+            "PMU tdie8",
+            "PMU tdie9",
+            "PMU tdie10",
+            "PMU tdie11",
+            "PMU tdie12",
+            "PMU tdie13",
+            "PMU tdie14"
+          ],
+          "count": null,
+          "source": "IORegistry (undocumented read-only)",
+          "readable": null,
+          "confidence": "low",
+          "notes": "HID temperature sensors (Usage Page 0xFF00, Usage 5). Values transmitted as HID reports, not exposed as IORegistry properties."
+        },
+        {
+          "type": "AppleEmbeddedNVMeTemperatureSensor",
+          "products": [
+            "NAND CH0 temp"
+          ],
+          "count": null,
+          "source": "IORegistry (undocumented read-only)",
+          "readable": null,
+          "confidence": "low",
+          "notes": "NVMe storage temperature sensor. HID interface. Values not exposed as IORegistry properties."
+        },
+        {
+          "type": "BatteryTemperature",
+          "products": [
+            "gas gauge battery"
+          ],
+          "count": null,
+          "source": "IORegistry AppleSmartBattery",
+          "readable": null,
+          "confidence": "medium",
+          "value_raw": "3019",
+          "value_celsius": null,
+          "units": "Celsius (raw = hundredths)",
+          "notes": "Battery temperature accessible via AppleSmartBattery Temperature property."
+        }
+      ],
+      "totalDiscovered": null,
+      "totalReadable": null
+    },
+    "fanSensors": {
+      "discovered": [],
+      "totalDiscovered": null,
+      "totalReadable": null,
+      "notes": "No fan, tachometer, or RPM services or properties found in full IORegistry scan."
+    },
+    "smcAccess": {
+      "appleSMCKeysEndpointPresent": null,
+      "directKeyRead": null,
+      "hexKeyValuesFound": null,
+      "notes": "AppleSMCKeysEndpoint present. No direct key read attempted. SMC key access requires AppleSMCClient."
+    },
+    "powermetrics": {
+      "availableWithoutSudo": null,
+      "notes": "powermetrics requires sudo for all samplers."
+    },
+    "sysctl": {
+      "thermalKeys": [
+        "hw.optional.arm.FEAT_PMULL: 1"
+      ],
+      "notes": "No dedicated thermal/sysctl keys found."
+    },
+    "sensorInterfacesInvestigated": [
+      {
+        "interface": "IORegistry (ioreg)",
+        "classification": "undocumented read-only",
+        "temperatureReadable": "partial - battery only",
+        "fanReadable": null
+      },
+      {
+        "interface": "AppleSMC (SMC keys)",
+        "classification": "readable but undocumented - requires AppleSMCClient",
+        "temperatureReadable": "unknown",
+        "fanReadable": "likely - SMC keys F0N/F1N typically contain fan RPM"
+      },
+      {
+        "interface": "powermetrics",
+        "classification": "public CLI but requires sudo",
+        "temperatureReadable": "unknown - requires sudo",
+        "fanReadable": "unknown - requires sudo"
+      },
+      {
+        "interface": "sysctl",
+        "classification": "public",
+        "temperatureReadable": null,
+        "fanReadable": null
+      },
+      {
+        "interface": "IOHID (HID reports)",
+        "classification": "undocumented - requires IOHIDDevice open",
+        "temperatureReadable": "likely - sensors use HID Usage Page 0xFF00, Usage 5",
+        "fanReadable": "unknown"
+      }
+    ],
+    "diagnosticUtility": "scripts/sensor-discovery.py",
+    "confidence": {
+      "batteryTemperature": "medium",
+      "armPMUTempSensors": "low",
+      "nvmeTemperature": "low",
+      "fanRPM": "none"
+    },
+    "portabilityWarnings": [
+      "M5 Pro only - M4 Pro NOT tested",
+      "Apple Silicon sensor layout differs from Intel SMC conventions",
+      "HID-based temp sensors may not exist on all Apple Silicon Macs",
+      "SMC key access may require different approach on M4 Pro vs M5 Pro"
+    ],
+    "status": "discovery_complete - no production implementation"
+  }
+}

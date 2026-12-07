@@ -220,6 +220,22 @@
       ],
       "lastValidated": "2026-12-07T02:30:00Z",
       "validatedBehavior": "25-tests-pass, clock-synchronization, cpu-workload-completion, gpu-workload-cleanup, output-format-valid-jsonl, metadata-fields-present, path-portability-verified, analyzer-produces-json-and-markdown"
+    },
+    {
+      "id": "validate-status-migration",
+      "purpose": "Reconstruct the original logical status object from the modular status index and detail files, then validate pointers, component coverage, reachability, and exact recursive equality against a source snapshot.",
+      "path": "scripts/validate-status-migration.py",
+      "invocation": "python3 scripts/validate-status-migration.py --source <original-status-snapshot.json> [--source-commit <git-commit>]",
+      "requiredInputs": [
+        "Exact original status.json snapshot from the source Git commit"
+      ],
+      "expectedOutputs": [
+        "JSON comparison report with source and reconstructed SHA-256 checksums",
+        "Exact mismatch paths and counts",
+        "Exit code 0 only when reconstruction is lossless and structural validation passes"
+      ],
+      "lastValidated": "2026-12-06T21:16:45-08:00",
+      "validatedBehavior": "40-detail-files, 15-components, exact-recursive-comparison-pass, zero-missing-or-changed-fields, all-pointers-resolve"
     }
   ]
 }

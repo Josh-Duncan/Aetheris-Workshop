@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "component": "network-telemetry",
+  "implementationKey": "networkLive",
+  "state": "not_started",
+  "implementationState": "not_validated_after_reset",
+  "workItemReferences": [],
+  "files": [],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

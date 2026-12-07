@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "components": {
+    "native-app": {
+      "statusFile": "status/components/native-app.json",
+      "implementationKey": "nativeApp"
+    },
+    "responsive-dashboard": {
+      "statusFile": "status/components/responsive-dashboard.json",
+      "implementationKey": "responsiveLiveCardShell"
+    },
+    "cpu-telemetry": {
+      "statusFile": "status/components/cpu-telemetry.json",
+      "implementationKey": "cpuLive"
+    },
+    "memory-telemetry": {
+      "statusFile": "status/components/memory-telemetry.json",
+      "implementationKey": "memoryLive"
+    },
+    "thermal-state": {
+      "statusFile": "status/components/thermal-state.json",
+      "implementationKey": "thermalLive"
+    },
+    "gpu-telemetry": {
+      "statusFile": "status/components/gpu-telemetry.json",
+      "implementationKey": "gpuLive"
+    },
+    "fan-rpm": {
+      "statusFile": "status/components/fan-rpm.json",
+      "implementationKey": "fanRpm"
+    },
+    "temperature-sensors": {
+      "statusFile": "status/components/temperature-sensors.json",
+      "implementationKey": "actualTemperatures"
+    },
+    "disk-telemetry": {
+      "statusFile": "status/components/disk-telemetry.json",
+      "implementationKey": "diskLive"
+    },
+    "network-telemetry": {
+      "statusFile": "status/components/network-telemetry.json",
+      "implementationKey": "networkLive"
+    },
+    "history": {
+      "statusFile": "status/components/history.json",
+      "implementationKey": "history"
+    },
+    "graphs": {
+      "statusFile": "status/components/graphs.json",
+      "implementationKey": "graphs"
+    },
+    "graph-ranges": {
+      "statusFile": "status/components/graph-ranges.json",
+      "implementationKey": "graphRanges"
+    },
+    "persistence": {
+      "statusFile": "status/components/persistence.json",
+      "implementationKey": "sqlite"
+    },
+    "external-access": {
+      "statusFile": "status/components/external-access.json",
+      "implementationKey": "externalAccess"
+    }
+  }
+}

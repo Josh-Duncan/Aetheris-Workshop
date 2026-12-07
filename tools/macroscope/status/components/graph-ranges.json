@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "component": "graph-ranges",
+  "implementationKey": "graphRanges",
+  "state": "not_started",
+  "implementationState": "deferred_until_graphs",
+  "workItemReferences": [],
+  "files": [],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

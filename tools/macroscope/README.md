@@ -113,7 +113,7 @@ Diagnostic output is evidence only. Do not present guessed sensor associations o
 - **UI:** Extreme sizing and sensor-card density are deferred. A future Settings option, **Show Individual Die Temperatures**, is planned **Off by default** after sensor mapping is better understood; it is not implemented.
 - **Future work:** Disk and network telemetry, history, graphs, range selection, Settings, application icon, and About window remain separate milestones.
 
-Before the next development step, review `status.json` for the latest checkpoint and unresolved evidence. Preserve the human-validated dashboard top boundary and existing live telemetry. The large `status.json` is expected to be modularized using the established Aetheris status-fanout convention in a separate documentation checkpoint.
+Before the next development step, review `status.json` for the latest checkpoint and follow its pointers to relevant component state or unresolved historical evidence. Preserve the human-validated dashboard top boundary and existing live telemetry. The modular status structure follows the established Aetheris fan-out convention; see `MIGRATION.md` and `STATUS_STRUCTURE.md` for validation and navigation details.
 
 ## Branch and release policy
 

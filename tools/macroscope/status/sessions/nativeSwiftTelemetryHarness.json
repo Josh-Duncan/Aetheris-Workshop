@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Session data extracted from original status.json['nativeSwiftTelemetryHarness']",
+  "nativeSwiftTelemetryHarness": {
+    "state": "validated_for_bounded_experiments_with_live_cancellation; collection_latency_target_not_met",
+    "location": "scripts/telemetry-validation-swift/",
+    "build": "swift build succeeded",
+    "tests": "18 Swift XCTest cases passed including five live SIGINT phase tests and owned-child escalation",
+    "modesValidated": [
+      "observe",
+      "cpu",
+      "gpu",
+      "sequential-cpu-gpu"
+    ],
+    "analyzerCompatibility": "existing Python analyzer accepted Swift JSONL",
+    "observationLatency": "Controlled 30-min observe test: mean=327.2ms, median=327.6ms, max=406.9ms. Proposed 250ms target not met; IOHID subprocess is bottleneck.",
+    "multicoreEvidence": "15-worker CPU phase 73.54 percent average aggregate utilization (0.8 intensity); 1-worker phase not re-tested. CPU workers joined on cancellation.",
+    "gpuReuse": "existing gpu-load-test executable completed in bounded runs",
+    "temperatureReuse": "existing IOHID diagnostic preserved 14 literal PMU tdie sensor identities",
+    "cancellation": "Live SIGINT tests passed in baseline, active four-worker CPU, active Metal GPU after confirmed submissions, recovery, and sequential CPU recovery transition. Signal-to-exit 0.091-0.165 seconds in the recorded run; CPU workers joined, GPU child terminated and reaped, partial JSONL and summary validated. Python analyzer processes incomplete phase but does not display cancellation status.",
+    "cancellationRootCause": "DispatchSourceSignal was released at end of installation function while SIGINT remained ignored.",
+    "gpuDiagnosticChange": "Flush JSONL reports so active Metal submissions can be verified before sending cancellation; workload computation unchanged.",
+    "macroscopeRegression": "swift test: 93/93 passed; no production source changes",
+    "productionChanges": "none"
+  }
+}

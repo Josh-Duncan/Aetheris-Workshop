@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5dEvidence']",
+  "gate5d": {
+    "session": "2026-12-06 Gate 5D SMC Protocol and libSMC Investigation",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null,
+      "firmware": "20457.1.29"
+    },
+    "libSMC": {
+      "tbd_in_sdk": null,
+      "physical_dylib_on_disk": null,
+      "dlopen_success": null,
+      "dlopen_path": "/usr/lib/libSMC.dylib",
+      "symbols_resolved": [
+        "SMCOpenAppleSMC",
+        "SMCCloseAppleSMC",
+        "SMCReadKey",
+        "SMCReadKeyAsNumeric",
+        "SMCGetKeyInfo",
+        "SMCMakeUInt32Key",
+        "SMCGetKeyFromIndex",
+        "SMCReadKeyWithKnownSize"
+      ],
+      "smc_open_result": null,
+      "smc_open_name": "SMC_STATUS_SUCCESS",
+      "smc_read_results": [
+        {
+          "key": "MSST",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "TS0C",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "TS1C",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "TS2C",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "Temp",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "HTP ",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "CPU0",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "GPU0",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        }
+      ],
+      "smc_close_result": null,
+      "smc_close_name": "KERN_INVALID_RIGHT",
+      "classification": "library-loadable-but-keys-unreadable"
+    },
+    "appleSMC": {
+      "kextLoaded": null,
+      "kextVersion": "3.1.9",
+      "endpointPresent": null,
+      "endpointClass": "AppleSMCKeysEndpoint",
+      "ioUserClientClass": "AppleSMCClient",
+      "generation": null,
+      "selectors": {
+        "0": {
+          "all_operations": "KERN_SUCCESS",
+          "output_zeroed": null,
+          "note": "New Gen 4 entry point - old struct format incompatible"
+        },
+        "1": {
+          "all_operations": "KERN_SUCCESS",
+          "output_zeroed": null,
+          "note": "New Gen 4 entry point - old struct format incompatible"
+        },
+        "2": {
+          "all_operations": "KERN_FAILURE",
+          "note": "Old Gen 3 read selector - blocked in Gen 4"
+        },
+        "3_through_7": {
+          "all_operations": "KERN_INVALID_ARGUMENT",
+          "note": "Invalid selectors in Gen 4"
+        }
+      },
+      "classification": "generation-4-protocol-different-from-generation-3"
+    },
+    "ioHID": {
+      "appleBTM": {
+        "open_result": "KERN_SUCCESS",
+        "report_read_result": "KERN_FAILURE (-536870206)",
+        "report_len": null,
+        "report_data": "all zeros",
+        "classification": "opens-but-reports-fail-with-zero-filled-buffers"
+      },
+      "appleARM PMUTempSensor": {
+        "iohid_device_create": "FAIL for all 75 services",
+        "classification": "not-openable-as-hid-devices"
+      }
+    },
+    "temperatureSensors": {
+      "discovered": null,
+      "readable": null,
+      "readable_sensor": {
+        "type": "BatteryTemperature",
+        "source": "AppleSmartBattery",
+        "confidence": "medium",
+        "notes": "Only accessible without elevated privileges"
+      },
+      "smc_keys_unreadable": null,
+      "iohid_sensors_unreadable": null
+    },
+    "diagnosticUtility": "scripts/smc-lib-test/",
+    "buildResult": "BUILD SUCCEEDED (Swift 6.4.2, macOS 27.0, IOKit + IOKit.hid)",
+    "testResult": "75 Macroscope tests passed, 0 failures",
+    "productionSourceChanged": null,
+    "confidence": {
+      "batteryTemperature": "medium",
+      "armPMUTempSensors": "none - IOHIDDeviceCreate fails",
+      "nvmeTemperature": "none - not tested",
+      "btmTemperature": "none - IOHID report read fails",
+      "fanRPM": "none - SMC key reads blocked",
+      "smcKeyRead": "blocked - libSMC SMCReadKey returns -1 for all keys",
+      "iohidReportRead": "blocked - BTM opens but report read fails"
+    },
+    "portabilityWarnings": [
+      "M5 Pro only - M4 Pro NOT tested",
+      "Generation 4 AppleSMC protocol differs from Generation 3",
+      "libSMC.dylib is loadable but temperature keys return error -1",
+      "HID-based sensors not accessible as IOHIDDevice"
+    ],
+    "status": "investigation_complete - libSMC.dylib loadable but all SMC temperature keys return error -1; no readable CPU/GPU temperatures"
+  }
+}

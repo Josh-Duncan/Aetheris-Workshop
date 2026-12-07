@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5gPathValidation']",
+  "gate5gPathValidation": "All indexed paths validated (30 source/test, 10 tool, 9 key project files)"
+}

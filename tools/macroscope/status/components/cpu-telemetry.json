@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "component": "cpu-telemetry",
+  "implementationKey": "cpuLive",
+  "state": "gate_1_human_accepted_preserved_through_gate_4b",
+  "workItemReferences": [],
+  "files": [
+    "Sources/Macroscope/CPU/CPUModel.swift",
+    "Sources/Macroscope/CPU/CPUProvider.swift"
+  ],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

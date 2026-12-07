@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate4bEvidence']",
+  "gate4b": {
+    "session": "2026-12-05 Gate 4B Experimental GPU Live Telemetry",
+    "authorization": "Josh explicitly authorized experimental read-only GPU telemetry using undocumented IORegistry properties on macroscope branch",
+    "implementation": "GPUProvider reads AGXAccelerator PerformanceStatistics via subprocess ioreg; GPUModel samples on 500ms MainActor timer; LiveMetricCard.gpu factory with orange accent and Experimental designation; ContentView 4-card responsive layout; shared card centered layout with multiline secondary detail support",
+    "gpuSource": {
+      "service": "AGXAccelerator (discovers AGXAccelerator* subclass at runtime)",
+      "property": "PerformanceStatistics",
+      "fields": {
+        "Device Utilization %": {
+          "type": "String (integer with % suffix)",
+          "parsedAs": "Double",
+          "availability": "present on M5 Pro",
+          "notes": "Primary experimental utilization measurement; not averaged with Renderer or Tiler"
+        },
+        "Renderer Utilization %": {
+          "type": "String (integer with % suffix)",
+          "parsedAs": "Double",
+          "availability": "present on M5 Pro",
+          "notes": "Closely tracks Device on M5 Pro; exact relationship undocumented"
+        },
+        "Tiler Utilization %": {
+          "type": "String (integer with % suffix)",
+          "parsedAs": "Double",
+          "availability": "present on M5 Pro",
+          "notes": "Separate tiler engine metric"
+        }
+      },
+      "classification": "undocumented read-only IORegistry (IOReportLegendPublic=Yes)",
+      "experimental": null
+    },
+    "workloadValidation": {
+      "method": "Bounded Metal compute workloads, followed by corrected compute-intensive workload with 4,194,304 threads per dispatch and 300 dependent iterations per thread",
+      "initialCycles": [
+        {
+          "cycle": null,
+          "baseline_device_avg": "observed 0-17% idle fluctuation",
+          "post_workload_device_peak": "38-46% during recovery",
+          "response": "Device utilization increased during and after GPU workload"
+        },
+        {
+          "cycle": null,
+          "baseline_device_avg": "observed 0% idle",
+          "post_workload_device_peak": "46% during recovery",
+          "response": "Device utilization spike visible post-workload"
+        },
+        {
+          "cycle": null,
+          "baseline_device_avg": "4.6%",
+          "post_workload_device_avg": "10.5%",
+          "change": "+5.9%",
+          "response": "Repeatable workload response reported"
+        }
+      ],
+      "failedValidatorObservation": {
+        "description": "Earlier lightweight Metal kernel completed 2,608,876 commands in approximately 30 seconds but failed human validation for sustained GPU activity",
+        "activityMonitor": "Josh observed normal background GPU fluctuations rather than sustained activity",
+        "disposition": "superseded_by_compute_intensive_workload"
+      },
+      "correctedValidator": {
+        "location": "scripts/gpu-load-test/",
+        "computeThreadsPerDispatch": null,
+        "dependentIterationsPerThread": null,
+        "commandCompletionTracking": "implemented; completed and failed command buffers reported",
+        "monotonicTiming": "CLOCK_MONOTONIC",
+        "profiles": [
+          "sustained",
+          "stepped",
+          "repeated"
+        ],
+        "diagnosticIntegration": "gpu-diagnostic.py workload option delegates to native Metal workload utility",
+        "agentReportedOutcome": "GPU workload reached 100% Device utilization with completed GPU work and verified output changes"
+      },
+      "humanValidation": {
+        "status": "accepted_experimental_gpu_on_m5_pro",
+        "sustainedLoad": "Josh observed Macroscope GPU Device utilization reach 100% during corrected Metal workload",
+        "independentReference": "Activity Monitor GPU History showed sustained elevated activity during the same workload",
+        "recovery": "Josh confirmed Macroscope GPU utilization fell toward baseline as Activity Monitor GPU History returned toward zero",
+        "repeatability": "Multiple GPU readings and workload observations were supplied; exact percentage calibration remains unverified",
+        "numericAccuracy": "not_calibrated",
+        "hardwareScope": "M5 Pro development Mac only",
+        "m4ProCompatibility": "not_tested"
+      }
+    },
+    "diagnosticComparison": {
+      "note": "Corrected gpu-diagnostic.py delegates workload execution to the native Metal utility; IORegistry readings remain the production GPU source",
+      "ioreg_baseline": "variable due to normal background activity",
+      "ioreg_under_corrected_load": "Device utilization reached 100% in agent and human observations"
+    },
+    "tests": {
+      "total": null,
+      "gpu_tests_added": null,
+      "gpu_provider_tests": null,
+      "gpu_model_tests": null,
+      "gpu_card_tests": null,
+      "result": "75 passed, 0 failed (agent-reported)"
+    },
+    "build": "BUILD SUCCEEDED, macOS 27.0 arm64 (agent-reported)",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "launchPid": null,
+    "sourceFilesAdded": [
+      "Sources/Macroscope/GPU/GPUProvider.swift",
+      "Sources/Macroscope/GPU/GPUModel.swift"
+    ],
+    "sourceFilesModified": [
+      "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "Sources/Macroscope/MacroscopeApp.swift",
+      "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "code-index.json",
+      "status.json",
+      "README.md",
+      "LESSONS.md"
+    ],
+    "cpuMemoryThermalRegression": "all 53 existing tests pass; CPU, Memory, Thermal providers and models unchanged",
+    "humanAcceptance": {
+      "status": "accepted_for_experimental_gate_4b_scope",
+      "gpuLive": "real experimental Device/Renderer/Tiler readings displayed",
+      "sustainedWorkload": "100% Device utilization observed with corresponding sustained Activity Monitor GPU History activity",
+      "recovery": "GPU reading decreased toward baseline after workload stopped",
+      "cpuMemoryThermal": "preserved and human-confirmed",
+      "sharedCardCentering": "human-confirmed in final application",
+      "normalApplicationOperation": "Dock activation, Command-Tab and Quit human-confirmed",
+      "secondaryDetailTruncation": "accepted_as_deferred_refinement",
+      "extremeWindowSizes": "deferred",
+      "exactGpuCalibration": "unverified",
+      "m4ProCompatibility": "unverified"
+    },
+    "productionStatus": "EXPERIMENTAL - human-accepted on M5 Pro only; undocumented semantics, unverified cross-hardware compatibility and release suitability",
+    "cardPresentationCorrection": {
+      "applied": null,
+      "centeredTitle": null,
+      "centeredValue": null,
+      "centeredSecondaryDetail": null,
+      "multilineSupport": null,
+      "noTruncationAtPracticalWidths": "not_fully_human_verified; residual truncation explicitly deferred",
+      "colors_preserved": {
+        "cpu": "cyan",
+        "memory": "purple",
+        "thermal": "state-dependent green/yellow/orange/red",
+        "gpu": "orange"
+      }
+    }
+  }
+}

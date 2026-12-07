@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "component": "thermal-state",
+  "implementationKey": "thermalLive",
+  "state": "gate_3_human_accepted_nominal_state_notification_based",
+  "workItemReferences": [],
+  "files": [
+    "Sources/Macroscope/Thermal/ThermalModel.swift",
+    "Sources/Macroscope/Thermal/ThermalProvider.swift"
+  ],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

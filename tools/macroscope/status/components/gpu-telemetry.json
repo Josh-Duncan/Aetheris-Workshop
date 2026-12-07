@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "component": "gpu-telemetry",
+  "implementationKey": "gpuLive",
+  "state": "gate_4b_experimental_human_accepted_m5_pro_ioregistry_performancestatistics",
+  "workItemReferences": [],
+  "files": [
+    "Sources/Macroscope/GPU/GPUModel.swift",
+    "Sources/Macroscope/GPU/GPUProvider.swift"
+  ],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

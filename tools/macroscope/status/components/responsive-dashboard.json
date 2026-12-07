@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "component": "responsive-dashboard",
+  "implementationKey": "responsiveLiveCardShell",
+  "state": "gate_5g_top_boundary_human_validated_extreme_width_layout_deferred",
+  "workItemReferences": [],
+  "files": [
+    "Sources/Macroscope/MacroscopeApp.swift",
+    "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
+  ],
+  "validation": {},
+  "workItems": {},
+  "knownIssues": [],
+  "observations": []
+}

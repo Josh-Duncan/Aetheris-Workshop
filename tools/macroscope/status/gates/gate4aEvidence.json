@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate4aEvidence']",
+  "gate4a": {
+    "session": "2026-12-05 Gate 4A GPU Telemetry Discovery",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "gpu_cores": null,
+      "macos": "27.0.1 (26A434)",
+      "xcode": "27.2",
+      "sdk": "27.2",
+      "agx_version": "360.34.5",
+      "agx_class": "AGXAcceleratorG17X",
+      "io_report_legend_public": null
+    },
+    "gpuService": {
+      "class": "AGXAcceleratorG17X",
+      "providerClass": "AppleARMIODevice",
+      "commandSubmissionEnabled": null,
+      "configuration": {
+        "num_gps": null,
+        "num_cores": null,
+        "num_mgpus": null,
+        "gpu_gen": null,
+        "is_sksm": null
+      }
+    },
+    "performanceStatisticsFields": {
+      "Device Utilization %": {
+        "type": "Int",
+        "range_observed": "0-57",
+        "notes": "Device and Renderer tracked closely; exact relationship remains undocumented"
+      },
+      "Renderer Utilization %": {
+        "type": "Int",
+        "range_observed": "0-40",
+        "notes": "Often matched Device during observations; not proven identical"
+      },
+      "Tiler Utilization %": {
+        "type": "Int",
+        "range_observed": "0-35",
+        "notes": "Separate tiler engine metric"
+      }
+    },
+    "idleMeasurements": {
+      "device_avg": null,
+      "renderer_avg": null,
+      "tiler_avg": null,
+      "device_min": null,
+      "device_max": null,
+      "notes": "Idle fluctuation may include display compositing on built-in Retina XDR"
+    },
+    "workloadMeasurements": {
+      "workload_type": "Metal compute map kernel, 65536 threads, 3s",
+      "workload_iterations": null,
+      "device_before_avg": null,
+      "device_after_avg": null,
+      "device_change": "+12.2%",
+      "tiler_before_avg": null,
+      "tiler_after_avg": null,
+      "notes": "GPU utilization increased under compute workload"
+    },
+    "publicApiFindings": {
+      "metal_counters": "available but process-specific only (MTLCommonCounterSetStageUtilization)",
+      "iokit_ioregistry": "host-wide but undocumented (IOReportLegendPublic=Yes)",
+      "sysctl": "unavailable for GPU util",
+      "public_frameworks": "none with public GPU util API (GPUInfo/GPUSupport/IOGPU have no exported symbols)",
+      "smgpumonitor": "internal Activity Monitor class, not public",
+      "powermetrics": "requires sudo"
+    },
+    "classification": "ioreg=undocumented-public-read, metal_counters=public-process-specific, no-public-host-wide-api",
+    "semanticConfidence": "medium Device%, low-medium Tiler%, aggregation not validated",
+    "portabilityWarnings": [
+      "AGXAcceleratorG17X is chip-specific",
+      "M4 Pro NOT tested",
+      "macOS updates may change fields"
+    ],
+    "diagnosticUtility": "scripts/gpu-diagnostic.py",
+    "productionAuthorization": "superseded_by_gate_4b_experimental_read_only_authorization"
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5eEvidence']",
+  "gate5e": {
+    "session": "2026-12-06 Gate 5E Independent Sensor-Access Lead Validation",
+    "startTime": "2026-12-06T16:00:00Z",
+    "endTime": "2026-12-06T16:35:00Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null,
+      "firmware": "20457.1.29"
+    },
+    "researchSources": [
+      {
+        "name": "bradr23/mac-fan-speed",
+        "license": "MIT",
+        "url": "https://github.com/bradr23/mac-fan-speed",
+        "relevantCode": "Sources/SMCKit/Fans.swift,Temperature.swift,SMCConnection.swift,CIOHIDShim/",
+        "findings": "Fan keys F0Ac/F1Ac with Gen 4 SMC struct; IOHIDEventSystemClient for temperature; SMC key enumeration via keyFromIndex"
+      },
+      {
+        "name": "hholtmann/smcFanControl",
+        "license": "GPL-2.0",
+        "url": "https://github.com/hholtmann/smcFanControl",
+        "relevantCode": "Intel-era SMC protocol reference",
+        "findings": "Historical Intel SMC conventions; not directly applicable to Apple Silicon"
+      }
+    ],
+    "fanRpmValidation": {
+      "test": "Fan RPM via SMC keys F0Ac-F4Ac",
+      "protocol": "Gen 4 AppleSMC with expanded SMCParamStruct",
+      "fanCountFromFNum": null,
+      "keysTested": [
+        "F0Ac",
+        "F1Ac",
+        "F2Ac",
+        "F3Ac",
+        "F4Ac",
+        "F0Mn",
+        "F1Mn",
+        "F2Mn",
+        "F3Mn",
+        "F4Mn",
+        "F0Mx",
+        "F1Mx",
+        "F2Mx",
+        "F3Mx",
+        "F4Mx",
+        "F0Tg",
+        "F1Tg",
+        "F2Tg",
+        "F3Tg",
+        "F4Tg",
+        "F0Md",
+        "F1Md",
+        "F2Md",
+        "F3Md",
+        "F4Md"
+      ],
+      "result": "All keys return KERN_SUCCESS (result=0) with dataSize=0",
+      "classification": "keys_exist_but_unreadable_from_unprivileged_processes",
+      "confidence": "none",
+      "notes": "FNum reports 5 fans. F0Ac-F4Ac all return success with no data. Gen 4 struct format accepted by kernel but SMC enforces access controls."
+    },
+    "smcTemperatureKeyValidation": {
+      "test": "SMC temperature keys Tp*, Te*, Tg* and candidates",
+      "protocol": "Gen 4 AppleSMC with expanded SMCParamStruct",
+      "keysTested": [
+        "MSST",
+        "TS0C",
+        "TS1C",
+        "TS2C",
+        "TP0b",
+        "TP1b",
+        "TP2b",
+        "TE0b",
+        "TE1b",
+        "TG0b",
+        "TG1b",
+        "Temp",
+        "HTP ",
+        "CPU0",
+        "GPU0",
+        "Tc0 ",
+        "Tg0 ",
+        "Te0 ",
+        "TH0P",
+        "TM0P",
+        "TB0T",
+        "TA0P",
+        "AS2C",
+        "ASTC",
+        "PRT ",
+        "SC0C",
+        "SP0 ",
+        "VTce",
+        "WaA0",
+        "sP72"
+      ],
+      "totalEnumerated": null,
+      "result": "All 31 keys return KERN_SUCCESS with dataSize=0. Key enumeration returns 0 total keys.",
+      "classification": "Gen4_SMC_accepts_commands_but_exposes_zero_keys",
+      "confidence": "none",
+      "notes": "Gen 4 AppleSMC returns KERN_SUCCESS for all operations but exposes ZERO keys via enumeration. Different from Gates 5C/5D where operations returned errors."
+    },
+    "ioHIDEventSystemValidation": {
+      "test": "Temperature via IOHID Event System",
+      "protocol": "IOHIDEventSystemClient -> CopyServices -> CopyEvent -> GetFloatValue",
+      "servicesFound": null,
+      "result": "SUCCESS",
+      "readings": [
+        {
+          "name": "PMU tdie1",
+          "smcKey": "TP1b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie2",
+          "smcKey": "TP2b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie3",
+          "smcKey": "TP3b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie4",
+          "smcKey": "TP4b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie5",
+          "smcKey": "TP5b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie6",
+          "smcKey": "TP6b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie7",
+          "smcKey": "TP7b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie8",
+          "smcKey": "TP8b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie9",
+          "smcKey": "TP9b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie10",
+          "smcKey": "TPab",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie11",
+          "smcKey": "TPbl",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie12",
+          "smcKey": "TPcl",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie13",
+          "smcKey": "TPdl",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie14",
+          "smcKey": "TPel",
+          "celsius": null
+        }
+      ],
+      "excluded": [
+        {
+          "name": "PMU tcal",
+          "smcKey": "TP0Z",
+          "celsius": null,
+          "reason": "calibration_reference"
+        },
+        {
+          "name": "PMU tdev1",
+          "smcKey": "TP1d",
+          "celsius": null,
+          "reason": "garbage"
+        }
+      ],
+      "units": "Celsius (direct float)",
+      "accessRequirement": "None - read-only unprivileged",
+      "classification": "validated_read_only_access",
+      "confidence": "high",
+      "notes": "CORRECT interface for Apple Silicon temperatures. 14 valid PMU tdie sensors. SMC keys from LocationID property. NOT IOHIDDeviceCreate which failed in Gates 5C/5D."
+    },
+    "diagnosticUtility": "scripts/smc-hid-event-diagnostic/",
+    "buildResult": "BUILD SUCCEEDED (Swift 6.4.2, macOS 27.0, IOKit + IOKit.hid + CIOHIDShim)",
+    "testResult": "75 Macroscope tests passed, 0 failures",
+    "productionSourceChanged": null,
+    "confidence": {
+      "fanRPM": "none",
+      "cpuTemperature": "high",
+      "gpuTemperature": "low",
+      "soCTemperature": "high",
+      "nvmeTemperature": "medium",
+      "batteryTemperature": "medium",
+      "smcKeyRead": "blocked",
+      "iohidEventSystem": "validated"
+    },
+    "status": "validated - IOHID event system provides trustworthy CPU/SoC die temperatures; fan RPM and SMC temperature keys remain inaccessible"
+  }
+}

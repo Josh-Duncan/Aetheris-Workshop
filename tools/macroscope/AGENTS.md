@@ -23,6 +23,12 @@ Authority order:
 
 When documents conflict, stop and surface the conflict. Do not silently choose the most convenient interpretation.
 
+### Modular status navigation
+
+`status.json` is the lightweight index. Follow its explicit relative file pointers to the project, provenance, component, gate, and session records relevant to the task. Routine orientation does not require loading every historical gate or session file. Do not treat a directory pointer as a complete record.
+
+The index's `files` map uses `mutable: false` to restrict agent edits unless explicit human authorization is given; it is not a permanent ban on human-authorized changes. `design.md` remains the architecture authority, while `AGENTS.md` is the operating contract and `bootstrap.json` is the orientation entry point.
+
 ## Repository boundary
 
 All authoritative Macroscope project files, source, tests, configuration, fixtures, and development automation live beneath `Aetheris-Workshop/tools/macroscope/`.

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate0Evidence']",
+  "gate0": {
+    "scaffoldRoot": "tools/macroscope/",
+    "sourceRoot": "tools/macroscope/Sources/Macroscope/",
+    "testRoot": "tools/macroscope/Tests/MacroscopeTests/",
+    "xcodeProject": "tools/macroscope/Macroscope.xcodeproj/project.xcproj",
+    "deploymentTarget": "27.0",
+    "infoPlistMinimumOS": "27.0",
+    "buildCommand": "xcodebuild build -project tools/macroscope/Macroscope.xcodeproj -scheme Macroscope -configuration Debug -derivedDataPath /tmp/macroscope-xcode-build -destination platform=macOS",
+    "buildResult": "BUILD SUCCEEDED",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "executableType": "Mach-O 64-bit executable arm64",
+    "testCommand": "swift test",
+    "testResult": "Executed 2 tests, with 0 failures",
+    "launchPid": 20269,
+    "launchMethod": "open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "guiState": "Window displays Macroscope, native resizable window",
+    "gitStatus": "M .gitignore (pre-existing) ?? tools/macroscope/**"
+  }
+}

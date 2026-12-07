@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "$comment": "Gate evidence extracted from original status.json['gate5gSensorMapping']",
+  "gate5gSensorMapping": {
+    "method": "scripts/sensor-mapping.py, 30s phases",
+    "phases": {
+      "baseline": null,
+      "cpu_workload": null,
+      "recovery": null,
+      "gpu_workload": null
+    },
+    "sensorResponse": {
+      "all_14_sensors": "confirmed_cpu_responsive_under_bounded_workload",
+      "largest_delta": {
+        "sensor": "tdie1",
+        "delta_c": null
+      },
+      "highest_baseline": {
+        "sensor": "tdie8",
+        "c": null
+      },
+      "lowest_baseline": {
+        "sensor": "tdie2",
+        "c": null
+      }
+    },
+    "candidateAssociations": [
+      {
+        "sensor": "tdie8",
+        "confidence": "likely_soc_or_gpu_nearby",
+        "evidence": "highest baseline + largest CPU delta"
+      },
+      {
+        "sensor": "tdie6",
+        "confidence": "likely_soc_or_gpu_nearby",
+        "evidence": "second-highest baseline + second-largest delta"
+      },
+      {
+        "sensor": "tdie1",
+        "confidence": "likely_cpu_cluster",
+        "evidence": "largest absolute delta"
+      }
+    ],
+    "gpuWorkloadLimitation": "Only 4 samples collected during GPU phase; GPU-specific response unconfirmed",
+    "classification": "all_14_confirmed_cpu_responsive; gpu_unconfirmed; m4_pro_not_tested",
+    "evidenceFile": "/tmp/macroscope-sensor-mapping.jsonl",
+    "humanAcceptance": "pending"
+  }
+}
