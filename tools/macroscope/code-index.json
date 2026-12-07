@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Macroscope",
-  "generatedAt": "2026-12-05T08:40:00-08:00",
+  "generatedAt": "2026-12-07T02:30:00+00:00",
   "projectRoot": "tools/macroscope",
   "components": [
     {
@@ -203,6 +203,75 @@
       "testPath": null,
       "dependencies": [],
       "utilities": []
+    },
+    {
+      "id": "telemetry-validation-harness",
+      "purpose": "Unified telemetry validation framework. Clock-synchronized collection of CPU, GPU, temperature, thermal, and process overhead metrics. Coordinates existing diagnostic tools with controlled CPU/GPU workloads. Produces JSONL output with experiment_metadata, phase_marker, and telemetry_sample records. Supports observe, cpu, gpu, and sequential-cpu-gpu modes.",
+      "sourcePath": "scripts/telemetry-validation/harness.py",
+      "testPath": "scripts/telemetry-validation/tests.py",
+      "dependencies": [
+        "scripts/smc-hid-event-diagnostic",
+        "scripts/gpu-load-test",
+        "Darwin utilities (top, ioreg, ps, system_profiler)"
+      ],
+      "utilities": [
+        "Clock: monotonic and UTC time utilities",
+        "Collector: synchronized multi-source telemetry collection",
+        "TelemetrySample: dataclass for single-point measurements",
+        "WorkloadController: CPU and GPU workload execution and cancellation",
+        "HarnessExperiment: orchestrates phase scheduling and collection"
+      ]
+    },
+    {
+      "id": "telemetry-validation-analyzer",
+      "purpose": "Analysis engine for harness output. Processes JSONL records to compute per-phase statistics for CPU, GPU, temperature (per-sensor baseline/min/max/delta/avg), thermal state, and overhead. Exports JSON summary and Markdown report.",
+      "sourcePath": "scripts/telemetry-validation/analyzer.py",
+      "testPath": "scripts/telemetry-validation/tests.py",
+      "dependencies": [
+        "scripts/telemetry-validation/harness.py output"
+      ],
+      "utilities": [
+        "AnalysisEngine: loads, parses, and analyzes JSONL records",
+        "PhaseAnalysis: holds computed statistics for a single phase"
+      ]
+    },
+    {
+      "id": "telemetry-validation-swift-harness",
+      "purpose": "Native Swift 6 telemetry validation CLI. Runs observe, cpu, gpu, and sequential-cpu-gpu experiments; collects concurrent Mach CPU, IORegistry GPU, IOHID temperature diagnostic, thermal state, and process overhead telemetry; generates native parallel CPU workloads and delegates GPU work to the existing Metal executable.",
+      "sourcePath": "scripts/telemetry-validation-swift/Sources/TelemetryValidation/",
+      "testPath": "scripts/telemetry-validation-swift/Tests/TelemetryValidationTests/",
+      "dependencies": [
+        "scripts/telemetry-validation/analyzer.py",
+        "scripts/smc-hid-event-diagnostic/.build/debug/smc-hid-event-diagnostic",
+        "scripts/gpu-load-test/.build/debug/gpu-load-test"
+      ],
+      "utilities": [
+        "Clock: monotonic and UTC synchronization",
+        "CPUCollector: Mach host_processor_info counter deltas",
+        "GPUCollector: IORegistry ioreg reader",
+        "TemperatureCollector: existing IOHID diagnostic reuse",
+        "CPUWorkload: bounded native parallel arithmetic",
+        "GPUWorkload: existing Metal executable subprocess",
+        "ManagedProcess: bounded cancellation, escalation and child reaping"
+      ]
+    },
+    {
+      "id": "telemetry-validation-tests",
+      "purpose": "Deterministic test suite for harness and analyzer. Tests Clock synchronization, Collector sample generation, TelemetrySample serialization, WorkloadController lifecycle, HarnessExperiment phase scheduling and output format, AnalysisEngine JSON/Markdown generation. All 25 tests pass and validate end-to-end harness behavior.",
+      "sourcePath": "scripts/telemetry-validation/tests.py",
+      "testPath": null,
+      "dependencies": [
+        "scripts/telemetry-validation/harness.py",
+        "scripts/telemetry-validation/analyzer.py"
+      ],
+      "utilities": [
+        "TestClock: time utilities",
+        "TestCollector: telemetry collection",
+        "TestTelemetrySample: dataclass",
+        "TestWorkloadController: workload execution",
+        "TestHarnessExperiment: phase scheduling",
+        "TestAnalyzer: JSONL processing and analysis"
+      ]
     }
   ]
 }

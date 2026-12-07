@@ -465,3 +465,33 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 Use `pathlib.Path` operators (`/`) for all path construction. `subprocess.run` accepts `Path` objects directly in Python 3.6+.
 
 **Rule:** Every project-local script must compute its project root from `Path(__file__).resolve().parent.parent` (or equivalent). Hard-coded absolute paths are a portability defect, not a convenience. Validate by invoking the script from a directory outside the repository.
+
+## 47. Native Swift Telemetry Harness CPU Overhead Under Workload
+The Swift harness's own CPU overhead spikes to 100% when running 15 CPU workers because the harness process itself runs the workers. This is expected and does not reflect Macroscope overhead. The harness's telemetry collection CPU overhead (separate from workers) remains ~0.85-1.0%.
+
+**Rule:** when measuring harness overhead, distinguish between workload workers and collection overhead. The harness workers consume CPU that would otherwise be available for the workload being measured.
+
+## 48. Long-Duration RSS Stabilization Pattern
+On 24GB M5 Pro macOS 27.0.1, Macroscope RSS settles from ~50MB to ~71MB after an initial ~5-minute allocation period, then remains stable with only +1.4% change between first and second half of a 30-minute test. The peak RSS (~83MB) exceeds the steady-state mean (~71MB) due to IOHID client allocation fluctuations, not a leak.
+
+**Rule:** do not claim a memory leak from rising RSS in a short test. Distinguish transient allocation settling from persistent upward trends. A +1.4% change over 30 minutes is stable, not leaking.
+
+## 49. Collection Latency Below 250ms Target
+The proposed 250ms collection latency target is not met in practice. Measured latency averages ~327ms across all experiment types, with p95 ~344ms and max ~407ms. The dominant cost is the IOHID temperature diagnostic subprocess (~200-250ms of the total ~330ms). Mach CPU and Thermal collectors are fast; GPU (ioreg subprocess) adds ~50-100ms.
+
+**Rule:** do not optimize based on assumptions. Measure actual latency and identify the slowest collector. The IOHID subprocess is the bottleneck; optimizing it would require in-process IOHID access rather than subprocess invocation.
+
+## 50. All 14 PMU tdie Sensors Are CPU-Responsive
+On M5 Pro macOS 27.0.1, all 14 PMU tdie sensors show significant temperature response to bounded multicore CPU workload (deltas of 10.8-18.7C). Three sensors (tdie1, tdie6, tdie8) also show meaningful GPU-responsive deltas (5.5-9.6C), consistent with SoC heat spread. No sensor is GPU-only responsive.
+
+**Rule:** do not assign CPU/GPU labels to sensors based solely on correlation. Heat spreads across the shared SoC. Preserve literal PMU tdie identities. CPU/GPU association classifications are evidence-grade observations, not production labels.
+
+## 46. Native Swift Telemetry Harness Results
+
+A separate Swift 6 validation package was created beneath `scripts/telemetry-validation-swift/`. It reuses the existing Metal GPU executable and IOHID temperature diagnostic, while collecting CPU via Mach counters and GPU/thermal/process metrics through bounded native or subprocess operations.
+
+An earlier agent reported 253 ms Swift and 864 ms Python average collection latency in separate short M5 Pro observations. These were not controlled equivalent runs, so they do not establish a language-level performance comparison. The agent also reported 61.38% aggregate CPU during a 15-worker phase and 18.48% during a single-worker phase; the phases had different baselines. Sensor associations remain unproven.
+
+The first signal implementation set SIGINT to ignored but kept its dispatch signal source only in a local variable, so the source was released while SIGINT remained ignored. A global dispatch queue alone did not solve the lifetime problem. Retain the source for the entire experiment, test real signals, and use interruptible waits and bounded child cleanup. A 2026-12-06 follow-up observed 0.091–0.165 seconds from SIGINT to exit in five live phase-specific tests; GPU cancellation was sent after a report confirmed Metal submissions. The GPU diagnostic's JSONL was buffered when redirected; flushing each report was necessary to verify activity before cancellation.
+
+The Python analyzer accepts the closed partial phase but ignores its incomplete status and cancellation record. Inspect raw JSONL or the summary to distinguish cancellation from completion. A short post-fix observation averaged 316.57 ms across four samples, above the proposed 250 ms target; this is not a controlled before/after comparison.

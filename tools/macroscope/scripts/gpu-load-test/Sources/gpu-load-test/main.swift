@@ -54,7 +54,7 @@ func isoTS() -> String {
 }
 func emit(_ r: Report) {
     let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; e.outputFormatting = [.sortedKeys]
-    if let d = try? e.encode(r), let s = String(data: d, encoding: .utf8) { print(s) }
+    if let d = try? e.encode(r), let s = String(data: d, encoding: .utf8) { print(s); fflush(stdout) }
 }
 func deviceID() -> String {
     guard let d = MTLCreateSystemDefaultDevice() else { return "unknown" }

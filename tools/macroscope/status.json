@@ -1,25 +1,47 @@
 {
-  "schemaVersion": null,
+  "schemaVersion": 2,
   "project": "Macroscope",
   "recordedAt": "2026-12-06T17:50:00-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "gate-5g-top-boundary-human-validated-development-checkpoint",
-  "overallState": "gate_5f_live_die_temperatures_observed_gate_5g_top_boundary_human_validated_mapping_and_long_duration_overhead_pending",
+  "phase": "gate-5g-sensor-mapping-and-stability-validation-complete",
+  "overallState": "gate_5g_sensor_mapping_evidence_collected_long_duration_stability_observed_human_validation_pending",
   "humanAuthorization": {
-    "discardPrototypeImplementation": null,
-    "preserveDurableDocumentationAndLessons": null,
+    "discardPrototypeImplementation": true,
+    "preserveDurableDocumentationAndLessons": true,
     "createCleanBranch": "complete",
-    "commitOrPushByAgent": null,
+    "commitOrPushByAgent": false,
     "mergeIntoMain": "requires_explicit_human_authorization_after_functional_1_0_release"
   },
   "repositoryObservation": {
-    "inspectedDuringThisDocumentationUpdate": null,
+    "inspectedDuringThisDocumentationUpdate": true,
     "branch": "macroscope",
     "workingTree": "historical_only; current Git status not independently inspected",
     "sourceState": "historical Gate 0 snapshot; see gate1Evidence, gate2Evidence, gate3Evidence, gate4bEvidence and code-index for later source",
     "testState": "Tests/MacroscopeTests/MacroscopeTests.swift",
     "xcodeProjectState": "Macroscope.xcodeproj/project.xcproj (Xcode 27 JSON format)",
     "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])"
+  },
+  "nativeSwiftTelemetryHarness": {
+    "state": "validated_for_bounded_experiments_with_live_cancellation; collection_latency_target_not_met",
+    "location": "scripts/telemetry-validation-swift/",
+    "build": "swift build succeeded",
+    "tests": "18 Swift XCTest cases passed including five live SIGINT phase tests and owned-child escalation",
+    "modesValidated": [
+      "observe",
+      "cpu",
+      "gpu",
+      "sequential-cpu-gpu"
+    ],
+    "analyzerCompatibility": "existing Python analyzer accepted Swift JSONL",
+    "observationLatency": "Controlled 30-min observe test: mean=327.2ms, median=327.6ms, max=406.9ms. Proposed 250ms target not met; IOHID subprocess is bottleneck.",
+    "multicoreEvidence": "15-worker CPU phase 73.54 percent average aggregate utilization (0.8 intensity); 1-worker phase not re-tested. CPU workers joined on cancellation.",
+    "gpuReuse": "existing gpu-load-test executable completed in bounded runs",
+    "temperatureReuse": "existing IOHID diagnostic preserved 14 literal PMU tdie sensor identities",
+    "cancellation": "Live SIGINT tests passed in baseline, active four-worker CPU, active Metal GPU after confirmed submissions, recovery, and sequential CPU recovery transition. Signal-to-exit 0.091-0.165 seconds in the recorded run; CPU workers joined, GPU child terminated and reaped, partial JSONL and summary validated. Python analyzer processes incomplete phase but does not display cancellation status.",
+    "cancellationRootCause": "DispatchSourceSignal was released at end of installation function while SIGINT remained ignored.",
+    "gpuDiagnosticChange": "Flush JSONL reports so active Metal submissions can be verified before sending cancellation; workload computation unchanged.",
+    "macroscopeRegression": "swift test: 93/93 passed; no production source changes",
+    "productionChanges": "none"
   },
   "documentation": {
     "agents": "reset_contract_prepared",
@@ -54,11 +76,11 @@
     "continuousResize": "gate_5g_dashboard_top_boundary_human_confirmed_no_cards_above_title_bar; extreme_narrow_temperature_grid_deferred",
     "humanAcceptance": "gate_5g_top_boundary_human_confirmed_and_14_live_temperature_cards_observed; full_sensor_mapping_and_resource_stability_not_accepted",
     "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_not_activity_monitor_equivalent; thermal_nominal_human_observed; gpu_workload_response_and_recovery_human_observed_but_exact_percentage_calibration_unverified",
-    "observerEffect": "preliminary_gate_5g_agent_reported_2_to_6_percent_cpu_and_51_to_90_mb_rss; controlled_long_duration_study_pending"
+    "observerEffect": "30-minute Macroscope and harness process overhead observed; controlled Macroscope-on versus Macroscope-off observer-effect comparison NOT performed"
   },
   "prototypeDisposition": {
     "status": "historical_evidence_only",
-    "mustNotBeCopiedByDefault": null,
+    "mustNotBeCopiedByDefault": true,
     "knownReliableEvidence": [
       "A direct provider-to-observable-live-value path displayed changing CPU and memory values.",
       "A freshly built explicit app identity could be launched and distinguished from stale bundles."
@@ -84,7 +106,7 @@
     "executableType": "Mach-O 64-bit executable arm64",
     "testCommand": "swift test",
     "testResult": "Executed 2 tests, with 0 failures",
-    "launchPid": null,
+    "launchPid": 20269,
     "launchMethod": "open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
     "guiState": "Window displays Macroscope, native resizable window",
     "gitStatus": "M .gitignore (pre-existing) ?? tools/macroscope/**"
@@ -99,7 +121,7 @@
     "buildResult": "BUILD SUCCEEDED",
     "testCommand": "swift test",
     "testResult": "Executed 17 tests, 0 failures (agent-reported)",
-    "launchPid": null,
+    "launchPid": 44538,
     "launchMethod": "./scripts/build-and-launch.sh (agent reported)",
     "untouchedLaunch": "verified - no user interaction required",
     "cpuNtoValueTransition": "human observed measured CPU after initial N/A; precise transition timing not measured",
@@ -111,7 +133,7 @@
     "rootCause": "ObservableObject held in @State rather than @StateObject; corrected; user subsequently observed live updates",
     "buildScriptPath": "tools/macroscope/scripts/build-and-launch.sh",
     "validateScriptPath": "tools/macroscope/scripts/validate-paths.sh",
-    "executableIdentityVerified": null,
+    "executableIdentityVerified": true,
     "deploymentTargetVerified": "27.0"
   },
   "toolingEvidence": {
@@ -125,15 +147,15 @@
     "testResult": "17 tests, 0 failures at initial tooling checkpoint (agent reported)",
     "buildResult": "BUILD SUCCEEDED at initial tooling checkpoint (agent reported)",
     "deploymentTarget": "27.0",
-    "runningPidAtValidation": null,
-    "executableIdentityVerified": null,
+    "runningPidAtValidation": 79251,
+    "executableIdentityVerified": true,
     "gitStateAtToolingReport": "new untracked tooling files and modified documentation; historical observation only"
   },
   "gate2Evidence": {
     "session": "2026-12-05 Gate 2 implementation and responsive/lifecycle correction",
     "implementation": "MemoryProvider and MemoryModel added; existing LiveMetricCard reused with secondary used/total detail",
     "memorySemantics": "(active + wired) * pageSize; compressed excluded; not equivalent to Activity Monitor Memory Used",
-    "physicalMemoryBytesReported": null,
+    "physicalMemoryBytesReported": 25769803776,
     "displayUnits": "decimal GB in reported UI; Activity Monitor may display binary-derived figures labeled GB",
     "tests": "32 passed, 0 failed (agent report)",
     "build": "BUILD SUCCEEDED, macOS 27.0 arm64 (agent report)",
@@ -1337,14 +1359,16 @@
     "status": "validated - IOHID event system provides trustworthy CPU/SoC die temperatures; fan RPM and SMC temperature keys remain inaccessible"
   },
   "nextCheckpoint": {
-    "name": "review_commit_gate_5f_5g_checkpoint_then_continue_mapping_and_overhead_validation",
-    "status": "human_top_boundary_confirmed_other_investigations_open",
+    "name": "review_2026_12_07_sensor_mapping_and_stability_results",
+    "status": "evidence_gathered_human_validation_pending",
     "requiredEvidence": [
-      "Review all 24 changed files and confirm no build artifacts or secrets",
-      "Preserve human-provided AGENTS.md and diagnostic utilities",
+      "Review all experiment JSONL datasets in /tmp/macroscope-experiments/",
+      "Confirm long-duration stability findings are acceptable",
       "Commit and push to macroscope branch only after human review",
       "Do not merge into main before explicit human-approved functional 1.0",
-      "Continue GPU sensor-mapping evidence and long-duration overhead validation before labeling sensors"
+      "Keep literal PMU tdie labels; independent mapping research did not establish physical CPU/GPU associations",
+      "Controlled Macroscope running-versus-stopped observer-effect comparison remains pending",
+      "Treat 30-minute RSS result as observed relative stability, not proof of leak-free lifetime behavior"
     ]
   },
   "gate5fEvidence": {
@@ -1416,7 +1440,7 @@
       "note": "Root cause identified and corrected. Temperature provider now returns 14 sensors via inline CIOHID wrappers (no C build target needed). SwiftUI section now always renders. Human observation required for final acceptance."
     }
   },
-  "reconciliationNote": "2026-12-05: Josh human-accepted Gate 4B experimental GPU telemetry on the M5 Pro. Macroscope reached 100% Device utilization during a corrected sustained Metal compute workload while Activity Monitor GPU History showed sustained activity. Josh confirmed GPU utilization fell toward baseline after the workload stopped. CPU, Memory and Thermal remain functional; shared card centering and normal application operation were human-confirmed. Exact GPU percentage calibration, undocumented IORegistry stability, M4 Pro compatibility, GPU secondary-detail truncation and extreme window sizing remain unresolved or deferred. Gate 4B is not a production-ready 1.0 release, and the macroscope branch must not merge into main without explicit human approval.\n\n2026-12-06 Gate 5A: Hardware sensor discovery completed. 30 temperature sensor services discovered (23 AppleARMPMUTempSensor, 1 NVMe, 6 battery). Only 1 readable: battery temp via AppleSmartBattery (~30-31C). No fan services in IORegistry. AppleSMCKeysEndpoint present, no direct key read. powermetrics requires sudo. No sysctl thermal keys.\n\n2026-12-06 Gate 5B: AppleSMC kext 3.1.9 loaded; endpoint Generation 4 with AppleSMCClient, no direct key read via ioreg. 4 IOHID sensor classes discovered (PMU temp, NVMe temp, BTM, SPU) all using HID Usage Page 0xFF00; values require IOHIDDevice open - no Python IOKit bindings. powermetrics requires sudo. No fan RPM accessible. Only battery temperature readable without elevated privileges. No production implementation. M4 Pro NOT tested.\n\n2026-12-06 Gate 5C: Direct Swift/IOKit sensor access tested. AppleSMC: client connection SUCCEEDS (KERN_SUCCESS, port=3347) but all key read/get_info operations FAIL (KERN_INVALID_ARGUMENT/KERN_FAILURE) for 8 test keys. IOHID: 75 AppleARMPMUTempSensor services found but ALL fail at IOHIDDeviceCreate (not openable as HID devices from unprivileged processes). AppleBTM: successfully created and opened as IOHIDDevice but feature/input report reads return no data. No fan RPM accessible. Only battery temperature remains readable. Diagnostic utility created at scripts/smc-hid-diagnostic/. All 75 Macroscope tests pass. Production source unchanged. M4 Pro NOT tested.\n2026-12-06: Independent research identified unverified alternate sensor-access leads (F0Ac/F1Ac, Tp*/Te*/Tg*, IOHID event-system). Gate 5A-5D failures remain historical observations, not proof of universal inaccessibility. Gate 5E pending; no CPU/GPU temperatures or fan RPM implemented.\n2026-12-06 human checkpoint: Josh confirmed no cards move above the window top boundary after Gate 5G. All 14 PMU tdie temperature cards render and update; extreme narrow layout is deferred. Gate 5G agent reported 93 passing tests and initial 2-6% CPU / 51-90MB RSS overhead. GPU sensor mapping and long-duration resource stability remain unresolved. No physical CPU/GPU sensor labels authorized.",
+  "reconciliationNote": "2026-12-05: Josh human-accepted Gate 4B experimental GPU telemetry on the M5 Pro. Macroscope reached 100% Device utilization during a corrected sustained Metal compute workload while Activity Monitor GPU History showed sustained activity. Josh confirmed GPU utilization fell toward baseline after the workload stopped. CPU, Memory and Thermal remain functional; shared card centering and normal application operation were human-confirmed. Exact GPU percentage calibration, undocumented IORegistry stability, M4 Pro compatibility, GPU secondary-detail truncation and extreme window sizing remain unresolved or deferred. Gate 4B is not a production-ready 1.0 release, and the macroscope branch must not merge into main without explicit human approval.\n\n2026-12-06 Gate 5A: Hardware sensor discovery completed. 30 temperature sensor services discovered (23 AppleARMPMUTempSensor, 1 NVMe, 6 battery). Only 1 readable: battery temp via AppleSmartBattery (~30-31C). No fan services in IORegistry. AppleSMCKeysEndpoint present, no direct key read. powermetrics requires sudo. No sysctl thermal keys.\n\n2026-12-06 Gate 5B: AppleSMC kext 3.1.9 loaded; endpoint Generation 4 with AppleSMCClient, no direct key read via ioreg. 4 IOHID sensor classes discovered (PMU temp, NVMe temp, BTM, SPU) all using HID Usage Page 0xFF00; values require IOHIDDevice open - no Python IOKit bindings. powermetrics requires sudo. No fan RPM accessible. Only battery temperature readable without elevated privileges. No production implementation. M4 Pro NOT tested.\n\n2026-12-06 Gate 5C: Direct Swift/IOKit sensor access tested. AppleSMC: client connection SUCCEEDS (KERN_SUCCESS, port=3347) but all key read/get_info operations FAIL (KERN_INVALID_ARGUMENT/KERN_FAILURE) for 8 test keys. IOHID: 75 AppleARMPMUTempSensor services found but ALL fail at IOHIDDeviceCreate (not openable as HID devices from unprivileged processes). AppleBTM: successfully created and opened as IOHIDDevice but feature/input report reads return no data. No fan RPM accessible. Only battery temperature remains readable. Diagnostic utility created at scripts/smc-hid-diagnostic/. All 75 Macroscope tests pass. Production source unchanged. M4 Pro NOT tested.\n2026-12-06: Independent research identified unverified alternate sensor-access leads (F0Ac/F1Ac, Tp*/Te*/Tg*, IOHID event-system). Gate 5A-5D failures remain historical observations, not proof of universal inaccessibility. Gate 5E pending; no CPU/GPU temperatures or fan RPM implemented.\n2026-12-06 human checkpoint: Josh confirmed no cards move above the window top boundary after Gate 5G. All 14 PMU tdie temperature cards render and update; extreme narrow layout is deferred. Gate 5G agent reported 93 passing tests and initial 2-6% CPU / 51-90MB RSS overhead. GPU sensor mapping and long-duration resource stability remain unresolved. No physical CPU/GPU sensor labels authorized.\n2026-12-07: 30-minute stability run recorded 1353 samples and no >2-second gaps. RSS half-window means differ +1.4%, supporting relative stability, not permanent leak-free operation. Observer-effect A/B test not performed. External sensor-mapping research did not establish component associations. No speculative labels approved.",
   "independentSensorResearch": {
     "status": "validated_on_m5_pro",
     "finding": "IOHID event system (IOHIDEventSystemClientCreate) VALIDATED as working temperature source. 14 PMU tdie sensors provide valid CPU/SoC die temperatures (34-41C). Fan RPM keys (F0Ac-F4Ac) exist but return no data. SMC temperature keys (Tp*/Te*/Tg*) return no data. Gen 4 AppleSMC exposes zero keys.",
@@ -1544,9 +1568,189 @@
     "CPU util parsing needs validation under load",
     "Thermal state API unclear on macOS 27",
     "M4 Pro NOT tested",
-    "Long-duration IOHID memory/resource stability not independently validated",
-    "Sensor-to-CPU/GPU physical associations unverified; GPU phase only four samples",
     "Extreme narrow temperature-card layout deferred",
     "M4 Pro hardware compatibility not tested"
-  ]
+  ],
+  "macroscopeSensorMappingSession": {
+    "session": "2026-12-07 Sensor Mapping and Monitoring Stability",
+    "startTime": "2026-12-07T03:00:00Z",
+    "endTime": "2026-12-07T04:29:30Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "cores": 15,
+      "ram_gb": 24,
+      "macos": "27.0.1 (26A434)"
+    },
+    "swiftHarnessValidation": {
+      "build": "succeeded",
+      "tests": "18/18 passed",
+      "modesValidated": [
+        "observe",
+        "cpu",
+        "gpu",
+        "sequential-cpu-gpu"
+      ],
+      "cancellationLatency": "0.085-0.162s"
+    },
+    "macroscopeRegression": {
+      "tests": "93/93 passed",
+      "productionSourceChanged": false
+    },
+    "baselineObservation": {
+      "duration_s": 10,
+      "samples": 8,
+      "cpu_avg": 16.0,
+      "gpu_device_avg": 35.25,
+      "thermal": "nominal",
+      "macroscope_rss_kb": 49738,
+      "macroscope_cpu_pct": 4.03,
+      "harness_cpu_pct": 0.85,
+      "latency_ms": {
+        "avg": 328.2,
+        "max": 344.4
+      }
+    },
+    "cpuWorkloadExperiment": {
+      "config": "15s baseline + 30s workload + 30s recovery, 15 workers, 0.8 intensity",
+      "baseline_cpu": 15.25,
+      "workload_cpu_avg": 73.54,
+      "workload_cpu_max": 78.0,
+      "thermal": "nominal",
+      "harness_cpu_during_workload": 100.0,
+      "latency_ms": {
+        "avg": 311.3,
+        "max": 345.3
+      },
+      "top_deltas": {
+        "tdie1": 18.1,
+        "tdie6": 14.4,
+        "tdie8": 12.0,
+        "tdie2": 13.0,
+        "tdie7": 12.5
+      }
+    },
+    "gpuWorkloadExperiment": {
+      "config": "15s baseline + 30s workload + 30s recovery",
+      "baseline_gpu_device": 33.33,
+      "workload_gpu_device_avg": 83.71,
+      "workload_gpu_device_max": 100,
+      "recovery_gpu_device": 36.78,
+      "thermal": "nominal",
+      "harness_cpu_avg": 0.61,
+      "latency_ms": {
+        "avg": 281.8,
+        "max": 371.6
+      },
+      "top_deltas": {
+        "tdie1": 9.1,
+        "tdie8": 7.8,
+        "tdie6": 6.7,
+        "tdie3": 7.0
+      }
+    },
+    "sequentialCpuGpuExperiment": {
+      "config": "15s baseline + 30s CPU + 15s recovery + 30s GPU + 15s recovery",
+      "cpu_workload_avg": 78.69,
+      "cpu_peak_deltas": {
+        "tdie1": 21.7,
+        "tdie6": 18.2,
+        "tdie8": 15.4
+      },
+      "gpu_workload_avg": 77.08,
+      "gpu_peak_deltas": {
+        "tdie1": 11.0,
+        "tdie6": 10.5,
+        "tdie8": 7.1
+      },
+      "gpu_recovery_device": 6.33,
+      "thermal_all_phases": "nominal"
+    },
+    "sensorClassification": {
+      "likely_cpu_responsive_high": [
+        "tdie2",
+        "tdie3",
+        "tdie4",
+        "tdie5",
+        "tdie7",
+        "tdie9",
+        "tdie10",
+        "tdie11",
+        "tdie12",
+        "tdie13",
+        "tdie14"
+      ],
+      "so_c_shared_responsive_medium": [
+        "tdie1",
+        "tdie6",
+        "tdie8"
+      ],
+      "likely_gpu_responsive_only": [],
+      "note": "All 14 PMU sensors respond to both CPU and GPU workloads through shared SoC heating. Physical CPU/GPU mapping remains unknown; retain literal identifiers."
+    },
+    "longDurationStability": {
+      "duration_s": 1800,
+      "samples": 1353,
+      "missing_gaps_over_2s": 0,
+      "thermal": "nominal",
+      "macroscope_rss": {
+        "first_kb": 49968,
+        "last_kb": 70704,
+        "min_kb": 49968,
+        "max_kb": 82832,
+        "first_half_mean_kb": 70472,
+        "second_half_mean_kb": 71434,
+        "change_pct": 1.4
+      },
+      "harness_rss": {
+        "first_kb": 12288,
+        "last_kb": 31136
+      },
+      "macroscope_cpu_avg": 3.56,
+      "harness_cpu_avg": 1.0,
+      "latency_ms": {
+        "avg": 327.2,
+        "median": 327.6,
+        "max": 406.9
+      },
+      "rss_stable": "relative_stability_observed_over_30_minutes_not_proof_of_no_leak",
+      "latency_stable": "no_material_drift_observed_over_30_minutes",
+      "all_14_sensors_present": true,
+      "conclusion": "30-minute RSS first-half versus second-half mean changed +1.4%; no convincing continuing leak observed, but longer-term leak-free operation not established."
+    },
+    "collectionPerformance": {
+      "baseline_latency_ms": {
+        "avg": 328.2,
+        "p95": 344.4
+      },
+      "cpu_latency_ms": {
+        "avg": 321.8,
+        "p95": 344.8
+      },
+      "gpu_latency_ms": {
+        "avg": 314.3,
+        "p95": 343.8
+      },
+      "long_duration_latency_ms": {
+        "avg": 327.2,
+        "max": 406.9
+      },
+      "target_250ms": "not_met",
+      "bottleneck": "IOHID diagnostic subprocess (~200-250ms of ~330ms total)"
+    },
+    "evidenceFiles": [
+      "/tmp/macroscope-experiments/baseline-observe/swift-2026-12-07T03-43-29Z.jsonl",
+      "/tmp/macroscope-experiments/cpu-workload/swift-2026-12-07T03-43-39Z.jsonl",
+      "/tmp/macroscope-experiments/gpu-workload/swift-2026-12-07T03-45-06Z.jsonl",
+      "/tmp/macroscope-experiments/sequential-cpu-gpu/swift-2026-12-07T03-46-30Z.jsonl",
+      "/tmp/macroscope-experiments/long-duration/swift-2026-12-07T03-48-42Z.jsonl"
+    ],
+    "unresolved": [
+      "M4 Pro NOT tested",
+      "Extreme narrow layout deferred",
+      "Sensor physical mapping speculative",
+      "GPU percentage calibration unverified",
+      "Observer effect comparison not performed"
+    ]
+  }
 }

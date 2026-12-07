@@ -57,6 +57,50 @@ For additional sensor and GPU diagnostic commands, consult `tool-index.json` and
 - `scripts/smc-lib-test/`
 - `scripts/sensor-mapping.py`
 - `scripts/analyze-mapping.py`
+- **`scripts/telemetry-validation/`** — Unified telemetry validation harness (see below)
+
+### Telemetry Validation Harness
+
+A coordinated framework for validating Macroscope telemetry behavior through synchronized data collection and controlled workload execution.
+
+**Quick start:**
+
+```bash
+# Collect telemetry without workloads (baseline)
+python3 scripts/telemetry-validation/harness.py --mode observe --baseline 60
+
+# Run CPU workload test
+python3 scripts/telemetry-validation/harness.py --mode cpu \
+  --baseline 60 --workload 60 --recovery 60 \
+  --output /tmp/cpu-test.jsonl
+
+# Analyze results
+python3 scripts/telemetry-validation/analyzer.py /tmp/cpu-test.jsonl
+```
+
+**Capabilities:**
+
+- **Synchronized collection:** CPU, GPU, temperature, thermal, process overhead
+- **Coordinated workloads:** CPU (pure Python loop), GPU (native Metal), or both sequentially
+- **Structured output:** JSONL with phase markers and telemetry samples
+- **Analysis:** Per-phase statistics, Markdown reports, JSON summaries
+- **Deterministic tests:** 25 unit tests for harness and analyzer components
+
+See `scripts/telemetry-validation/README.md` for full documentation, usage examples, and troubleshooting.
+
+### Native Swift Telemetry Validation Harness
+
+The native implementation is available at `scripts/telemetry-validation-swift/`.
+
+```bash
+cd scripts/telemetry-validation-swift
+swift build
+swift test
+.build/debug/telemetry-validation-swift --mode observe \
+  --baseline 3 --sampling-interval 0.5 --output-dir /tmp/swift-observe
+```
+
+It supports `observe`, `cpu`, `gpu`, and `sequential-cpu-gpu`; reuses the existing Metal GPU executable and IOHID temperature diagnostic; and emits JSONL accepted by the Python analyzer. Ctrl+C cancels the experiment, joins CPU workers, terminates and reaps the GPU child, and exits with status 130. The partial phase is marked incomplete in JSONL; the analyzer processes its samples but does not display that status. See `scripts/telemetry-validation-swift/README.md`.
 
 Diagnostic output is evidence only. Do not present guessed sensor associations or uncalibrated GPU percentages as authoritative. Do not require sudo or attempt fan control as part of normal operation.
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Macroscope",
-  "generatedAt": "2026-12-06T03:59:23.607122+00:00",
+  "generatedAt": "2026-12-07T02:30:00+00:00",
   "projectRoot": "tools/macroscope",
   "tools": [
     {
@@ -59,7 +59,7 @@
         "Exit code 0=ok, 1=arg error, 2=metal failure, 3=cancelled"
       ],
       "lastValidated": "2026-12-05T17:15:00-08:00",
-      "validatedBehavior": "builds-cleanly, three-profiles-validated, metal-kernel-from-source, command-buffer-completion-tracking, accurate-timing, output-verification-100pct-changed"
+      "validatedBehavior": "builds-cleanly, three-profiles-validated, metal-kernel-from-source, command-buffer-completion-tracking, JSONL reports flushed for live observation; prior output-verification-100pct-changed"
     },
     {
       "id": "sensor-discovery",
@@ -155,6 +155,71 @@
       ],
       "lastValidated": "2026-12-06T18:00:00Z",
       "validatedBehavior": "portable-path-derived-from-script-location, syntax-valid, analyzes-5-phases, reports-14-sensor-deltas, clear-missing-file-error"
+    },
+    {
+      "id": "telemetry-validation-harness",
+      "purpose": "Unified reusable telemetry collection and analysis harness. Orchestrates synchronized collection of CPU, GPU, temperature, and thermal telemetry while running controlled workloads. Produces structured JSONL output for analysis. Supports observe, cpu, gpu, and sequential-cpu-gpu modes.",
+      "path": "scripts/telemetry-validation/harness.py",
+      "invocation": "python3 scripts/telemetry-validation/harness.py --mode [observe|cpu|gpu|sequential-cpu-gpu] [--baseline SEC] [--workload SEC] [--recovery SEC] [--sampling-interval SEC] [--output FILE]",
+      "requiredInputs": [
+        "smc-hid-event-diagnostic built and executable",
+        "gpu-load-test built and executable (for GPU modes)"
+      ],
+      "expectedOutputs": [
+        "JSONL output file with experiment_metadata, phase_marker, and telemetry_sample records",
+        "Status messages to stderr",
+        "Exit code 0 on successful completion"
+      ],
+      "lastValidated": "2026-12-07T02:30:00Z",
+      "validatedBehavior": "all-25-tests-passed, observe-mode-5sec-collect-4-samples, cpu-mode-completes-with-baseline-workload-recovery, output-portable-paths, synchronized-time-collection, temperature-sensors-preserved"
+    },
+    {
+      "id": "telemetry-validation-analyzer",
+      "purpose": "Analysis engine for telemetry-validation harness output. Processes JSONL records to produce per-phase statistics for CPU, GPU, temperature, thermal state, and overhead metrics. Exports JSON summary and human-readable Markdown report.",
+      "path": "scripts/telemetry-validation/analyzer.py",
+      "invocation": "python3 scripts/telemetry-validation/analyzer.py <input.jsonl> [--summary <summary.json>] [--report <report.md>]",
+      "requiredInputs": [
+        "JSONL file from telemetry-validation-harness"
+      ],
+      "expectedOutputs": [
+        "Structured JSON summary (optional)",
+        "Human-readable Markdown report (optional)",
+        "Printed analysis to stdout if no files specified"
+      ],
+      "lastValidated": "2026-12-07T02:30:00Z",
+      "validatedBehavior": "loads-jsonl, extracts-metadata, analyzes-5-phases, computes-temperature-stats-per-sensor, exports-json-summary, generates-markdown-report, all-tests-pass"
+    },
+    {
+      "id": "telemetry-validation-swift",
+      "purpose": "Native Swift 6 telemetry validation harness with concurrent collectors and verified multicore CPU workloads.",
+      "path": "scripts/telemetry-validation-swift/",
+      "invocation": "cd scripts/telemetry-validation-swift && swift build && swift test && .build/debug/telemetry-validation-swift --mode observe --baseline 3 --sampling-interval 0.5 --output-dir /tmp/swift-observe",
+      "requiredInputs": [
+        "Existing smc-hid-event-diagnostic executable",
+        "Existing gpu-load-test executable"
+      ],
+      "expectedOutputs": [
+        "Compatible telemetry_sample JSONL",
+        "experiment_metadata and phase_marker JSONL",
+        "swift-*-summary.json",
+        "Collector latency and achieved cadence evidence"
+      ],
+      "lastValidated": "2026-12-07T03:00:00Z",
+      "validatedBehavior": "build-succeeds, 18-tests-pass, live-sigint-baseline-cpu-gpu-recovery-transition-pass, CPU-workers-joined, GPU-child-reaped, partial-jsonl-analyzer-compatible; analyzer-does-not-display-incomplete-status"
+    },
+    {
+      "id": "telemetry-validation-tests",
+      "purpose": "Comprehensive deterministic tests for telemetry-validation harness and analyzer. Tests time handling, collector synchronization, JSONL output format, sensor identity preservation, workload cancellation, path portability, and analysis correctness.",
+      "path": "scripts/telemetry-validation/tests.py",
+      "invocation": "python3 scripts/telemetry-validation/tests.py",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "Per-test pass/fail status",
+        "Summary of passed/failed counts",
+        "Exit code 0 if all tests pass, 1 if any fail"
+      ],
+      "lastValidated": "2026-12-07T02:30:00Z",
+      "validatedBehavior": "25-tests-pass, clock-synchronization, cpu-workload-completion, gpu-workload-cleanup, output-format-valid-jsonl, metadata-fields-present, path-portability-verified, analyzer-produces-json-and-markdown"
     }
   ]
 }
