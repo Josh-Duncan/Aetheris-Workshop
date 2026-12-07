@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "Macroscope",
-  "generatedAt": "2026-12-05T00:00:00-08:00",
+  "generatedAt": "2026-12-06T03:59:23.607122+00:00",
   "projectRoot": "tools/macroscope",
   "tools": [
     {
@@ -60,6 +60,101 @@
       ],
       "lastValidated": "2026-12-05T17:15:00-08:00",
       "validatedBehavior": "builds-cleanly, three-profiles-validated, metal-kernel-from-source, command-buffer-completion-tracking, accurate-timing, output-verification-100pct-changed"
+    },
+    {
+      "id": "sensor-discovery",
+      "purpose": "Gate 5A/5B hardware sensor discovery utility. Scans IORegistry for temperature sensors (AppleARMPMUTempSensor, AppleEmbeddedNVMeTemperatureSensor, AppleSmartBattery), fan/tachometer services, AppleSMC access status, powermetrics availability, sysctl thermal keys, and IOHID sensor services. Emits structured JSONL output.",
+      "path": "scripts/sensor-discovery.py",
+      "invocation": "python3 scripts/sensor-discovery.py",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "JSONL records to stdout with timestamp, category, and sensor data",
+        "Temperature sensor inventory with read/write status",
+        "Fan sensor inventory",
+        "SMC access status",
+        "powermetrics availability check",
+        "sysctl thermal key list",
+        "Summary statistics"
+      ],
+      "lastValidated": "2026-12-06T03:59:23.606964+00:00",
+      "validatedBehavior": "discovers-30-temp-sensors, 1-readable-battery-temp, 0-fans-found, smc-present-no-direct-read, powermetrics-requires-sudo, iohid-services-discovered-4"
+    },
+    {
+      "id": "smc-hid-diagnostic",
+      "purpose": "Gate 5C direct sensor access diagnostic. Tests AppleSMC client connection and key read operations, and IOHID device creation/open/report access for AppleARMPMUTempSensor and AppleBTM services. Emits structured JSONL output.",
+      "path": "scripts/smc-hid-diagnostic/Sources/smc-hid-diagnostic/main.swift",
+      "invocation": "./scripts/smc-hid-diagnostic/.build/debug/smc-hid-diagnostic",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "JSONL records to stdout with timestamp, category, and sensor data",
+        "AppleSMC connection and key read results",
+        "IOHID device creation and report results",
+        "Exit code 0 on success"
+      ],
+      "lastValidated": "2026-12-06T05:06:27Z",
+      "validatedBehavior": "builds-cleanly, apple-smc-client-connects-but-key-reads-blocked, iohid-temp-sensors-create-fail, btm-opens-but-no-report-data"
+    },
+    {
+      "id": "smc-lib-test",
+      "purpose": "Gate 5D diagnostic. Tests libSMC.dylib loadability via dlopen, probes all AppleSMC selectors 0-7, tests IOHID access for AppleBTM, and reads battery temperature baseline.",
+      "path": "scripts/smc-lib-test/Sources/smc-lib-test/main.swift",
+      "invocation": "./scripts/smc-lib-test/.build/debug/smc-lib-test",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "JSONL records to stdout with timestamp, category, and sensor data",
+        "libSMC library loadability and symbol resolution",
+        "AppleSMC selector 0-7 results",
+        "IOHID AppleBTM open and report results",
+        "Battery temperature baseline readings"
+      ],
+      "lastValidated": "2026-12-06T06:05:00Z",
+      "validatedBehavior": "builds-cleanly, libsmc-loadable-all-symbols-resolve, selectors-0-1-success-zeroed, selectors-2-failure, selectors-3-7-invalid-argument, smcreadkey-returns-error-1, btm-opens-report-fails"
+    },
+    {
+      "id": "smc-hid-event-diagnostic",
+      "purpose": "Gate 5E independent sensor-access lead validation. Tests fan RPM keys (F0Ac-F4Ac) with Gen 4 AppleSMC expanded struct, SMC temperature keys (Tp*/Te*/Tg*), IOHID event system temperature access (IOHIDEventSystemClientCreate), and battery temperature baseline. Emits structured JSONL output.",
+      "path": "scripts/smc-hid-event-diagnostic/Sources/smc-hid-event-diagnostic/main.swift",
+      "invocation": "./scripts/smc-hid-event-diagnostic/.build/debug/smc-hid-event-diagnostic",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "JSONL records to stdout with timestamp, category, and sensor data",
+        "Fan RPM read results (FNum, F{i}Ac/Mn/Mx/Tg/Md)",
+        "SMC temperature key enumeration and read results",
+        "IOHID event system service enumeration and temperature readings",
+        "Battery temperature baseline",
+        "Exit code 0 on success"
+      ],
+      "lastValidated": "2026-12-06T16:35:00Z",
+      "validatedBehavior": "builds-cleanly, fan-count-5-with-no-readable-rpm, smc-keys-unreadable-dataSize-0, iohid-event-system-245-services-14-valid-tdie-temperatures"
+    },
+    {
+      "id": "sensor-mapping",
+      "purpose": "Gate 5G synchronized sensor-mapping experiment. Runs bounded CPU and GPU workloads while recording all 14 PMU tdie temperature sensors, CPU utilization, GPU utilization, macOS thermal state, and Macroscope process overhead. Emits structured JSONL evidence.",
+      "path": "scripts/sensor-mapping.py",
+      "invocation": "python3 scripts/sensor-mapping.py [--duration SEC] [--interval SEC] [--output FILE]",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "JSONL records to stdout or output file with timestamp, phase, sensor readings, CPU/GPU/thermal metrics, and overhead",
+        "Phase transition markers (phase_start, phase_end)",
+        "Exit code 0 on success"
+      ],
+      "lastValidated": "2026-12-06T18:00:00Z",
+      "validatedBehavior": "portable-path-derived-from-script-location, syntax-valid, collects-14-tdie-sensors-per-sample, emits-jsonl-with-phase-tracking, works-from-outside-repo-directory"
+    },
+    {
+      "id": "analyze-mapping",
+      "purpose": "Gate 5G sensor-mapping result analyzer. Reads sensor-mapping.jsonl output and prints per-phase sensor temperature min/max/delta, CPU utilization, GPU utilization, thermal state, and Macroscope overhead.",
+      "path": "scripts/analyze-mapping.py",
+      "invocation": "python3 scripts/analyze-mapping.py [--input FILE] [--help]",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "Per-phase summary with sensor temperature ranges and deltas",
+        "CPU/GPU utilization averages",
+        "Macroscope RSS and CPU overhead",
+        "Clear error message and exit 1 when input file is missing"
+      ],
+      "lastValidated": "2026-12-06T18:00:00Z",
+      "validatedBehavior": "portable-path-derived-from-script-location, syntax-valid, analyzes-5-phases, reports-14-sensor-deltas, clear-missing-file-error"
     }
   ]
 }

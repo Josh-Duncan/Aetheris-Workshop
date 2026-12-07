@@ -5,9 +5,8 @@ This file is the operating contract for every human or coding agent working on M
 ## Orientation and authority
 
 Read in this order:
-
 1. `bootstrap.json`
-2. `code-index.json` — navigation index for all source and test components
+2. `code-index.json` — navigation index for source and test components
 3. `tool-index.json` — index of proven developer utilities
 4. `AGENTS.md`
 5. `status.json`
@@ -16,22 +15,17 @@ Read in this order:
 8. `README.md`
 
 Authority order:
-
-1. Explicit human instruction
-2. `design.md` for product requirements and architecture
-3. `status.json` for currently observed implementation and validation state
-4. `LESSONS.md` for durable prototype evidence and failure modes
-5. `README.md` for concise human orientation and proven commands only
+- Explicit human instruction
+- `design.md` for product requirements and architecture
+- `status.json` for currently observed implementation and validation state
+- `LESSONS.md` for durable prototype evidence and failure modes
+- `README.md` for concise human orientation and proven commands only
 
 When documents conflict, stop and surface the conflict. Do not silently choose the most convenient interpretation.
 
 ## Repository boundary
 
-All authoritative Macroscope project files, source, tests, configuration, fixtures, and development automation live beneath:
-
-```text
-Aetheris-Workshop/tools/macroscope/
-```
+All authoritative Macroscope project files, source, tests, configuration, fixtures, and development automation live beneath `Aetheris-Workshop/tools/macroscope/`.
 
 External locations such as `/tmp/macroscope-xcode-build` may contain disposable build output only. They are never authoritative project state. Do not create a second source tree, alternate project, or parallel implementation outside `tools/macroscope/`.
 
@@ -40,12 +34,11 @@ External locations such as `/tmp/macroscope-xcode-build` may contain disposable 
 The prototype implementation was deliberately retired because build/test success repeatedly diverged from the human-visible application. Do not copy prototype classes into the new implementation merely because they compile or appear to work. Reimplement from `design.md` and preserve applicable lessons from `LESSONS.md`.
 
 Before editing source on a reset branch:
-
-- inspect the branch and complete Git status;
-- confirm the working directory is `tools/macroscope/`;
-- confirm which files are present after the human-led cleanup;
-- update `status.json` with observed state rather than expected state;
-- do not assume the reset is complete because this documentation package exists.
+- Inspect the branch and complete Git status.
+- Confirm the working directory is `tools/macroscope/`.
+- Confirm which files are present after the human-led cleanup.
+- Update `status.json` with observed state rather than expected state.
+- Do not assume the reset is complete because this documentation package exists.
 
 ## Required implementation sequence
 
@@ -55,18 +48,13 @@ Before implementing a gate, read that section and the observed current state in 
 
 ## Live-state independence
 
-Live telemetry must use a direct path:
-
-```text
-provider -> live metric model -> reusable metric card
-```
+Live telemetry must use a direct path: provider → live metric model → reusable metric card.
 
 History is a later, separate consumer of provider output. Historical query state, graph range selection, empty history, graph rendering, and persistence must never control provider lifecycle or current-value publication.
 
 ## Responsive UI contract
 
 The main window must be freely resizable in width and height.
-
 - The dashboard owns geometry; metric cards do not impose a fixed dashboard size.
 - Cards reflow rather than clip.
 - Width and height both influence arrangement and information density.
@@ -82,29 +70,27 @@ Validate continuously through resize, not only at a few screenshots.
 A successful build is not proof that the launched GUI came from that build. Multiple bundles with the same identifier previously existed and Launch Services could foreground a stale process.
 
 Every GUI validation must:
+- Terminate old Macroscope processes safely.
+- Clean or use an explicitly selected disposable DerivedData location.
+- Build the intended project from `tools/macroscope/`.
+- Launch the exact generated `.app` bundle.
+- Verify the running executable path **without leaving a debugger attached**.
+- Bring that instance to the foreground.
+- Observe the required behavior in the actual GUI.
+- Record the executable path, build command, and observation in `status.json`.
 
-1. terminate old Macroscope processes;
-2. clean or use an explicitly selected disposable DerivedData location;
-3. build the intended project from `tools/macroscope/`;
-4. launch the exact generated `.app` bundle;
-5. verify the running executable path;
-6. bring that instance to the foreground;
-7. observe the required behavior in the actual GUI;
-8. record the executable path, build command, and observation in `status.json`.
-
-Never use a stale process or pre-existing bundle as evidence for current source.
+Never use a stale process or pre-existing bundle as evidence for current source. Routine identity checks must not attach LLDB or leave `debugserver` running.
 
 ## Evidence and acceptance
 
 Validation is layered:
-
-- build proves build only;
-- automated tests prove only exercised behavior;
-- process launch proves launch only;
-- a screenshot proves only the captured instant;
-- a current-value badge does not prove history;
-- a resizable window does not prove responsive reflow;
-- a sensor API returning a number does not prove its meaning or accuracy.
+- Build proves build only.
+- Automated tests prove only exercised behavior.
+- Process launch proves launch only.
+- A screenshot proves only the captured instant.
+- A current-value badge does not prove history.
+- A resizable window does not prove responsive reflow.
+- A sensor API returning a number does not prove its meaning or accuracy.
 
 Human-observed GUI behavior is required for claims about live updates, resizing, clipping, information density, and visual stability. Implausible telemetry must be root-caused, not clamped or cosmetically formatted.
 
@@ -132,33 +118,54 @@ Architecture belongs in `design.md`; observed state belongs in `status.json`; du
 - Diagnose the layer that failed before changing code or configuration.
 - Do not weaken tests to obtain a green result.
 - Do not mark unrelated work validated.
-- Do not add build/run commands to `README.md` until they have succeeded against the current reset implementation.
+- Do not add build/run commands to `README.md` until they have succeeded against the current implementation.
 
 ## Index maintenance
 
 Future agents **must**:
-
-1. Read `bootstrap.json` first, then `code-index.json` before searching source files.
-2. Read `tool-index.json` before creating any new utility or script.
-3. Reuse proven tooling from `tool-index.json` rather than reinventing it.
-4. Update `code-index.json` when source or test files move, are renamed, or are removed.
-5. Update `tool-index.json` when tools are created, renamed, or deprecated.
-6. Validate indexed paths (run `./scripts/validate-paths.sh`) before reporting completion.
+- Read `bootstrap.json` first, then `code-index.json` before searching source files.
+- Read `tool-index.json` before creating any new utility or script.
+- Reuse proven tooling from `tool-index.json` rather than reinventing it.
+- Update `code-index.json` when source or test files move, are renamed, or are removed.
+- Update `tool-index.json` when tools are created, renamed, or deprecated.
+- Validate indexed paths using `./scripts/validate-paths.sh` before reporting completion.
 
 Do not create competing authority documents. `design.md` remains the sole architecture authority. `status.json` remains observed state/evidence only.
+
+## Known tool failures and recovery
+
+Before complex file operations or creating helper scripts, consult `tool-index.json` and `LESSONS.md`. Reuse an existing validated tool if it can do the job. Do not rediscover a documented failure in each new agent chat.
+
+### Known issue: shell heredocs
+
+Multiline shell heredocs have repeatedly failed in the current Cline/Kat execution environment. **Do not use heredocs as the default file-creation method.** A heredoc may be reconsidered only after identifying and verifying a changed failure condition.
+
+Instead:
+1. Check `tool-index.json` for an existing project-local file-writing or editing utility.
+2. Use a validated editor or file-writing tool appropriate to the current tool schema.
+3. Verify the resulting file exists, read it back, and validate its syntax/content before relying on it.
+4. If no suitable tool exists, create and validate one reusable solution only when justified; document and index it rather than accumulating one-off workarounds.
+
+### General recovery rule
+
+- After **two failures for the same reason**, stop repeating the method.
+- Inspect the exact error, actual tool schema, existing utilities, and documented lessons.
+- Change approach only when the alternative is supported by evidence.
+- Never send serialized JSON or array syntax as literal shell commands. For Cline's `run_commands`, a previously verified schema used `{"commands":["pwd"]}`; inspect the active schema rather than assuming it is unchanged.
+- Do not infer that a command succeeded merely because a tool returned without an error. Read back generated files and verify outputs.
+- Record durable new failure modes in `LESSONS.md`, and register validated reusable utilities in `tool-index.json`.
 
 ## Session completion report
 
 At the end of autonomous work, report:
-
-- local start and finish time with timezone;
-- branch and working directory;
-- completed work and files changed;
-- exact build/test commands and results;
-- running executable path for GUI validation;
-- human-visible or automated validation actually performed;
-- unresolved failures and risks;
-- status/README/LESSONS updates;
-- agent/model/harness provenance when known.
+- Local start and finish time with timezone.
+- Branch and working directory.
+- Completed work and files changed.
+- Exact build/test commands and results.
+- Running executable path for GUI validation.
+- Human-visible or automated validation actually performed.
+- Unresolved failures and risks.
+- Status/README/LESSONS updates.
+- Agent/model/harness provenance when known.
 
 Completion means repository state, documentation, tests, build evidence, and current GUI evidence agree.

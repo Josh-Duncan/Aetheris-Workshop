@@ -29,8 +29,8 @@
     "externalBuildOutputAuthoritative": false,
     "parallelImplementationTreesAllowed": false
   },
-  "currentPhase": "gate-1-human-acceptance-pending",
-  "nextCheckpoint": "verify_cpu_live_untouched_and_card_resize_then_gate_2_memory",
+  "currentPhase": "gate-5g-top-boundary-human-validated-mapping-incomplete",
+  "nextCheckpoint": "review_committed_checkpoint_then_validate_gpu_mapping_and_long_duration_overhead",
   "implementationOrderAuthority": "design.md",
   "statusAuthority": "status.json"
 }

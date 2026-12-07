@@ -230,6 +230,41 @@ extension LiveMetricCard {
             )
         )
     }
+
+    /// Creates a die-temperature metric card for a specific sensor.
+    ///
+    /// Primary value: temperature in degrees Celsius.
+    /// Title: the literal sensor name (e.g. "PMU tdie1").
+    /// No CPU/GPU labels are assigned — sensor identities are preserved
+    /// as discovered. Sensors that are unavailable show "N/A".
+    static func temperature(_ model: TemperatureModel, sensorIndex: Int) -> LiveMetricCard {
+        let reading: TemperatureSensorReading
+        if sensorIndex < model.readings.count {
+            reading = model.readings[sensorIndex]
+        } else {
+            reading = TemperatureSensorReading(
+                name: "PMU tdie\(sensorIndex + 1)",
+                smcKey: nil, celsius: nil,
+                isAvailable: false, timestamp: Date()
+            )
+        }
+        let isAvailable = reading.isAvailable
+        let value: String
+        if isAvailable, let celsius = reading.celsius {
+            value = String(format: "%.1f", celsius)
+        } else {
+            value = "N/A"
+        }
+        return LiveMetricCard(
+            config: LiveMetricCardConfiguration(
+                title: reading.name,
+                value: value,
+                unit: "°C",
+                accentColor: .green,
+                state: isAvailable ? .active : .unavailable
+            )
+        )
+    }
 }
 
 // MARK: - Thermal state colors

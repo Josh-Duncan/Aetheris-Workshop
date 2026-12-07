@@ -205,6 +205,141 @@ Activity Monitor uses an internal SMGPUMonitor class, not a public framework. Me
 Device/Renderer/Tiler fluctuate (0-40% on M5 Pro idle) due to display compositing for the built-in Retina XDR display. Zero readings do not mean GPU absence.
 
 **Rule:** establish idle baseline before claiming workload changed utilization. A +10% change from 20% idle is meaningful; +5% from 2% may be noise.
+## 33. Gate 5A Sensor Discovery Findings
+
+On Apple Silicon M5 Pro (macOS 27.0.1), hardware temperature and fan sensor discovery revealed:
+
+**Temperature Sensors Discovered (30 total):**
+- 23 AppleARMPMUTempSensor services (PMU tcal, tdev1-tdev8, tdie1-tdie14) - HID interface, values NOT exposed as IORegistry properties
+- 1 AppleEmbeddedNVMeTemperatureSensor (NAND CH0 temp) - HID interface, values NOT exposed as IORegistry properties
+- 6 gas gauge battery temp sensors (AppleARMPMUTempSensor class) - values NOT exposed as IORegistry properties
+- 1 BatteryTemperature readable via AppleSmartBattery Temperature property (30.19°C, raw = hundredths of Celsius)
+
+**Fan Sensors Discovered (0 total):**
+- No fan, tachometer, or RPM services found in full IORegistry scan
+- Fan RPM likely accessible via SMC keys (F0N, F1N) but SMC direct key read not available without elevated privileges
+
+**Interfaces Investigated:**
+- IORegistry (ioreg): undocumented read-only. Battery temp readable. PMU/NVMe temp sensors use HID interface - values not exposed.
+- AppleSMC: AppleSMCKeysEndpoint present. No direct key read available. SMC key access requires AppleSMCClient I/O user client.
+- powermetrics: requires sudo for all samplers. Not usable without elevated privileges.
+- sysctl: no thermal-specific keys on Apple Silicon.
+- IOHID: sensors use HID Usage Page 0xFF00, Usage 5. Reading requires IOHIDDevice open.
+
+**Key Finding:** Apple Silicon does not expose SMC key values through IORegistry properties. The Intel-era approach of reading SMC keys via ioreg property values does not work. Sensor values are transmitted via HID reports or require SMC client access.
+
+**Rule:** do not assume Intel SMC conventions apply to Apple Silicon. Sensor access patterns differ significantly.
+
+## 37. Gate 5D libSMC.dylib Discovery and Generation 4 AppleSMC Protocol
+
+On Apple Silicon M5 Pro (macOS 27.0.1), investigation revealed:
+
+**libSMC.dylib Discovery:**
+- `/usr/lib/libSMC.dylib` exists as a virtual library (TBD in SDK, no physical .dylib on disk)
+- `systemstats` links against it (version 40.0.0)
+- `dlopen("/usr/lib/libSMC.dylib", RTLD_LAZY)` SUCCEEDS from ordinary user processes
+- All 8 public symbols resolve: SMCOpenAppleSMC, SMCCloseAppleSMC, SMCReadKey, SMCReadKeyAsNumeric, SMCGetKeyInfo, SMCMakeUInt32Key, SMCGetKeyFromIndex, SMCReadKeyWithKnownSize
+- `SMCOpenAppleSMC()` returns 0 (success)
+- `SMCReadKey()` returns -1 for ALL tested keys (MSST, TS0C, TS1C, TS2C, Temp, HTP, CPU0, GPU0)
+- Status -1 likely means "key not found" or "access denied" in libSMC terms
+- `SMCCloseAppleSMC()` returns -536870212 (KERN_INVALID_RIGHT)
+
+**Generation 4 AppleSMC Protocol:**
+- Selectors 0 and 1: All IOConnectCallStructMethod calls return KERN_SUCCESS with zeroed output
+- Selector 2 (old Gen 3 read): Returns KERN_FAILURE (-536870206)
+- Selectors 3-7: Return KERN_INVALID_ARGUMENT (-536870201)
+- The old struct format (key, d8, d32, cmd, r, s, sp) does NOT work for selectors 0 and 1
+- Generation 4 AppleSMC has a completely different protocol from Generation 3
+- Even libSMC.dylib (used by privileged systemstats) cannot read temperature keys
+- This suggests SMC temperature keys require elevated entitlements beyond what systemstats has, OR the keys have different names/formats on Apple Silicon
+
+**IOHID Further Investigation:**
+- AppleBTM: Opens successfully (KERN_SUCCESS) but IOHIDDeviceGetReport returns KERN_FAILURE (-536870206) with 2048 zero-filled bytes
+- The KERN_FAILURE with zero-filled buffer is different from the "no data returned" in Gate 5C
+- AppleARMPMUTempSensor: Still cannot be opened as IOHIDDevice
+
+**Key Finding:** Generation 4 AppleSMC blocks ALL temperature key reads from ordinary user processes. Even the libSMC.dylib API (which systemstats uses) returns error -1 for temperature keys. The only directly accessible thermal sensor remains battery temperature via AppleSmartBattery.
+
+**Rule:** Generation 4 AppleSMC uses selectors 0 and 1 (not 2 and 4). The old Gen 3 struct format is incompatible. libSMC.dylib is loadable but temperature keys return error -1 (not found/denied). No unvalidated sensor data enters production.
+
+## 36. Gate 5C Direct Sensor Access Findings
+
+On Apple Silicon M5 Pro (macOS 27.0.1), direct Swift/IOKit access to AppleSMC and IOHID sensors revealed:
+
+**AppleSMC Status:**
+- AppleSMC kernel kext loaded (version 3.1.9)
+- AppleSMCKeysEndpoint present in IORegistry (Generation 4, IOUserClientClass = AppleSMCClient)
+- IOServiceOpen SUCCEEDS (KERN_SUCCESS, port=3347) - ordinary user processes CAN connect to AppleSMCClient
+- All key read (selector 2) and key info (selector 4) calls FAIL with KERN_INVALID_ARGUMENT (-536870201) and KERN_FAILURE (-536870206)
+- 8 test keys failed: MSST, ASIC%, F0SN, F1SN, XXTc, pSg, CM, KEd
+- Generation 4 AppleSMC enforces access controls that ordinary user processes cannot satisfy
+- Entitlement requirements unknown - may require specific Apple entitlements not available to third-party apps
+
+**IOHID Status:**
+- 75 AppleARMPMUTempSensor services found via IOServiceGetMatchingServices
+- ALL 75 failed at IOHIDDeviceCreate - cannot be opened as HID devices from unprivileged processes
+- AppleBTM: IOHIDDeviceCreate SUCCEEDS, IOHIDDeviceOpen SUCCEEDS (KERN_SUCCESS)
+- AppleBTM feature and input report reads complete without error but return NO DATA (empty reports)
+- AppleEmbeddedNVMeTemperatureSensor: NOT tested in this session
+- AppleSPUHIDDevice: NOT tested in this session
+- HID sensors using Usage Page 0xFF00 are not accessible as IOHIDDevice from ordinary user processes
+
+**Key Findings:**
+- AppleSMCClient connection succeeds but key operations are blocked by Generation 4 access controls
+- IOHIDDeviceCreate fails for AppleARMPMUTempSensor services (not openable as HID devices)
+- AppleBTM opens successfully but returns no report data via feature/input reports
+- No fan RPM accessible via any tested interface
+- Only battery temperature remains readable without elevated privileges
+- Diagnostic utility created: scripts/smc-hid-diagnostic/ (Swift package, IOKit + IOKit.hid)
+- All 75 Macroscope tests pass; production source unchanged
+- M4 Pro NOT tested
+
+**Rule:** Generation 4 AppleSMC blocks key operations from ordinary user processes even though the I/O user client connection succeeds. HID-based temperature sensors on Apple Silicon cannot be opened as IOHIDDevice from unprivileged processes. Battery temperature via AppleSmartBattery remains the only directly accessible thermal reading without elevated privileges or entitlements.
+
+## 35. Gate 5B SMC and IOHID Sensor Access Findings
+
+On Apple Silicon M5 Pro (macOS 27.0.1), AppleSMC and IOHID sensor access investigation revealed:
+
+**AppleSMC Status:**
+- AppleSMC kernel kext loaded (version 3.1.9)
+- AppleSMCKeysEndpoint present in IORegistry (Generation 4, IOUserClientClass = AppleSMCClient)
+- No direct SMC key read available through subprocess ioreg
+- No hex key values exposed as IORegistry properties
+- SMC key access requires AppleSMCClient I/O user client connection
+- Entitlement requirements unknown (IOUserClientEntitlements=No on child services)
+- Fan RPM likely accessible via SMC keys F0N/F1N on Intel Macs, but untested on Apple Silicon
+
+**IOHID Sensor Services (4 classes discovered):**
+- AppleARMPMUTempSensor (23 instances: PMU tcal, tdev1-8, tdie1-14) - HID Usage Page 0xFF00, Usage 5
+- AppleEmbeddedNVMeTemperatureSensor (1 instance: NAND CH0 temp) - HID Usage Page 0xFF00, Usage 5
+- AppleBTM (1 instance: BTM) - HID Usage Page 0xFF00, Usage 72, MaxInputReportSize=2004
+- AppleSPUHIDDevice (3 instances: als-temp, accel, gyro) - HID Usage Page 0xFF00, TEMP values=0 in AppleVoltageDictionary
+- All sensors use custom HID Usage Page 65280 (0xFF00) - values transmitted as HID reports
+- IOHIDDevice open requires IOKit - no Python IOKit bindings available
+- hidutil returns (null) for temperature-related device queries
+
+**Key Findings:**
+- Only 1 of 30+ temperature sensor services is directly readable without elevated privileges: battery temperature via AppleSmartBattery
+- Battery temperature (raw = hundredths of Celsius) is stable and medium-confidence but NOT workload-responsive at sub-second timescales
+- No fan/tachometer/RPM services found in IORegistry
+- powermetrics requires sudo for ALL samplers (thermal, battery, cpu_power, gpu_power)
+- No public sysctl thermal keys on Apple Silicon
+- Apple Silicon sensor architecture differs fundamentally from Intel SMC conventions
+- No unvalidated sensor data enters production
+
+**Rule:** do not assume Intel SMC conventions apply to Apple Silicon. HID-based sensor values require IOHIDDevice open, not IORegistry property reads. Battery temperature is the only directly accessible thermal reading without elevated privileges or custom IOKit code.
+
+## 34. Shell escaping issues with zsh and special characters
+
+The zsh shell on this system has aggressive glob expansion and history expansion that breaks commands containing parentheses, quotes, or special regex characters. Workarounds:
+- Use `/bin/echo`, `/bin/pwd`, `/bin/ls` with absolute paths for simple commands
+- Use `/usr/bin/python3` with absolute path for Python scripts
+- Avoid heredocs (`<< 'EOF'`) and complex quoting in command strings
+- Run Python scripts from files rather than inline
+- The `set +H` command only works when run standalone, not in command batches
+
+**Rule:** when shell commands fail with "no matches found", try using absolute paths for binaries and avoid special characters in command strings.
+
 ## 32. GPU workload generator must do real compute, not just submit buffers
 
 The original gpu-load-test submitted millions of trivial command buffers per second (2.6M in 30s) but Activity Monitor showed no GPU activity increase. Root cause: the compute kernel processed only 1,024 floats with a simple `sin+cos` operation, completing each command in microseconds. The GPU never sat busy.
@@ -218,3 +353,115 @@ Direct IOKit Swift bindings failed to compile through Swift Package Manager on t
 
 **Rule:** when Swift/IOKit interop fails through SPM, subprocess ioreg is a valid fallback for read-only IORegistry inspection. It produces identical data and avoids framework linking issues.
 
+
+### 38. Gate 5A–5D sensor failures do not establish universal inaccessibility
+
+The M5 Pro investigations confirmed that specific SMC key names, selectors, legacy structures, and IOHIDDevice access attempts failed. `KERN_INVALID_ARGUMENT`, `KERN_FAILURE`, and libSMC return `-1` did not independently identify entitlement denial as the cause. Counts of registry service instances must not be presented as counts of unique physical sensors.
+
+Independent research subsequently suggested alternative read-only access leads: SMC fan keys `F0Ac`/`F1Ac`, temperature key families `Tp*`/`Te*`/`Tg*`, and IOHID event-system access. These are **unverified research leads**, not accepted sensor data.
+
+**Rule:** preserve exact failed attempts and error codes, validate new methods against primary/reference implementations and actual hardware, and never equate a plausible value with a trustworthy sensor identity. No sudo, entitlement bypass, hardware control, or numeric UI card without authorization and validation.
+
+### 39. Gate 5E IOHID Event System Validation
+
+On Apple Silicon M5 Pro (macOS 27.0.1), independent research into sensor-access methods was validated against actual hardware.
+
+**IOHID Event System (VALIDATED):**
+- `IOHIDEventSystemClientCreate` + `IOHIDEventSystemClientCopyServices` + `IOHIDServiceClientCopyEvent` + `IOHIDEventGetFloatValue` WORKS
+- 245 HID services enumerated; 14 valid PMU tdie die sensors with stable temperatures (34-41C)
+- SMC keys obtained from IOHID service `LocationID` property (e.g. TP1b, TP2b, etc.)
+- No privileges, entitlements, or sudo required
+- Source: bradr23/mac-fan-speed (MIT license) - CIOHIDShim.h/shim.c adapted
+- This is the CORRECT interface for Apple Silicon temperatures, NOT `IOHIDDeviceCreate` which failed in Gates 5C/5D
+
+**Fan RPM (BLOCKED):**
+- FNum reports 5 fans on M5 Pro
+- F0Ac-F4Ac all return KERN_SUCCESS with dataSize=0
+- Keys exist in Gen 4 SMC but return no data from unprivileged processes
+- Source: bradr23/mac-fan-speed Fans.swift (MIT license)
+
+**SMC Temperature Keys (BLOCKED):**
+- All 31 candidate keys (Tp*, Te*, Tg*, MSST, TS0C, etc.) return KERN_SUCCESS with dataSize=0
+- Key enumeration (keyFromIndex) returns 0 total keys
+- Gen 4 AppleSMC silently accepts all commands but exposes zero keys
+- Different from Gates 5C/5D where operations returned KERN_INVALID_ARGUMENT
+
+**Key Distinction:**
+- `IOHIDDeviceCreate` (Gates 5C/5D): FAILS for temp sensors - wrong interface
+- `IOHIDEventSystemClientCreate` (Gate 5E): WORKS - correct interface for Apple Silicon
+- The HID-based sensors use Usage Page 0xFF00, Usage 5, but must be accessed via the event system, not as IOHIDDevice objects
+
+**Rule:** on Apple Silicon, temperature sensors are accessed via IOHID event system (IOHIDEventSystemClient), NOT via IOHIDDevice or SMC keys. Fan RPM and SMC temperature keys remain blocked for unprivileged processes on Gen 4 AppleSMC. Do not confuse IOHIDDevice access with IOHID event-system access.
+
+### 41. Gate 5F Temperature Implementation via IOHID Event System
+
+The Gate 5F implementation added live die-temperature monitoring for 14 PMU tdie sensors using the IOHID event system validated in Gate 5E.
+
+**Key architectural decisions:**
+- Used `dlopen` + `dlsym` to resolve private IOKit HID event-system symbols at runtime, avoiding the need to add C source files to the Xcode project (which would cause SwiftPM mixed-language errors).
+- The CIOHIDShim header was preserved in the diagnostic tool but NOT copied into the Macroscope Sources directory.
+- `TemperatureProvider` is NOT `Sendable` — it is accessed only from the MainActor timer thread via `TemperatureModel`.
+- Swift 6 requires `UnsafeMutableRawPointer(mutating:)` instead of `UnsafeMutableRawPointer(_:)`.
+- Swift 6 also requires `CFTypeRef` instead of `CFType` in function pointers.
+- One `TemperatureModel` manages all 14 sensors; `LiveMetricCard.temperature(_:sensorIndex:)` factory creates per-sensor cards.
+- Sampling interval is 1 second — appropriate for thermal measurements.
+- PMU tcal and PMU tdev sensors are explicitly excluded (calibration reference and garbage values respectively).
+- No CPU/GPU labels are assigned to the sensors — literal identities are preserved.
+
+**Sensor identities (14 total):**
+PMU tdie1 through PMU tdie14
+
+**Excluded sensors:**
+- PMU tcal (calibration reference)
+- PMU tdev1–tdev8 (return garbage values ~-9200°C)
+
+**Rule:** when Swift/IOKit interop requires private symbols, prefer dlopen+dlsym over adding C build targets, to keep the SwiftPM and Xcode project paths clean.
+
+Gen 4 AppleSMC (M5 Pro) has a fundamentally different access control pattern from Gen 3:
+- Gen 3: Returns KERN_INVALID_ARGUMENT/KERN_FAILURE for unauthorized keys
+- Gen 4: Returns KERN_SUCCESS for all operations but dataSize=0 (empty data)
+- Key enumeration returns 0 keys total
+- This makes it harder to diagnose whether a key is unknown vs. denied
+- libSMC.dylib also returns error -1 for all temperature keys
+- The only way to get temperature data is via IOHID event system
+
+**Rule:** KERN_SUCCESS with dataSize=0 on Gen 4 AppleSMC means "access denied or key not exposed," not "key exists with empty data." Do not attempt to parse zero-size data as valid readings.
+
+## 42. Gate 5G Dashboard Top-Boundary Root Cause
+
+A GeometryReader nested inside a ScrollView (via the `scrollableWhenTall()` extension) caused the dashboard's first cards to become inaccessible when temperature cards were added. The GeometryReader inside ScrollView reports the scrollable content size, and the VStack's `frame(maxHeight: .infinity)` conflicted with SwiftUI's ScrollView layout pass, pushing the title and first cards above the visible area with no scroll recovery.
+
+**Correction:** Nest the ScrollView inside the GeometryReader instead. The GeometryReader measures the available window space; the ScrollView scrolls when content exceeds that space. Remove the `scrollableWhenTall()` extension.
+
+**Rule:** When a SwiftUI layout needs both responsive width-based decisions AND vertical scrolling, the GeometryReader must wrap the ScrollView, not the other way around. `GeometryReader` inside `ScrollView` reports content size (not viewport size) and can cause layout conflicts with frame constraints.
+
+## 43. Gate 5G CFRelease Unavailable in macOS 27 Swift SDK
+
+The Swift SDK for macOS 27 explicitly marks `CFRelease` as unavailable (`CF_EXPORT void CFRelease(CFTypeRef cf)` with a note saying it's deprecated/removed). Direct calls to `CFRelease` fail to compile.
+
+**Solution:** Resolve `CFRelease` at runtime via `dlopen` + `dlsym` using a function pointer typealias:
+```swift
+private typealias CFReleaseFn = (@convention(c) (UnsafeRawPointer) -> Void)
+```
+Then cast CF objects to `UnsafeRawPointer` via `unsafeBitCast` before calling the resolved function pointer.
+
+**Rule:** When the Swift SDK marks a Core Foundation function as unavailable, resolve it at runtime via dlopen+dlsym rather than attempting workarounds that suppress compiler warnings. Suppressed warnings are not proof of correctness.
+
+## 44. Gate 5G Sensor Mapping Evidence Standards
+
+Sensor-hardware associations must be classified as "confirmed," "likely unconfirmed," or "unknown" based on repeatable evidence, not single-workload observations. GPU-specific associations require a dedicated GPU workload phase with sufficient samples. Short phases (30s) may not capture full thermal response curves.
+
+**Rule:** Do not relabel UI cards with speculative sensor mappings. Preserve raw observations and analysis separately. M4 Pro compatibility must not be inferred from M5 Pro data alone.
+
+## 45. Gate 5G Diagnostic Tool Portability
+
+Scripts created during investigation must not embed user-specific absolute paths (e.g. `/Users/joshduncan/GitHub/Aetheris-Workshop/tools/macroscope`). Such paths break when the repository is cloned elsewhere or when the script is invoked from a different working directory.
+
+**Correction:** Derive the project root from the script's own location:
+```python
+from pathlib import Path
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+```
+Use `pathlib.Path` operators (`/`) for all path construction. `subprocess.run` accepts `Path` objects directly in Python 3.6+.
+
+**Rule:** Every project-local script must compute its project root from `Path(__file__).resolve().parent.parent` (or equivalent). Hard-coded absolute paths are a portability defect, not a convenience. Validate by invoking the script from a directory outside the repository.

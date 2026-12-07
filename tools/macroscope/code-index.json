@@ -16,7 +16,7 @@
     },
     {
       "id": "content-view",
-      "purpose": "Gate 4 ContentView; owns @StateObject CPUModel, MemoryModel, ThermalModel, and GPUModel, renders LiveMetricCard.cpu, LiveMetricCard.memory, LiveMetricCard.thermal, and LiveMetricCard.gpu in a responsive layout (4-col >= 780pt, 3+1 >= 540pt, 2+2 >= 400pt, stacked below). Window is freely resizable.",
+      "purpose": "Gate 4+5F ContentView; owns @StateObject CPUModel, MemoryModel, ThermalModel, GPUModel, and TemperatureModel. Renders LiveMetricCard.cpu, .memory, .thermal, .gpu in main section and LiveMetricCard.temperature for each validated PMU tdie sensor below. Responsive layout: 4-col >= 780pt, 3+1 >= 540pt, 2+2 >= 400pt, temperature section in rows of 7. Gate 5G places ScrollView inside GeometryReader to keep the dashboard top boundary accessible. Window is freely resizable.",
       "sourcePath": "Sources/Macroscope/MacroscopeApp.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -24,6 +24,7 @@
         "Sources/Macroscope/Memory/MemoryModel.swift",
         "Sources/Macroscope/Thermal/ThermalModel.swift",
         "Sources/Macroscope/GPU/GPUModel.swift",
+        "Sources/Macroscope/Temperature/TemperatureModel.swift",
         "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
       ],
       "utilities": []
@@ -51,7 +52,7 @@
     },
     {
       "id": "live-metric-card",
-      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), thermal(_:), and gpu(_) factory methods. Includes ThermalStateColor enum for state-to-color mapping. GPU card title includes \"Experimental\" designation.",
+      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), thermal(_:), gpu(_), and temperature(_:sensorIndex:) factory methods. Includes ThermalStateColor enum for state-to-color mapping. GPU card title includes \"Experimental\" designation. Temperature cards use green accent and Celsius units.",
       "sourcePath": "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -60,23 +61,27 @@
       "utilities": []
     },
     {
-      "id": "memory-provider",
-      "purpose": "Collects real system memory stats via host_statistics64(HOST_VM_INFO64) and sysctl(hw.memsize, hw.pagesize). Computes used=(active+wired)*pageSize and utilization%. Returns unavailable on first sample and on API failure.",
-      "sourcePath": "Sources/Macroscope/Memory/MemoryProvider.swift",
+      "id": "temperature-provider",
+      "purpose": "Reads validated PMU tdie die-temperature sensors via IOHID event system (IOHIDEventSystemClientCreate -> CopyServices -> CopyEvent -> GetFloatValue). Resolves IOKit private symbols at runtime via dlopen. Excludes PMU tcal (calibration) and PMU tdev (garbage values). Preserves literal sensor identities. Returns ordered array of TemperatureSensorReading.",
+      "sourcePath": "Sources/Macroscope/Temperature/TemperatureProvider.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
         "Darwin",
+        "Foundation",
         "os.log"
       ],
       "utilities": []
     },
     {
-      "id": "memory-model",
-      "purpose": "ObservableObject that owns a MemoryProvider, samples it on a 500 ms MainActor timer, and publishes MemoryReading via @Published.",
-      "sourcePath": "Sources/Macroscope/Memory/MemoryModel.swift",
+      "id": "temperature-model",
+      "purpose": "ObservableObject that owns a TemperatureProvider, samples it on a 1-second MainActor timer, and publishes [TemperatureSensorReading] via @Published. Sampling begins automatically on init. Clean cancellation in deinit. One model manages all validated die sensors.",
+      "sourcePath": "Sources/Macroscope/Temperature/TemperatureModel.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
-        "Sources/Macroscope/Memory/MemoryProvider.swift"
+        "Combine",
+        "SwiftUI",
+        "os.log",
+        "Sources/Macroscope/Temperature/TemperatureProvider.swift"
       ],
       "utilities": []
     },
@@ -151,7 +156,7 @@
     },
     {
       "id": "test-suite",
-      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, ThermalProvider state mapping, ThermalModel lifecycle, GPUProvider IORegistry parsing, GPUModel publication, LiveMetricCard state rendering for CPU, Memory, Thermal, and GPU.",
+      "purpose": "XCTest suite covering app instantiation, CPUProvider counter math, CPUModel publishing, MemoryProvider calculations, MemoryModel publication, ThermalProvider state mapping, ThermalModel lifecycle, GPUProvider IORegistry parsing, GPUModel publication, TemperatureProvider sensor discovery/identity/Celsius/filtering, TemperatureModel publication/lifecycle, LiveMetricCard state rendering for CPU, Memory, Thermal, GPU, and Temperature. 93 tests total reported at Gate 5G (3 new regression tests); confirm against current test execution.",
       "sourcePath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "testPath": null,
       "dependencies": [
@@ -163,6 +168,8 @@
         "Sources/Macroscope/Thermal/ThermalModel.swift",
         "Sources/Macroscope/GPU/GPUProvider.swift",
         "Sources/Macroscope/GPU/GPUModel.swift",
+        "Sources/Macroscope/Temperature/TemperatureProvider.swift",
+        "Sources/Macroscope/Temperature/TemperatureModel.swift",
         "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
       ],
       "utilities": []
@@ -176,6 +183,25 @@
         "Metal",
         "Foundation"
       ],
+      "utilities": []
+    },
+    {
+      "id": "sensor-mapping",
+      "purpose": "Gate 5G synchronized sensor-mapping experiment. Runs bounded CPU and GPU workloads while recording all 14 PMU tdie temperature sensors, CPU utilization, GPU utilization, macOS thermal state, and Macroscope process overhead. Emits structured JSONL evidence.",
+      "sourcePath": "scripts/sensor-mapping.py",
+      "testPath": null,
+      "dependencies": [
+        "scripts/smc-hid-event-diagnostic",
+        "scripts/gpu-load-test"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "analyze-mapping",
+      "purpose": "Gate 5G sensor-mapping result analyzer. Reads sensor-mapping.jsonl output and prints per-phase sensor temperature ranges, CPU/GPU utilization, thermal state, and Macroscope overhead.",
+      "sourcePath": "scripts/analyze-mapping.py",
+      "testPath": null,
+      "dependencies": [],
       "utilities": []
     }
   ]

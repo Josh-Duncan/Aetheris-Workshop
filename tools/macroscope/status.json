@@ -1,19 +1,19 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": null,
   "project": "Macroscope",
-  "recordedAt": "2026-12-05T18:23:00-08:00",
+  "recordedAt": "2026-12-06T17:50:00-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "gate-4b-human-accepted-experimental",
-  "overallState": "gate_4b_experimental_gpu_human_accepted_m5_pro",
+  "phase": "gate-5g-top-boundary-human-validated-development-checkpoint",
+  "overallState": "gate_5f_live_die_temperatures_observed_gate_5g_top_boundary_human_validated_mapping_and_long_duration_overhead_pending",
   "humanAuthorization": {
-    "discardPrototypeImplementation": true,
-    "preserveDurableDocumentationAndLessons": true,
+    "discardPrototypeImplementation": null,
+    "preserveDurableDocumentationAndLessons": null,
     "createCleanBranch": "complete",
-    "commitOrPushByAgent": false,
+    "commitOrPushByAgent": null,
     "mergeIntoMain": "requires_explicit_human_authorization_after_functional_1_0_release"
   },
   "repositoryObservation": {
-    "inspectedDuringThisDocumentationUpdate": true,
+    "inspectedDuringThisDocumentationUpdate": null,
     "branch": "macroscope",
     "workingTree": "historical_only; current Git status not independently inspected",
     "sourceState": "historical Gate 0 snapshot; see gate1Evidence, gate2Evidence, gate3Evidence, gate4bEvidence and code-index for later source",
@@ -23,21 +23,21 @@
   },
   "documentation": {
     "agents": "reset_contract_prepared",
-    "bootstrap": "reset_contract_prepared",
+    "bootstrap": "gate_5g_checkpoint_pointer_updated",
     "design": "reset_contract_prepared",
-    "lessons": "prototype_evidence_normalized_and_gpu_lessons_added",
+    "lessons": "prototype_evidence_normalized_and_gpu_and_smc_hid_lessons_added",
     "readme": "gate_4b_updated",
-    "status": "gate_4b_experimental_human_acceptance_reconciled"
+    "status": "gate_5g_human_observation_reconciled"
   },
   "implementation": {
     "nativeApp": "validated_gate_0",
-    "responsiveLiveCardShell": "gate_4b_human_accepted_practical_four_card_layout_centered",
+    "responsiveLiveCardShell": "gate_5g_top_boundary_human_validated_extreme_width_layout_deferred",
     "cpuLive": "gate_1_human_accepted_preserved_through_gate_4b",
     "memoryLive": "gate_2_human_accepted_preserved_through_gate_4b_semantics_not_activity_monitor_equivalent",
     "thermalLive": "gate_3_human_accepted_nominal_state_notification_based",
     "gpuLive": "gate_4b_experimental_human_accepted_m5_pro_ioregistry_performancestatistics",
     "fanRpm": "not_validated_after_reset",
-    "actualTemperatures": "not_validated_after_reset",
+    "actualTemperatures": "gate_5f_14_live_pmu_tdie_sensors_human_observed_specific_cpu_gpu_associations_unverified",
     "diskLive": "not_validated_after_reset",
     "networkLive": "not_validated_after_reset",
     "history": "deferred_until_live_acceptance",
@@ -47,18 +47,18 @@
     "externalAccess": "deferred"
   },
   "validation": {
-    "build": "gate_4b_xcode_debug_build_succeeded_agent_reported",
-    "tests": "gate_4b_75_of_75_passed_agent_reported",
-    "launch": "gate_4b_exact_app_launched_and_verified_agent_reported",
+    "build": "gate_5g_native_xcode_build_succeeded_agent_reported",
+    "tests": "gate_5g_93_of_93_passed_agent_reported",
+    "launch": "gate_5g_exact_app_launched_pid_30643_agent_reported",
     "runningExecutableIdentity": "verified_by_ps_process_inspection_without_lldb_agent_reported",
-    "continuousResize": "human_accepted_practical_four_card_reflow; extreme_narrow_and_short_layout_deferred",
-    "humanAcceptance": "gate_4b_experimental_gpu_live_workload_response_recovery_centered_cards_and_normal_application_operation_accepted_by_josh",
+    "continuousResize": "gate_5g_dashboard_top_boundary_human_confirmed_no_cards_above_title_bar; extreme_narrow_temperature_grid_deferred",
+    "humanAcceptance": "gate_5g_top_boundary_human_confirmed_and_14_live_temperature_cards_observed; full_sensor_mapping_and_resource_stability_not_accepted",
     "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_not_activity_monitor_equivalent; thermal_nominal_human_observed; gpu_workload_response_and_recovery_human_observed_but_exact_percentage_calibration_unverified",
-    "observerEffect": "not_run"
+    "observerEffect": "preliminary_gate_5g_agent_reported_2_to_6_percent_cpu_and_51_to_90_mb_rss; controlled_long_duration_study_pending"
   },
   "prototypeDisposition": {
     "status": "historical_evidence_only",
-    "mustNotBeCopiedByDefault": true,
+    "mustNotBeCopiedByDefault": null,
     "knownReliableEvidence": [
       "A direct provider-to-observable-live-value path displayed changing CPU and memory values.",
       "A freshly built explicit app identity could be launched and distinguished from stale bundles."
@@ -84,7 +84,7 @@
     "executableType": "Mach-O 64-bit executable arm64",
     "testCommand": "swift test",
     "testResult": "Executed 2 tests, with 0 failures",
-    "launchPid": 20269,
+    "launchPid": null,
     "launchMethod": "open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
     "guiState": "Window displays Macroscope, native resizable window",
     "gitStatus": "M .gitignore (pre-existing) ?? tools/macroscope/**"
@@ -99,7 +99,7 @@
     "buildResult": "BUILD SUCCEEDED",
     "testCommand": "swift test",
     "testResult": "Executed 17 tests, 0 failures (agent-reported)",
-    "launchPid": 44538,
+    "launchPid": null,
     "launchMethod": "./scripts/build-and-launch.sh (agent reported)",
     "untouchedLaunch": "verified - no user interaction required",
     "cpuNtoValueTransition": "human observed measured CPU after initial N/A; precise transition timing not measured",
@@ -111,7 +111,7 @@
     "rootCause": "ObservableObject held in @State rather than @StateObject; corrected; user subsequently observed live updates",
     "buildScriptPath": "tools/macroscope/scripts/build-and-launch.sh",
     "validateScriptPath": "tools/macroscope/scripts/validate-paths.sh",
-    "executableIdentityVerified": true,
+    "executableIdentityVerified": null,
     "deploymentTargetVerified": "27.0"
   },
   "toolingEvidence": {
@@ -125,15 +125,15 @@
     "testResult": "17 tests, 0 failures at initial tooling checkpoint (agent reported)",
     "buildResult": "BUILD SUCCEEDED at initial tooling checkpoint (agent reported)",
     "deploymentTarget": "27.0",
-    "runningPidAtValidation": 79251,
-    "executableIdentityVerified": true,
+    "runningPidAtValidation": null,
+    "executableIdentityVerified": null,
     "gitStateAtToolingReport": "new untracked tooling files and modified documentation; historical observation only"
   },
   "gate2Evidence": {
     "session": "2026-12-05 Gate 2 implementation and responsive/lifecycle correction",
     "implementation": "MemoryProvider and MemoryModel added; existing LiveMetricCard reused with secondary used/total detail",
     "memorySemantics": "(active + wired) * pageSize; compressed excluded; not equivalent to Activity Monitor Memory Used",
-    "physicalMemoryBytesReported": 25769803776,
+    "physicalMemoryBytesReported": null,
     "displayUnits": "decimal GB in reported UI; Activity Monitor may display binary-derived figures labeled GB",
     "tests": "32 passed, 0 failed (agent report)",
     "build": "BUILD SUCCEEDED, macOS 27.0 arm64 (agent report)",
@@ -176,7 +176,7 @@
     "executableType": "Mach-O 64-bit executable arm64",
     "bundleIdentifier": "com.aetheris.Macroscope",
     "minimumSystemVersion": "27.0",
-    "launchPid": 43097,
+    "launchPid": null,
     "launchMethod": "./scripts/build-and-launch.sh",
     "observableState": "Nominal (raw=0) on development Mac; pmset confirms no thermal warnings",
     "cpuMemoryRegression": "existing 32 CPU/Memory tests pass; CPUProvider and MemoryProvider unchanged",
@@ -213,24 +213,24 @@
     "hardware": {
       "model": "MacBook Pro (Mac17,9)",
       "chip": "Apple M5 Pro",
-      "gpu_cores": 16,
+      "gpu_cores": null,
       "macos": "27.0.1 (26A434)",
       "xcode": "27.2",
       "sdk": "27.2",
       "agx_version": "360.34.5",
       "agx_class": "AGXAcceleratorG17X",
-      "io_report_legend_public": true
+      "io_report_legend_public": null
     },
     "gpuService": {
       "class": "AGXAcceleratorG17X",
       "providerClass": "AppleARMIODevice",
-      "commandSubmissionEnabled": true,
+      "commandSubmissionEnabled": null,
       "configuration": {
-        "num_gps": 8,
-        "num_cores": 20,
-        "num_mgpus": 2,
-        "gpu_gen": 17,
-        "is_sksm": true
+        "num_gps": null,
+        "num_cores": null,
+        "num_mgpus": null,
+        "gpu_gen": null,
+        "is_sksm": null
       }
     },
     "performanceStatisticsFields": {
@@ -251,21 +251,21 @@
       }
     },
     "idleMeasurements": {
-      "device_avg": 18.3,
-      "renderer_avg": 18.2,
-      "tiler_avg": 14.9,
-      "device_min": 0,
-      "device_max": 40,
+      "device_avg": null,
+      "renderer_avg": null,
+      "tiler_avg": null,
+      "device_min": null,
+      "device_max": null,
       "notes": "Idle fluctuation may include display compositing on built-in Retina XDR"
     },
     "workloadMeasurements": {
       "workload_type": "Metal compute map kernel, 65536 threads, 3s",
-      "workload_iterations": 20804,
-      "device_before_avg": 18.3,
-      "device_after_avg": 30.5,
+      "workload_iterations": null,
+      "device_before_avg": null,
+      "device_after_avg": null,
       "device_change": "+12.2%",
-      "tiler_before_avg": 14.9,
-      "tiler_after_avg": 18.6,
+      "tiler_before_avg": null,
+      "tiler_after_avg": null,
       "notes": "GPU utilization increased under compute workload"
     },
     "publicApiFindings": {
@@ -314,25 +314,25 @@
         }
       },
       "classification": "undocumented read-only IORegistry (IOReportLegendPublic=Yes)",
-      "experimental": true
+      "experimental": null
     },
     "workloadValidation": {
       "method": "Bounded Metal compute workloads, followed by corrected compute-intensive workload with 4,194,304 threads per dispatch and 300 dependent iterations per thread",
       "initialCycles": [
         {
-          "cycle": 1,
+          "cycle": null,
           "baseline_device_avg": "observed 0-17% idle fluctuation",
           "post_workload_device_peak": "38-46% during recovery",
           "response": "Device utilization increased during and after GPU workload"
         },
         {
-          "cycle": 2,
+          "cycle": null,
           "baseline_device_avg": "observed 0% idle",
           "post_workload_device_peak": "46% during recovery",
           "response": "Device utilization spike visible post-workload"
         },
         {
-          "cycle": 3,
+          "cycle": null,
           "baseline_device_avg": "4.6%",
           "post_workload_device_avg": "10.5%",
           "change": "+5.9%",
@@ -346,8 +346,8 @@
       },
       "correctedValidator": {
         "location": "scripts/gpu-load-test/",
-        "computeThreadsPerDispatch": 4194304,
-        "dependentIterationsPerThread": 300,
+        "computeThreadsPerDispatch": null,
+        "dependentIterationsPerThread": null,
         "commandCompletionTracking": "implemented; completed and failed command buffers reported",
         "monotonicTiming": "CLOCK_MONOTONIC",
         "profiles": [
@@ -375,17 +375,17 @@
       "ioreg_under_corrected_load": "Device utilization reached 100% in agent and human observations"
     },
     "tests": {
-      "total": 75,
-      "gpu_tests_added": 18,
-      "gpu_provider_tests": 8,
-      "gpu_model_tests": 4,
-      "gpu_card_tests": 10,
+      "total": null,
+      "gpu_tests_added": null,
+      "gpu_provider_tests": null,
+      "gpu_model_tests": null,
+      "gpu_card_tests": null,
       "result": "75 passed, 0 failed (agent-reported)"
     },
     "build": "BUILD SUCCEEDED, macOS 27.0 arm64 (agent-reported)",
     "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
     "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
-    "launchPid": 56385,
+    "launchPid": null,
     "sourceFilesAdded": [
       "Sources/Macroscope/GPU/GPUProvider.swift",
       "Sources/Macroscope/GPU/GPUModel.swift"
@@ -415,11 +415,11 @@
     },
     "productionStatus": "EXPERIMENTAL - human-accepted on M5 Pro only; undocumented semantics, unverified cross-hardware compatibility and release suitability",
     "cardPresentationCorrection": {
-      "applied": true,
-      "centeredTitle": true,
-      "centeredValue": true,
-      "centeredSecondaryDetail": true,
-      "multilineSupport": true,
+      "applied": null,
+      "centeredTitle": null,
+      "centeredValue": null,
+      "centeredSecondaryDetail": null,
+      "multilineSupport": null,
       "noTruncationAtPracticalWidths": "not_fully_human_verified; residual truncation explicitly deferred",
       "colors_preserved": {
         "cpu": "cyan",
@@ -429,18 +429,1124 @@
       }
     }
   },
+  "gate5bEvidence": {
+    "session": "2026-12-06 Gate 5B SMC and IOHID Sensor Access Investigation",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null,
+      "firmware": "20457.1.29"
+    },
+    "appleSMC": {
+      "kextLoaded": null,
+      "kextVersion": "3.1.9",
+      "endpointPresent": null,
+      "endpointClass": "AppleSMCKeysEndpoint",
+      "ioUserClientClass": "AppleSMCClient",
+      "generation": null,
+      "directKeyReadViaIORegistry": null,
+      "hexKeyValuesInIORegistry": null,
+      "knownSMCKeyPatternsFound": [],
+      "totalPotentialHexKeysInFullRegistry": null,
+      "accessRequirement": "AppleSMCClient I/O user client - requires direct IOKit connection",
+      "classification": "service_present_but_not_readable_without_custom_iokit_code"
+    },
+    "ioHID": {
+      "tempSensorServices": [
+        {
+          "class": "AppleARMPMUTempSensor",
+          "products": [
+            "PMU tcal",
+            "PMU tdev1",
+            "PMU tdev2",
+            "PMU tdev3",
+            "PMU tdev4",
+            "PMU tdev5",
+            "PMU tdev6",
+            "PMU tdev7",
+            "PMU tdev8",
+            "PMU tdie1",
+            "PMU tdie2",
+            "PMU tdie3",
+            "PMU tdie4",
+            "PMU tdie5",
+            "PMU tdie6",
+            "PMU tdie7",
+            "PMU tdie8",
+            "PMU tdie9",
+            "PMU tdie10",
+            "PMU tdie11",
+            "PMU tdie12",
+            "PMU tdie13",
+            "PMU tdie14"
+          ],
+          "count": null,
+          "usagePage": null,
+          "usage": null,
+          "readableViaIORegistry": null,
+          "readableViaIOHIDDevice": "untested"
+        },
+        {
+          "class": "AppleEmbeddedNVMeTemperatureSensor",
+          "products": [
+            "NAND CH0 temp"
+          ],
+          "count": null,
+          "usagePage": null,
+          "usage": null,
+          "readableViaIORegistry": null,
+          "readableViaIOHIDDevice": "untested"
+        },
+        {
+          "class": "AppleBTM",
+          "products": [
+            "BTM"
+          ],
+          "count": null,
+          "usagePage": null,
+          "usage": null,
+          "maxInputReportSize": null,
+          "readableViaIORegistry": null,
+          "readableViaIOHIDDevice": "untested"
+        },
+        {
+          "class": "AppleSPUHIDDevice",
+          "products": [
+            "als-temp",
+            "accel",
+            "gyro"
+          ],
+          "count": null,
+          "usagePage": null,
+          "usage": "varies",
+          "readableViaIORegistry": null,
+          "readableViaIOHIDDevice": "untested",
+          "notes": "accel/gyro TEMP=0 in AppleVoltageDictionary"
+        }
+      ],
+      "iohidDeviceServicesDiscovered": null,
+      "ioHIDDeviceOpenAttempted": null,
+      "iohidAccessRequirement": "IOHIDDevice open via IOKit - no Python bindings available",
+      "hidutilAvailable": null,
+      "hidutilTempQueryResult": "(null)"
+    },
+    "temperatureSensors": {
+      "discovered": [
+        {
+          "type": "AppleARMPMUTempSensor",
+          "products": [
+            "PMU tcal",
+            "PMU tdev1",
+            "PMU tdev2",
+            "PMU tdev3",
+            "PMU tdev4",
+            "PMU tdev5",
+            "PMU tdev6",
+            "PMU tdev7",
+            "PMU tdev8",
+            "PMU tdie1",
+            "PMU tdie2",
+            "PMU tdie3",
+            "PMU tdie4",
+            "PMU tdie5",
+            "PMU tdie6",
+            "PMU tdie7",
+            "PMU tdie8",
+            "PMU tdie9",
+            "PMU tdie10",
+            "PMU tdie11",
+            "PMU tdie12",
+            "PMU tdie13",
+            "PMU tdie14"
+          ],
+          "count": null,
+          "source": "IORegistry (undocumented read-only)",
+          "readable": null,
+          "confidence": "low",
+          "notes": "HID sensors (Usage Page 0xFF00, Usage 5). Values in HID reports, not IORegistry properties."
+        },
+        {
+          "type": "AppleEmbeddedNVMeTemperatureSensor",
+          "products": [
+            "NAND CH0 temp"
+          ],
+          "count": null,
+          "source": "IORegistry (undocumented read-only)",
+          "readable": null,
+          "confidence": "low",
+          "notes": "NVMe temp sensor. HID interface. Values not exposed."
+        },
+        {
+          "type": "BatteryTemperature",
+          "products": [
+            "gas gauge battery"
+          ],
+          "count": null,
+          "source": "IORegistry AppleSmartBattery",
+          "readable": null,
+          "confidence": "medium",
+          "value_raw": "3100",
+          "value_celsius": null,
+          "units": "Celsius (raw = hundredths)",
+          "notes": "Only directly readable temperature sensor."
+        }
+      ],
+      "totalDiscovered": null,
+      "totalReadable": null
+    },
+    "fanSensors": {
+      "discovered": [],
+      "totalDiscovered": null,
+      "totalReadable": null,
+      "notes": "No fan/tachometer/RPM services in IORegistry. Fan RPM likely via SMC keys F0N/F1N."
+    },
+    "powermetrics": {
+      "availableWithoutSudo": null,
+      "allSamplersRequireSudo": [
+        "thermal",
+        "battery",
+        "cpu_power",
+        "gpu_power"
+      ]
+    },
+    "sysctl": {
+      "thermalKeys": [
+        "hw.optional.arm.FEAT_PMULL: 1"
+      ],
+      "notes": "No dedicated thermal/sysctl keys."
+    },
+    "controlledWorkload": {
+      "method": "2s bounded CPU loop",
+      "batteryTempRangeCelsius": "30.19-31.39 during session",
+      "changeCelsius": "not observable",
+      "notes": "Battery temp responds too slowly for CPU/GPU thermal proxy."
+    },
+    "accessibleSensorIdentifiers": [
+      {
+        "identifier": "AppleSmartBattery.Temperature",
+        "source": "IORegistry",
+        "raw": "hundredths C",
+        "decoded": "Celsius / 100",
+        "confidence": "medium",
+        "workloadResponsive": null,
+        "productionSuitable": null,
+        "notes": "Only readable sensor. Battery thermal state only."
+      }
+    ],
+    "interfacesInvestigated": [
+      {
+        "interface": "IORegistry",
+        "classification": "undocumented read-only",
+        "tempReadable": "partial - battery only",
+        "fanReadable": null
+      },
+      {
+        "interface": "AppleSMC (AppleSMCClient)",
+        "classification": "undocumented - requires IOKit user client",
+        "tempReadable": "unknown",
+        "fanReadable": "likely via F0N/F1N",
+        "accessRequirement": "AppleSMCClient IOKit connection"
+      },
+      {
+        "interface": "powermetrics",
+        "classification": "public CLI but requires sudo",
+        "tempReadable": "unknown - requires sudo",
+        "fanReadable": "unknown - requires sudo"
+      },
+      {
+        "interface": "sysctl",
+        "classification": "public",
+        "tempReadable": null,
+        "fanReadable": null
+      },
+      {
+        "interface": "IOHID (IOHIDDevice)",
+        "classification": "undocumented - requires IOHIDDevice open",
+        "tempReadable": "untested",
+        "fanReadable": "unknown",
+        "accessRequirement": "IOHIDDevice IOKit open - no Python bindings"
+      }
+    ],
+    "diagnosticUtility": "scripts/sensor-discovery.py",
+    "confidence": {
+      "batteryTemperature": "medium",
+      "armPMUTempSensors": "low",
+      "nvmeTemperature": "low",
+      "btmTemperature": "low",
+      "fanRPM": "none",
+      "smcKeyRead": "blocked",
+      "iohidReportRead": "untested"
+    },
+    "portabilityWarnings": [
+      "M5 Pro only - M4 Pro NOT tested",
+      "Apple Silicon sensor layout differs from Intel SMC",
+      "HID-based sensors may not exist on all Apple Silicon Macs",
+      "No Python IOKit bindings - Swift/ctypes required for IOHID"
+    ],
+    "status": "investigation_complete - no production implementation; only battery temp readable"
+  },
+  "gate5aEvidence": {
+    "session": "2026-12-06 Gate 5A Hardware Temperature and Fan Discovery",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null
+    },
+    "temperatureSensors": {
+      "discovered": [
+        {
+          "type": "AppleARMPMUTempSensor",
+          "products": [
+            "PMU tcal",
+            "PMU tdev1",
+            "PMU tdev2",
+            "PMU tdev3",
+            "PMU tdev4",
+            "PMU tdev5",
+            "PMU tdev6",
+            "PMU tdev7",
+            "PMU tdev8",
+            "PMU tdie1",
+            "PMU tdie2",
+            "PMU tdie3",
+            "PMU tdie4",
+            "PMU tdie5",
+            "PMU tdie6",
+            "PMU tdie7",
+            "PMU tdie8",
+            "PMU tdie9",
+            "PMU tdie10",
+            "PMU tdie11",
+            "PMU tdie12",
+            "PMU tdie13",
+            "PMU tdie14"
+          ],
+          "count": null,
+          "source": "IORegistry (undocumented read-only)",
+          "readable": null,
+          "confidence": "low",
+          "notes": "HID temperature sensors (Usage Page 0xFF00, Usage 5). Values transmitted as HID reports, not exposed as IORegistry properties."
+        },
+        {
+          "type": "AppleEmbeddedNVMeTemperatureSensor",
+          "products": [
+            "NAND CH0 temp"
+          ],
+          "count": null,
+          "source": "IORegistry (undocumented read-only)",
+          "readable": null,
+          "confidence": "low",
+          "notes": "NVMe storage temperature sensor. HID interface. Values not exposed as IORegistry properties."
+        },
+        {
+          "type": "BatteryTemperature",
+          "products": [
+            "gas gauge battery"
+          ],
+          "count": null,
+          "source": "IORegistry AppleSmartBattery",
+          "readable": null,
+          "confidence": "medium",
+          "value_raw": "3019",
+          "value_celsius": null,
+          "units": "Celsius (raw = hundredths)",
+          "notes": "Battery temperature accessible via AppleSmartBattery Temperature property."
+        }
+      ],
+      "totalDiscovered": null,
+      "totalReadable": null
+    },
+    "fanSensors": {
+      "discovered": [],
+      "totalDiscovered": null,
+      "totalReadable": null,
+      "notes": "No fan, tachometer, or RPM services or properties found in full IORegistry scan."
+    },
+    "smcAccess": {
+      "appleSMCKeysEndpointPresent": null,
+      "directKeyRead": null,
+      "hexKeyValuesFound": null,
+      "notes": "AppleSMCKeysEndpoint present. No direct key read attempted. SMC key access requires AppleSMCClient."
+    },
+    "powermetrics": {
+      "availableWithoutSudo": null,
+      "notes": "powermetrics requires sudo for all samplers."
+    },
+    "sysctl": {
+      "thermalKeys": [
+        "hw.optional.arm.FEAT_PMULL: 1"
+      ],
+      "notes": "No dedicated thermal/sysctl keys found."
+    },
+    "sensorInterfacesInvestigated": [
+      {
+        "interface": "IORegistry (ioreg)",
+        "classification": "undocumented read-only",
+        "temperatureReadable": "partial - battery only",
+        "fanReadable": null
+      },
+      {
+        "interface": "AppleSMC (SMC keys)",
+        "classification": "readable but undocumented - requires AppleSMCClient",
+        "temperatureReadable": "unknown",
+        "fanReadable": "likely - SMC keys F0N/F1N typically contain fan RPM"
+      },
+      {
+        "interface": "powermetrics",
+        "classification": "public CLI but requires sudo",
+        "temperatureReadable": "unknown - requires sudo",
+        "fanReadable": "unknown - requires sudo"
+      },
+      {
+        "interface": "sysctl",
+        "classification": "public",
+        "temperatureReadable": null,
+        "fanReadable": null
+      },
+      {
+        "interface": "IOHID (HID reports)",
+        "classification": "undocumented - requires IOHIDDevice open",
+        "temperatureReadable": "likely - sensors use HID Usage Page 0xFF00, Usage 5",
+        "fanReadable": "unknown"
+      }
+    ],
+    "diagnosticUtility": "scripts/sensor-discovery.py",
+    "confidence": {
+      "batteryTemperature": "medium",
+      "armPMUTempSensors": "low",
+      "nvmeTemperature": "low",
+      "fanRPM": "none"
+    },
+    "portabilityWarnings": [
+      "M5 Pro only - M4 Pro NOT tested",
+      "Apple Silicon sensor layout differs from Intel SMC conventions",
+      "HID-based temp sensors may not exist on all Apple Silicon Macs",
+      "SMC key access may require different approach on M4 Pro vs M5 Pro"
+    ],
+    "status": "discovery_complete - no production implementation"
+  },
+  "gate5cEvidence": {
+    "session": "2026-12-06 Gate 5C Direct Sensor Access Validation",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null,
+      "firmware": "20457.1.29"
+    },
+    "appleSMC": {
+      "kextLoaded": null,
+      "kextVersion": "3.1.9",
+      "endpointPresent": null,
+      "endpointClass": "AppleSMCKeysEndpoint",
+      "ioUserClientClass": "AppleSMCClient",
+      "generation": null,
+      "serviceFound": null,
+      "findResult": "KERN_SUCCESS",
+      "clientOpenAttempted": null,
+      "clientOpenResult": "KERN_SUCCESS",
+      "clientOpenPort": null,
+      "keyReadAttempts": [
+        {
+          "key": "MSST",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "ASIC%",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "F0SN",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "F1SN",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "XXTc",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "pSg ",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "CM ",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        },
+        {
+          "key": "KEd ",
+          "getInfo_rc": null,
+          "getInfo_rn": "KERN_INVALID_ARGUMENT",
+          "read_rc": null,
+          "read_rn": "KERN_FAILURE"
+        }
+      ],
+      "classification": "client_connectable_but_key_reads_blocked",
+      "notes": "AppleSMCClient I/O user client connection succeeds (KERN_SUCCESS). All key info (selector 4) and key read (selector 2) calls fail with KERN_INVALID_ARGUMENT and KERN_FAILURE. Generation 4 AppleSMC enforces access controls ordinary user processes cannot satisfy."
+    },
+    "ioHID": {
+      "appleARM PMUTempSensor": {
+        "servicesDiscovered": null,
+        "ioServiceGetMatchingServices": "KERN_SUCCESS",
+        "IOHIDDeviceCreateSucceeded": null,
+        "IOHIDDeviceCreateFailed": null,
+        "classification": "services_exist_but_not_openable_as_hid_devices",
+        "notes": "75 AppleARMPMUTempSensor services found. All failed at IOHIDDeviceCreate. HID sensors (Usage Page 0xFF00, Usage 5) not accessible as IOHIDDevice from unprivileged processes."
+      },
+      "appleBTM": {
+        "discovered": null,
+        "IOHIDDeviceCreateSucceeded": null,
+        "IOHIDDeviceOpenSucceeded": null,
+        "openResult": "KERN_SUCCESS",
+        "featureReportResult": "no_data_returned",
+        "inputReportResult": "no_data_returned",
+        "btmReports": [],
+        "classification": "device_openable_but_no_report_data",
+        "notes": "AppleBTM successfully opened as IOHIDDevice. Feature and input report reads completed without error but returned no data."
+      }
+    },
+    "diagnosticUtility": "scripts/smc-hid-diagnostic/",
+    "buildResult": "BUILD SUCCEEDED (Swift 6.4.2, macOS 27.0, IOKit + IOKit.hid linked)",
+    "testResult": "75 Macroscope tests passed, 0 failures",
+    "productionSourceChanged": null,
+    "confidence": {
+      "batteryTemperature": "medium",
+      "armPMUTempSensors": "none - IOHIDDeviceCreate fails",
+      "nvmeTemperature": "none - not tested",
+      "btmTemperature": "low - device opens but no report data",
+      "fanRPM": "none - SMC key reads blocked",
+      "smcKeyRead": "blocked - client connects but operations fail",
+      "iohidReportRead": "blocked - device create fails for temp sensors; BTM opens but returns no data"
+    },
+    "portabilityWarnings": [
+      "M5 Pro only - M4 Pro NOT tested",
+      "Apple Silicon Generation 4 SMC differs from Generation 3",
+      "HID-based sensors not accessible as IOHIDDevice from unprivileged processes",
+      "BTM device access pattern may differ from temperature sensors"
+    ],
+    "status": "investigation_complete - no readable sensors via direct Swift/IOKit; only battery temp remains accessible"
+  },
+  "gate5dEvidence": {
+    "session": "2026-12-06 Gate 5D SMC Protocol and libSMC Investigation",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null,
+      "firmware": "20457.1.29"
+    },
+    "libSMC": {
+      "tbd_in_sdk": null,
+      "physical_dylib_on_disk": null,
+      "dlopen_success": null,
+      "dlopen_path": "/usr/lib/libSMC.dylib",
+      "symbols_resolved": [
+        "SMCOpenAppleSMC",
+        "SMCCloseAppleSMC",
+        "SMCReadKey",
+        "SMCReadKeyAsNumeric",
+        "SMCGetKeyInfo",
+        "SMCMakeUInt32Key",
+        "SMCGetKeyFromIndex",
+        "SMCReadKeyWithKnownSize"
+      ],
+      "smc_open_result": null,
+      "smc_open_name": "SMC_STATUS_SUCCESS",
+      "smc_read_results": [
+        {
+          "key": "MSST",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "TS0C",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "TS1C",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "TS2C",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "Temp",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "HTP ",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "CPU0",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        },
+        {
+          "key": "GPU0",
+          "status": null,
+          "type": null,
+          "size": null,
+          "hex": "0000...0000"
+        }
+      ],
+      "smc_close_result": null,
+      "smc_close_name": "KERN_INVALID_RIGHT",
+      "classification": "library-loadable-but-keys-unreadable"
+    },
+    "appleSMC": {
+      "kextLoaded": null,
+      "kextVersion": "3.1.9",
+      "endpointPresent": null,
+      "endpointClass": "AppleSMCKeysEndpoint",
+      "ioUserClientClass": "AppleSMCClient",
+      "generation": null,
+      "selectors": {
+        "0": {
+          "all_operations": "KERN_SUCCESS",
+          "output_zeroed": null,
+          "note": "New Gen 4 entry point - old struct format incompatible"
+        },
+        "1": {
+          "all_operations": "KERN_SUCCESS",
+          "output_zeroed": null,
+          "note": "New Gen 4 entry point - old struct format incompatible"
+        },
+        "2": {
+          "all_operations": "KERN_FAILURE",
+          "note": "Old Gen 3 read selector - blocked in Gen 4"
+        },
+        "3_through_7": {
+          "all_operations": "KERN_INVALID_ARGUMENT",
+          "note": "Invalid selectors in Gen 4"
+        }
+      },
+      "classification": "generation-4-protocol-different-from-generation-3"
+    },
+    "ioHID": {
+      "appleBTM": {
+        "open_result": "KERN_SUCCESS",
+        "report_read_result": "KERN_FAILURE (-536870206)",
+        "report_len": null,
+        "report_data": "all zeros",
+        "classification": "opens-but-reports-fail-with-zero-filled-buffers"
+      },
+      "appleARM PMUTempSensor": {
+        "iohid_device_create": "FAIL for all 75 services",
+        "classification": "not-openable-as-hid-devices"
+      }
+    },
+    "temperatureSensors": {
+      "discovered": null,
+      "readable": null,
+      "readable_sensor": {
+        "type": "BatteryTemperature",
+        "source": "AppleSmartBattery",
+        "confidence": "medium",
+        "notes": "Only accessible without elevated privileges"
+      },
+      "smc_keys_unreadable": null,
+      "iohid_sensors_unreadable": null
+    },
+    "diagnosticUtility": "scripts/smc-lib-test/",
+    "buildResult": "BUILD SUCCEEDED (Swift 6.4.2, macOS 27.0, IOKit + IOKit.hid)",
+    "testResult": "75 Macroscope tests passed, 0 failures",
+    "productionSourceChanged": null,
+    "confidence": {
+      "batteryTemperature": "medium",
+      "armPMUTempSensors": "none - IOHIDDeviceCreate fails",
+      "nvmeTemperature": "none - not tested",
+      "btmTemperature": "none - IOHID report read fails",
+      "fanRPM": "none - SMC key reads blocked",
+      "smcKeyRead": "blocked - libSMC SMCReadKey returns -1 for all keys",
+      "iohidReportRead": "blocked - BTM opens but report read fails"
+    },
+    "portabilityWarnings": [
+      "M5 Pro only - M4 Pro NOT tested",
+      "Generation 4 AppleSMC protocol differs from Generation 3",
+      "libSMC.dylib is loadable but temperature keys return error -1",
+      "HID-based sensors not accessible as IOHIDDevice"
+    ],
+    "status": "investigation_complete - libSMC.dylib loadable but all SMC temperature keys return error -1; no readable CPU/GPU temperatures"
+  },
+  "gate5eEvidence": {
+    "session": "2026-12-06 Gate 5E Independent Sensor-Access Lead Validation",
+    "startTime": "2026-12-06T16:00:00Z",
+    "endTime": "2026-12-06T16:35:00Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null,
+      "firmware": "20457.1.29"
+    },
+    "researchSources": [
+      {
+        "name": "bradr23/mac-fan-speed",
+        "license": "MIT",
+        "url": "https://github.com/bradr23/mac-fan-speed",
+        "relevantCode": "Sources/SMCKit/Fans.swift,Temperature.swift,SMCConnection.swift,CIOHIDShim/",
+        "findings": "Fan keys F0Ac/F1Ac with Gen 4 SMC struct; IOHIDEventSystemClient for temperature; SMC key enumeration via keyFromIndex"
+      },
+      {
+        "name": "hholtmann/smcFanControl",
+        "license": "GPL-2.0",
+        "url": "https://github.com/hholtmann/smcFanControl",
+        "relevantCode": "Intel-era SMC protocol reference",
+        "findings": "Historical Intel SMC conventions; not directly applicable to Apple Silicon"
+      }
+    ],
+    "fanRpmValidation": {
+      "test": "Fan RPM via SMC keys F0Ac-F4Ac",
+      "protocol": "Gen 4 AppleSMC with expanded SMCParamStruct",
+      "fanCountFromFNum": null,
+      "keysTested": [
+        "F0Ac",
+        "F1Ac",
+        "F2Ac",
+        "F3Ac",
+        "F4Ac",
+        "F0Mn",
+        "F1Mn",
+        "F2Mn",
+        "F3Mn",
+        "F4Mn",
+        "F0Mx",
+        "F1Mx",
+        "F2Mx",
+        "F3Mx",
+        "F4Mx",
+        "F0Tg",
+        "F1Tg",
+        "F2Tg",
+        "F3Tg",
+        "F4Tg",
+        "F0Md",
+        "F1Md",
+        "F2Md",
+        "F3Md",
+        "F4Md"
+      ],
+      "result": "All keys return KERN_SUCCESS (result=0) with dataSize=0",
+      "classification": "keys_exist_but_unreadable_from_unprivileged_processes",
+      "confidence": "none",
+      "notes": "FNum reports 5 fans. F0Ac-F4Ac all return success with no data. Gen 4 struct format accepted by kernel but SMC enforces access controls."
+    },
+    "smcTemperatureKeyValidation": {
+      "test": "SMC temperature keys Tp*, Te*, Tg* and candidates",
+      "protocol": "Gen 4 AppleSMC with expanded SMCParamStruct",
+      "keysTested": [
+        "MSST",
+        "TS0C",
+        "TS1C",
+        "TS2C",
+        "TP0b",
+        "TP1b",
+        "TP2b",
+        "TE0b",
+        "TE1b",
+        "TG0b",
+        "TG1b",
+        "Temp",
+        "HTP ",
+        "CPU0",
+        "GPU0",
+        "Tc0 ",
+        "Tg0 ",
+        "Te0 ",
+        "TH0P",
+        "TM0P",
+        "TB0T",
+        "TA0P",
+        "AS2C",
+        "ASTC",
+        "PRT ",
+        "SC0C",
+        "SP0 ",
+        "VTce",
+        "WaA0",
+        "sP72"
+      ],
+      "totalEnumerated": null,
+      "result": "All 31 keys return KERN_SUCCESS with dataSize=0. Key enumeration returns 0 total keys.",
+      "classification": "Gen4_SMC_accepts_commands_but_exposes_zero_keys",
+      "confidence": "none",
+      "notes": "Gen 4 AppleSMC returns KERN_SUCCESS for all operations but exposes ZERO keys via enumeration. Different from Gates 5C/5D where operations returned errors."
+    },
+    "ioHIDEventSystemValidation": {
+      "test": "Temperature via IOHID Event System",
+      "protocol": "IOHIDEventSystemClient -> CopyServices -> CopyEvent -> GetFloatValue",
+      "servicesFound": null,
+      "result": "SUCCESS",
+      "readings": [
+        {
+          "name": "PMU tdie1",
+          "smcKey": "TP1b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie2",
+          "smcKey": "TP2b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie3",
+          "smcKey": "TP3b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie4",
+          "smcKey": "TP4b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie5",
+          "smcKey": "TP5b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie6",
+          "smcKey": "TP6b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie7",
+          "smcKey": "TP7b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie8",
+          "smcKey": "TP8b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie9",
+          "smcKey": "TP9b",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie10",
+          "smcKey": "TPab",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie11",
+          "smcKey": "TPbl",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie12",
+          "smcKey": "TPcl",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie13",
+          "smcKey": "TPdl",
+          "celsius": null
+        },
+        {
+          "name": "PMU tdie14",
+          "smcKey": "TPel",
+          "celsius": null
+        }
+      ],
+      "excluded": [
+        {
+          "name": "PMU tcal",
+          "smcKey": "TP0Z",
+          "celsius": null,
+          "reason": "calibration_reference"
+        },
+        {
+          "name": "PMU tdev1",
+          "smcKey": "TP1d",
+          "celsius": null,
+          "reason": "garbage"
+        }
+      ],
+      "units": "Celsius (direct float)",
+      "accessRequirement": "None - read-only unprivileged",
+      "classification": "validated_read_only_access",
+      "confidence": "high",
+      "notes": "CORRECT interface for Apple Silicon temperatures. 14 valid PMU tdie sensors. SMC keys from LocationID property. NOT IOHIDDeviceCreate which failed in Gates 5C/5D."
+    },
+    "diagnosticUtility": "scripts/smc-hid-event-diagnostic/",
+    "buildResult": "BUILD SUCCEEDED (Swift 6.4.2, macOS 27.0, IOKit + IOKit.hid + CIOHIDShim)",
+    "testResult": "75 Macroscope tests passed, 0 failures",
+    "productionSourceChanged": null,
+    "confidence": {
+      "fanRPM": "none",
+      "cpuTemperature": "high",
+      "gpuTemperature": "low",
+      "soCTemperature": "high",
+      "nvmeTemperature": "medium",
+      "batteryTemperature": "medium",
+      "smcKeyRead": "blocked",
+      "iohidEventSystem": "validated"
+    },
+    "status": "validated - IOHID event system provides trustworthy CPU/SoC die temperatures; fan RPM and SMC temperature keys remain inaccessible"
+  },
   "nextCheckpoint": {
-    "name": "review_and_commit_gate_4b_then_hardware_sensor_discovery",
+    "name": "review_commit_gate_5f_5g_checkpoint_then_continue_mapping_and_overhead_validation",
+    "status": "human_top_boundary_confirmed_other_investigations_open",
     "requiredEvidence": [
-      "Review all 13 Gate 4B changed files, including GPU source and workload utilities",
-      "Confirm status.json records experimental GPU human acceptance",
-      "Confirm no generated build artifacts or unrelated files are staged",
-      "Commit and push Gate 4B to macroscope branch only",
-      "Do not merge macroscope into main before a human-approved functional 1.0 release",
-      "Keep exact GPU calibration and M4 Pro compatibility explicitly unverified",
-      "Preserve GPU secondary-detail truncation and extreme resizing as deferred refinements",
-      "Begin hardware temperature and fan sensor discovery only after preserving Gate 4B"
+      "Review all 24 changed files and confirm no build artifacts or secrets",
+      "Preserve human-provided AGENTS.md and diagnostic utilities",
+      "Commit and push to macroscope branch only after human review",
+      "Do not merge into main before explicit human-approved functional 1.0",
+      "Continue GPU sensor-mapping evidence and long-duration overhead validation before labeling sensors"
     ]
   },
-  "reconciliationNote": "2026-12-05: Josh human-accepted Gate 4B experimental GPU telemetry on the M5 Pro. Macroscope reached 100% Device utilization during a corrected sustained Metal compute workload while Activity Monitor GPU History showed sustained activity. Josh confirmed GPU utilization fell toward baseline after the workload stopped. CPU, Memory and Thermal remain functional; shared card centering and normal application operation were human-confirmed. Exact GPU percentage calibration, undocumented IORegistry stability, M4 Pro compatibility, GPU secondary-detail truncation and extreme window sizing remain unresolved or deferred. Gate 4B is not a production-ready 1.0 release, and the macroscope branch must not merge into main without explicit human approval."
+  "gate5fEvidence": {
+    "session": "2026-12-06 Gate 5F Experimental Live Die Temperatures",
+    "startTime": "2026-12-06T23:00:00Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null
+    },
+    "implementation": {
+      "provider": "TemperatureProvider reads PMU tdie sensors via IOHID event system (IOHIDEventSystemClientCreate -> CopyServices -> CopyEvent -> GetFloatValue). Symbol resolution via dlopen at runtime. Excludes PMU tcal and PMU tdev. Preserves literal sensor identities.",
+      "model": "TemperatureModel polls provider on 1-second MainActor timer. Publishes [TemperatureSensorReading] via @Published. Auto-starts on init. Clean cancellation in deinit.",
+      "card": "LiveMetricCard.temperature(_:sensorIndex:) factory reuses existing card. Green accent, Celsius units, N/A for unavailable. No CPU/GPU labels.",
+      "layout": "Temperature section below main 4-card row. Rows of up to 7 cards. Scrollable when tall."
+    },
+    "sensorSource": {
+      "interface": "IOHID event system (IOHIDEventSystemClient)",
+      "accessRequirement": "None - read-only unprivileged",
+      "validatedIn": "Gate 5E (scripts/smc-hid-event-diagnostic/)",
+      "runtimeBridge": "dlopen IOKit.framework + dlsym for private symbols"
+    },
+    "discoveredSensors": [
+      "PMU tdie1",
+      "PMU tdie2",
+      "PMU tdie3",
+      "PMU tdie4",
+      "PMU tdie5",
+      "PMU tdie6",
+      "PMU tdie7",
+      "PMU tdie8",
+      "PMU tdie9",
+      "PMU tdie10",
+      "PMU tdie11",
+      "PMU tdie12",
+      "PMU tdie13",
+      "PMU tdie14"
+    ],
+    "excludedSensors": [
+      "PMU tcal (calibration reference)",
+      "PMU tdev1-tdev8 (garbage values ~-9200C)"
+    ],
+    "samplingInterval": "1.0 second",
+    "buildResult": "BUILD SUCCEEDED (Xcode 27, macOS 27.0, arm64)",
+    "testResult": "90 tests passed, 0 failures (75 existing + 15 new)",
+    "pathValidation": "All indexed paths validated",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app",
+    "executablePath": "/private/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+    "deploymentTarget": "27.0",
+    "runningPid": null,
+    "sourceFilesAdded": [
+      "Sources/Macroscope/Temperature/TemperatureProvider.swift",
+      "Sources/Macroscope/Temperature/TemperatureModel.swift"
+    ],
+    "sourceFilesModified": [
+      "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+      "Sources/Macroscope/MacroscopeApp.swift",
+      "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "code-index.json",
+      "status.json",
+      "README.md",
+      "LESSONS.md"
+    ],
+    "cpuMemoryThermalGpuRegression": "all 75 existing tests pass; CPU, Memory, Thermal, GPU providers and models unchanged",
+    "humanAcceptance": {
+      "status": "pending",
+      "note": "Root cause identified and corrected. Temperature provider now returns 14 sensors via inline CIOHID wrappers (no C build target needed). SwiftUI section now always renders. Human observation required for final acceptance."
+    }
+  },
+  "reconciliationNote": "2026-12-05: Josh human-accepted Gate 4B experimental GPU telemetry on the M5 Pro. Macroscope reached 100% Device utilization during a corrected sustained Metal compute workload while Activity Monitor GPU History showed sustained activity. Josh confirmed GPU utilization fell toward baseline after the workload stopped. CPU, Memory and Thermal remain functional; shared card centering and normal application operation were human-confirmed. Exact GPU percentage calibration, undocumented IORegistry stability, M4 Pro compatibility, GPU secondary-detail truncation and extreme window sizing remain unresolved or deferred. Gate 4B is not a production-ready 1.0 release, and the macroscope branch must not merge into main without explicit human approval.\n\n2026-12-06 Gate 5A: Hardware sensor discovery completed. 30 temperature sensor services discovered (23 AppleARMPMUTempSensor, 1 NVMe, 6 battery). Only 1 readable: battery temp via AppleSmartBattery (~30-31C). No fan services in IORegistry. AppleSMCKeysEndpoint present, no direct key read. powermetrics requires sudo. No sysctl thermal keys.\n\n2026-12-06 Gate 5B: AppleSMC kext 3.1.9 loaded; endpoint Generation 4 with AppleSMCClient, no direct key read via ioreg. 4 IOHID sensor classes discovered (PMU temp, NVMe temp, BTM, SPU) all using HID Usage Page 0xFF00; values require IOHIDDevice open - no Python IOKit bindings. powermetrics requires sudo. No fan RPM accessible. Only battery temperature readable without elevated privileges. No production implementation. M4 Pro NOT tested.\n\n2026-12-06 Gate 5C: Direct Swift/IOKit sensor access tested. AppleSMC: client connection SUCCEEDS (KERN_SUCCESS, port=3347) but all key read/get_info operations FAIL (KERN_INVALID_ARGUMENT/KERN_FAILURE) for 8 test keys. IOHID: 75 AppleARMPMUTempSensor services found but ALL fail at IOHIDDeviceCreate (not openable as HID devices from unprivileged processes). AppleBTM: successfully created and opened as IOHIDDevice but feature/input report reads return no data. No fan RPM accessible. Only battery temperature remains readable. Diagnostic utility created at scripts/smc-hid-diagnostic/. All 75 Macroscope tests pass. Production source unchanged. M4 Pro NOT tested.\n2026-12-06: Independent research identified unverified alternate sensor-access leads (F0Ac/F1Ac, Tp*/Te*/Tg*, IOHID event-system). Gate 5A-5D failures remain historical observations, not proof of universal inaccessibility. Gate 5E pending; no CPU/GPU temperatures or fan RPM implemented.\n2026-12-06 human checkpoint: Josh confirmed no cards move above the window top boundary after Gate 5G. All 14 PMU tdie temperature cards render and update; extreme narrow layout is deferred. Gate 5G agent reported 93 passing tests and initial 2-6% CPU / 51-90MB RSS overhead. GPU sensor mapping and long-duration resource stability remain unresolved. No physical CPU/GPU sensor labels authorized.",
+  "independentSensorResearch": {
+    "status": "validated_on_m5_pro",
+    "finding": "IOHID event system (IOHIDEventSystemClientCreate) VALIDATED as working temperature source. 14 PMU tdie sensors provide valid CPU/SoC die temperatures (34-41C). Fan RPM keys (F0Ac-F4Ac) exist but return no data. SMC temperature keys (Tp*/Te*/Tg*) return no data. Gen 4 AppleSMC exposes zero keys.",
+    "validatedLeads": [
+      {
+        "lead": "IOHID event-system access",
+        "status": "VALIDATED",
+        "source": "bradr23/mac-fan-speed (MIT)"
+      },
+      {
+        "lead": "Fan keys F0Ac/F1Ac",
+        "status": "EXISTS_BUT_BLOCKED",
+        "source": "bradr23/mac-fan-speed (MIT)"
+      },
+      {
+        "lead": "Temperature keys Tp*/Te*/Tg*",
+        "status": "BLOCKED",
+        "source": "Independent research"
+      }
+    ],
+    "requiredNextStep": "None for Gate 5E. Validation complete. If production temperature cards are authorized, use IOHID event system with CIOHIDShim bridge.",
+    "doNotInfer": "SMC key blocking does not prove IOHID event system is blocked. Different interfaces have different access controls."
+  },
+  "gate5gEvidence": {
+    "session": "2026-12-06 Gate 5G Core Stabilization and Sensor Mapping",
+    "startTime": "2026-12-06T23:30:00Z",
+    "endTime": "2026-12-07T01:35:00Z",
+    "hardware": {
+      "model": "MacBook Pro (Mac17,9)",
+      "chip": "Apple M5 Pro",
+      "macos": "27.0.1 (26A434)",
+      "kernel": "Darwin 27.0.0",
+      "ram_gb": null
+    },
+    "dashboardFix": {
+      "rootCause": "GeometryReader nested inside ScrollView (via scrollableWhenTall) caused content to shift above visible area. The GeometryReader inside ScrollView reports content size, and the VStack frame(maxHeight:.infinity) conflicted with ScrollView layout.",
+      "correction": "Restructured ContentView so ScrollView is nested INSIDE GeometryReader. GeometryReader measures available window space; ScrollView scrolls when content exceeds it. Removed scrollableWhenTall() extension.",
+      "successCriterion": "THE DASHBOARD FIRST ROW REMAINS ACCESSIBLE"
+    },
+    "iohidLifecycle": {
+      "before": "ciohidReleaseClient did nothing. CFArray from CopyServices never released. Each sample leaked one client + one CFArray.",
+      "after": "Added CFRelease function pointer resolved via dlopen. ciohidReleaseClient calls resolved CFRelease. CFArray released via defer. Each sample creates and properly releases one client + one CFArray.",
+      "swift6Note": "CFRelease is unavailable in macOS 27 Swift SDK; resolved via dlopen+dlsym runtime function pointer."
+    },
+    "collectionOverhead": {
+      "method": "ps -eo pid,rss,%cpu sampled every 1s",
+      "rss_kb": null,
+      "cpu_percent": null,
+      "samplingInterval": "1.0s temperature, 500ms CPU/Memory/GPU/Thermal",
+      "cadenceVerified": null
+    },
+    "humanAcceptance": {
+      "dashboardTopBoundary": "Josh confirmed no cards move above top boundary during resizing",
+      "temperatureCards": "14 PMU tdie cards visibly rendered and live updates previously confirmed",
+      "applicationLifecycle": "previously human-confirmed normal behavior; no new regression reported",
+      "extremeNarrowLayout": "deferred",
+      "sensorMapping": "CPU-responsive agent evidence only; GPU association not established",
+      "resourceStability": "short-term agent observation only; long-duration validation pending",
+      "overall": "development_checkpoint_accepted_for_continued_testing_not_full_release_acceptance"
+    }
+  },
+  "gate5gSensorMapping": {
+    "method": "scripts/sensor-mapping.py, 30s phases",
+    "phases": {
+      "baseline": null,
+      "cpu_workload": null,
+      "recovery": null,
+      "gpu_workload": null
+    },
+    "sensorResponse": {
+      "all_14_sensors": "confirmed_cpu_responsive_under_bounded_workload",
+      "largest_delta": {
+        "sensor": "tdie1",
+        "delta_c": null
+      },
+      "highest_baseline": {
+        "sensor": "tdie8",
+        "c": null
+      },
+      "lowest_baseline": {
+        "sensor": "tdie2",
+        "c": null
+      }
+    },
+    "candidateAssociations": [
+      {
+        "sensor": "tdie8",
+        "confidence": "likely_soc_or_gpu_nearby",
+        "evidence": "highest baseline + largest CPU delta"
+      },
+      {
+        "sensor": "tdie6",
+        "confidence": "likely_soc_or_gpu_nearby",
+        "evidence": "second-highest baseline + second-largest delta"
+      },
+      {
+        "sensor": "tdie1",
+        "confidence": "likely_cpu_cluster",
+        "evidence": "largest absolute delta"
+      }
+    ],
+    "gpuWorkloadLimitation": "Only 4 samples collected during GPU phase; GPU-specific response unconfirmed",
+    "classification": "all_14_confirmed_cpu_responsive; gpu_unconfirmed; m4_pro_not_tested",
+    "evidenceFile": "/tmp/macroscope-sensor-mapping.jsonl",
+    "humanAcceptance": "pending"
+  },
+  "gate5gTests": {
+    "total": null,
+    "passed": null,
+    "failed": null,
+    "new": [
+      "testMultipleSamplesDoNotAccumulateResources",
+      "testProviderReleaseClientAndArrayOnEachSample",
+      "testDashboardContentStartsAccessible"
+    ]
+  },
+  "gate5gBuild": {
+    "result": "BUILD SUCCEEDED",
+    "target": "macOS 27.0 arm64",
+    "appPath": "/tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app"
+  },
+  "gate5gPathValidation": "All indexed paths validated (30 source/test, 10 tool, 9 key project files)",
+  "gate5gUnresolved": [
+    "GPU workload phase limited samples",
+    "CPU util parsing needs validation under load",
+    "Thermal state API unclear on macOS 27",
+    "M4 Pro NOT tested",
+    "Long-duration IOHID memory/resource stability not independently validated",
+    "Sensor-to-CPU/GPU physical associations unverified; GPU phase only four samples",
+    "Extreme narrow temperature-card layout deferred",
+    "M4 Pro hardware compatibility not tested"
+  ]
 }
