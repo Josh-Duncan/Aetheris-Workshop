@@ -361,6 +361,90 @@
         "Sources/Macroscope/ApplicationMetadata.swift"
       ],
       "utilities": []
+    },
+    {
+      "id": "history-ring-buffer",
+      "purpose": "Fixed-capacity, overwrite-oldest ring buffer for timestamped samples. Supports insertion, chronological snapshot, time-based pruning, and subscript access. Used by all metric history stores. Not Sendable (single-threaded MainActor access).",
+      "sourcePath": "Sources/Macroscope/History/RingBuffer.swift",
+      "testPath": "Tests/MacroscopeTests/History/HistoryTests.swift",
+      "dependencies": [
+        "Foundation"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "history-config",
+      "purpose": "Retention configuration for the history system. Maintains retentionMinutes (default 60) and computed maxSamplesPerMetric. Single source of truth for retention parameters.",
+      "sourcePath": "Sources/Macroscope/History/HistoryConfig.swift",
+      "testPath": "Tests/MacroscopeTests/History/HistoryTests.swift",
+      "dependencies": [],
+      "utilities": []
+    },
+    {
+      "id": "history-samples",
+      "purpose": "Compact timestamped sample value types for all metric families: CPUSample, MemorySample, ThermalSample, GPUSample, DiskSample, NetworkSample, TemperatureSample. Each conforms to HistorySampleProtocol for time-based pruning. All value types (structs), Sendable.",
+      "sourcePath": "Sources/Macroscope/History/Samples.swift",
+      "testPath": "Tests/MacroscopeTests/History/HistoryTests.swift",
+      "dependencies": [
+        "Foundation"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "history-temperature",
+      "purpose": "Bounded in-memory history for temperature sensor readings with variable sensor inventories. Maintains a separate RingBuffer per sensor, keyed by literal sensor name. Handles sensor appearance, disappearance (unavailable sentinels), and per-sensor time-based pruning. @MainActor.",
+      "sourcePath": "Sources/Macroscope/History/TemperatureHistory.swift",
+      "testPath": "Tests/MacroscopeTests/History/HistoryTests.swift",
+      "dependencies": [
+        "Foundation",
+        "Sources/Macroscope/History/RingBuffer.swift",
+        "Sources/Macroscope/History/HistoryConfig.swift",
+        "Sources/Macroscope/History/Samples.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "history-query",
+      "purpose": "Read-only query interface for bounded in-memory telemetry history. Defines TimeRange and HistoryQueryProtocol with per-metric query methods returning chronological snapshots. No internal buffers are exposed or mutated.",
+      "sourcePath": "Sources/Macroscope/History/HistoryQuery.swift",
+      "testPath": "Tests/MacroscopeTests/History/HistoryTests.swift",
+      "dependencies": [
+        "Foundation",
+        "Sources/Macroscope/History/Samples.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "history-ingestor",
+      "purpose": "Central coordinator that ingests telemetry from live models into bounded in-memory history buffers. Subscribes to each model's @Published reading via Combine (no duplicate polling). Each metric has its own ring buffer. Temperature uses TemperatureHistory for variable sensor inventories. Periodic retention pruning runs every 30 seconds. @MainActor, ObservableObject.",
+      "sourcePath": "Sources/Macroscope/History/HistoryIngestor.swift",
+      "testPath": "Tests/MacroscopeTests/History/HistoryTests.swift",
+      "dependencies": [
+        "Combine",
+        "Foundation",
+        "SwiftUI",
+        "Sources/Macroscope/History/RingBuffer.swift",
+        "Sources/Macroscope/History/HistoryConfig.swift",
+        "Sources/Macroscope/History/Samples.swift",
+        "Sources/Macroscope/History/TemperatureHistory.swift",
+        "Sources/Macroscope/History/HistoryQuery.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "history-tests",
+      "purpose": "Deterministic tests for the bounded in-memory telemetry history system. Covers ring buffer insertion/order/eviction/pruning, temperature sensor inventory changes, retention configuration, time range queries, and history ingestor integration. 14 tests total.",
+      "sourcePath": "Tests/MacroscopeTests/History/HistoryTests.swift",
+      "testPath": null,
+      "dependencies": [
+        "Sources/Macroscope/History/RingBuffer.swift",
+        "Sources/Macroscope/History/HistoryConfig.swift",
+        "Sources/Macroscope/History/Samples.swift",
+        "Sources/Macroscope/History/TemperatureHistory.swift",
+        "Sources/Macroscope/History/HistoryQuery.swift",
+        "Sources/Macroscope/History/HistoryIngestor.swift"
+      ],
+      "utilities": []
     }
   ]
 }

@@ -31,6 +31,7 @@ struct ContentView: View {
     @StateObject private var tempModel = TemperatureModel()
     @StateObject private var diskModel = DiskModel()
     @StateObject private var networkModel = NetworkModel()
+    @StateObject private var history = HistoryIngestor()
 
     var body: some View {
         // GeometryReader measures the available window space.
@@ -103,6 +104,16 @@ struct ContentView: View {
             // Minimum usable window size.
             .frame(minWidth: minWidth, maxWidth: .infinity,
                    minHeight: minHeight, maxHeight: .infinity)
+            .onAppear {
+                // Begin ingesting samples from live models after all @StateObject
+                // properties are initialized. This avoids the SwiftUI restriction
+                // that @StateObject properties cannot be referenced during init.
+                history.startSubscribing(
+                    cpu: cpuModel, memory: memoryModel, thermal: thermalModel,
+                    gpu: gpuModel, disk: diskModel, network: networkModel,
+                    temperature: tempModel
+                )
+            }
         }
     }
 

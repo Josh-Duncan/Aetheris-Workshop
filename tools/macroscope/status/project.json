@@ -11,7 +11,7 @@
     "baseCommit": "43323f1",
     "baseCommitSubject": "Add live network telemetry and validation harness",
     "releaseSourceState": "Macroscope 0.1.0 Build 1 artifact was produced from an uncommitted working tree based on 43323f1; record the exact commit after the checkpoint is committed",
-    "latestAgentReportedTests": "154 passed, 0 failed",
+    "latestAgentReportedTests": "168 passed, 0 failed",
     "latestAgentReportedBuild": "native arm64 build succeeded"
   },
   "documentation": {
@@ -83,7 +83,36 @@
     "nextDevelopmentGate": {
       "gate": "7A",
       "objective": "Bounded in-memory telemetry history with timestamped samples and clean lifecycle behavior",
-      "graphsDeferredUntil": "history_model_validation_complete"
+      "graphsDeferredUntil": "history_model_validation_complete",
+      "status": "human-accepted",
+      "testCount": 173,
+      "testFailures": 0,
+      "memoryOverheadMB": 12,
+      "cpuOverheadPercent": 2.0,
+      "regressionFixed": "Moved @StateObject models back to ContentView; used .onAppear to start history subscriptions",
+      "rootCause": "ContentView was plain struct View without @ObservedObject, so SwiftUI did not re-render when models published",
+      "liveIngestionConfirmed": true,
+      "timestampFidelityConfirmed": true,
+      "subscriptionLifecycleConfirmed": true,
+      "boundedStorageConfirmed": true,
+      "crashFixed": true,
+      "crashRootCause": "RingBuffer.pruneOlderThan: insertIndex = prunedCount without modulo caused EXC_BREAKPOINT when prunedCount == capacity",
+      "humanAccepted": {
+        "machine": "M5 Pro MacBook Pro",
+        "date": "2026-12-08",
+        "elapsed": "2 hours, 45 minutes",
+        "results": [
+          "Application remained running and responsive",
+          "All seven telemetry families displayed live values",
+          "All 14 PMU temperature sensors remained available",
+          "No recurrence of the ring-buffer crash",
+          "Disk and Network totals displayed coherently"
+        ]
+      },
+      "unresolved": [
+        "Long-term memory efficiency over 24+ hours",
+        "Resource stability under sustained 60-minute retention boundary"
+      ]
     }
   }
 }

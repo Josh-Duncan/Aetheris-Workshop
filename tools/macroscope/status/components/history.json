@@ -2,12 +2,68 @@
   "schemaVersion": 1,
   "component": "history",
   "implementationKey": "history",
-  "state": "not_started",
-  "implementationState": "deferred_until_live_acceptance",
+  "state": "implemented",
+  "implementationState": "gate-7a-bounded-in-memory-history-complete",
   "workItemReferences": [],
-  "files": [],
-  "validation": {},
-  "workItems": {},
+  "files": [
+    "Sources/Macroscope/History/RingBuffer.swift",
+    "Sources/Macroscope/History/HistoryConfig.swift",
+    "Sources/Macroscope/History/Samples.swift",
+    "Sources/Macroscope/History/TemperatureHistory.swift",
+    "Sources/Macroscope/History/HistoryQuery.swift",
+    "Sources/Macroscope/History/HistoryIngestor.swift",
+    "Tests/MacroscopeTests/History/HistoryTests.swift"
+  ],
+  "validation": {
+    "tests": "173 total (154 original + 19 new), 0 failures",
+    "build": "native arm64 build succeeded",
+    "pathValidation": "all indexed paths validated",
+    "memoryOverhead": "~12-14 MB RSS increase (110 MB vs 96-98 MB baseline)",
+    "cpuOverhead": "~1.5-2.0% CPU increase (3.5-5.5% vs 1.8-1.9% baseline)",
+    "liveIngestion": "CONFIRMED: HistoryIngestor receives CPU, Memory, Thermal, GPU, Disk, Network, and Temperature samples from live models",
+    "timestampFidelity": "Wall-clock and monotonic timestamps preserved per-sample; chronological order maintained",
+    "subscriptionLifecycle": "Combine subscriptions active via .onAppear; pruning timer runs every 30s",
+    "regressionFixed": "Moved @StateObject models back to ContentView; SwiftUI observation chain restored",
+    "crashFixed": "RingBuffer.pruneOlderThan: insertIndex = prunedCount % capacity (was missing modulo)",
+    "crashRootCause": "After pruning retains all samples, insertIndex == capacity caused EXC_BREAKPOINT on next insert",
+    "humanValidation": {
+      "machine": "M5 Pro MacBook Pro",
+      "date": "2026-12-08",
+      "launchTime": "7:29 AM PST",
+      "observationTime": "10:14 AM PST",
+      "elapsed": "2 hours, 45 minutes",
+      "results": [
+        "Application remained running and responsive",
+        "All seven telemetry families displayed live values",
+        "All 14 PMU temperature sensors remained available",
+        "No recurrence of the ring-buffer crash",
+        "Disk and Network totals displayed coherently"
+      ],
+      "status": "human-accepted"
+    }
+  },
+  "workItems": {
+    "ringBuffer": "bounded overwrite-oldest buffer with pruning",
+    "sampleTypes": "compact value types for all 7 metric families",
+    "temperatureHistory": "per-sensor ring buffers with inventory tracking",
+    "historyQuery": "read-only query interface, no buffer mutation",
+    "historyIngestor": "Combine-based subscription to all models",
+    "integration": "wired into App/ContentView lifecycle"
+  },
   "knownIssues": [],
-  "observations": []
+  "observations": [
+    "History ingestor subscribes to existing model timers via Combine; no duplicate polling",
+    "Default retention is 60 minutes, configurable via HistoryConfig",
+    "Ring buffer capacity is computed from retention and sampling interval",
+    "Time-based pruning runs every 30 seconds as secondary defense",
+    "Capacity-based eviction is primary memory limiter",
+    "Temperature sensors with variable inventories handled per-sensor",
+    "Gate 7A accepted: history collects timestamped samples from existing telemetry",
+    "REGRESSION: Moved @StateObject models to App.swift broke SwiftUI observation chain",
+    "FIX: Reverted models to ContentView @StateObject; added @StateObject history; used .onAppear to start subscriptions",
+    "Root cause: ContentView was plain struct View without @ObservedObject, so SwiftUI did not re-render when models published",
+    "CRASH: RingBuffer.pruneOlderThan set insertIndex = prunedCount without modulo, causing EXC_BREAKPOINT when prunedCount == capacity",
+    "FIX: Changed insertIndex = prunedCount % capacity in pruneOlderThan",
+    "Root cause: After pruning retains all samples, insertIndex == capacity is out of bounds for next insert"
+  ]
 }

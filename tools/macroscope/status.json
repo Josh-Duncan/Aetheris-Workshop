@@ -3,8 +3,8 @@
   "project": "Macroscope",
   "recordedAt": "2026-12-07T17:09:53-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "release-0.1.0-gate-6b-hardware-validation",
-  "overallState": "macroscope_0_1_0_build_1_gate_6b_running_on_m4_pro_extended_observation_in_progress_m1_external_validation_pending",
+  "phase": "release-0.1.0-gate-7a-history-implementation",
+  "overallState": "gate_7a_human_accepted_173_tests_passing_2h45m_validation",
   "statusPointers": {
     "projectStatusFile": "status/project.json",
     "provenanceFile": "status/provenance.json",
@@ -59,25 +59,24 @@
     }
   },
   "nextCheckpoint": {
-    "name": "preserve_0_1_0_versioning_and_hardware_validation_then_begin_gate_7a_history",
-    "status": "documentation_ready_m4_extended_observation_in_progress_m1_result_pending_but_not_blocking_gate_7a",
+    "name": "gate_7b_graph_development_pending",
+    "status": "gate_7a_human_accepted_173_tests_agent_reported_2h45m_runtime_observed",
     "requiredEvidence": [
-      "Review the versioning, About window, packaging, and hardware-validation documentation changes",
-      "Confirm Macroscope 0.1.0 (Build 1), Experimental, Gate 6B remains visible and functional on the M4 Pro",
-      "Confirm no generated ZIP, build products, credentials, serial numbers, or machine-specific paths are tracked",
-      "Record any M4 Pro stability, sensor-inventory, or telemetry anomalies observed during extended monitoring",
-      "Update the M1 hardware record only after the external tester reports actual application results",
-      "Commit and push the documentation and versioning checkpoint to macroscope after final repository review",
-      "Begin Gate 7A with bounded in-memory timestamped telemetry history; do not add graphs until the history model is validated"
+      "Preserve Gate 7A human-accepted implementation and ring-buffer crash correction in the macroscope branch",
+      "173 Macroscope tests passed (agent-reported), including five ring-buffer crash regression tests",
+      "December 8, 2026: human observed 2h45m of continuous operation after 7:29 AM PST launch, with seven telemetry families and 14 PMU sensors reporting",
+      "Commit and push the reviewed Gate 7A checkpoint to macroscope only; do not merge into main",
+      "Continue long-term memory efficiency and resource stability investigation as open validation work",
+      "Next development gate: 7B reusable graph rendering with dynamic numeric series, automatic colors, and current values; no Settings or persistence yet"
     ]
   },
   "validation": {
     "build": "macroscope_0_1_0_build_1_native_arm64_build_succeeded_agent_reported",
-    "tests": "release_versioning_regression_suite_154_of_154_passed_agent_reported",
-    "launch": "m4_pro_launch_interface_and_visible_telemetry_human_confirmed",
+    "tests": "gate_7a_173_of_173_passed_agent_reported_including_5_ring_buffer_crash_regressions",
+    "launch": "gate_7a_corrected_development_build_human_observed_running_from_2026_12_08_0729_PST_to_1014_PST; reported_PID_values_are_historical_not_current",
     "runningExecutableIdentity": "verified_by_ps_process_inspection_without_lldb_agent_reported",
     "continuousResize": "gate_5g_dashboard_top_boundary_human_confirmed_no_cards_above_title_bar; extreme_narrow_temperature_grid_deferred",
-    "humanAcceptance": "gate_6a_disk_and_gate_6b_network_live_behavior_human_observed_on_m5_pro; macroscope_0_1_0_build_1_interface_and_visible_telemetry_human_reported_working_on_m4_pro; numerical_calibration_long_duration_stability_and_m1_compatibility_remain_open",
+    "humanAcceptance": "gate_7a_functional_and_60_minute_retention_boundary_human_accepted_on_m5_pro_2026_12_08_0729_to_1014_PST_2h45m; all_seven_live_telemetry_families_and_14_PMU_sensors_visible; long_term_memory_efficiency_pending; prior_gate_6a_6b_and_m4_pro_baseline_preserved",
     "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_not_activity_monitor_equivalent; thermal_nominal_human_observed; gpu_workload_response_and_recovery_human_observed_but_exact_percentage_calibration_unverified",
     "observerEffect": "Controlled A/B/C comparison completed: Macroscope CPU ~1.83-1.88%, RSS ~96-98 MB; system CPU delta between running/stopped ~0.2% (within noise); GPU subprocess latency ~103-120ms/sample; total collection latency ~327-336ms (IOHID bottleneck ~223ms)",
     "releaseIdentity": "macroscope_0_1_0_build_1_experimental_gate_6b",

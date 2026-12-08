@@ -11,7 +11,7 @@ final class MacroscopeTests: XCTestCase {
 
     @MainActor
     func testContentViewHasText() throws {
-        let view = ContentView()
+        let view = makeTestContentView()
         // View is a Value type; structure is valid if it compiles and instantiates.
         XCTAssertNotNil(view, "ContentView should be instantiable")
     }
@@ -1006,10 +1006,11 @@ final class TemperatureModelTests: XCTestCase {
         }
     }
 
+    @MainActor
     func testDashboardContentStartsAccessible() {
         // Verify that ContentView structurally places the title and main
         // cards before the temperature section, so scrolling can reach them.
-        let view = ContentView()
+        let view = makeTestContentView()
         XCTAssertNotNil(view, "ContentView should be instantiable with all models")
     }
 
@@ -1667,4 +1668,10 @@ final class ApplicationMetadataTests: XCTestCase {
 private func parseIntSuffix(_ name: String) -> Int {
     let s = name.trimmingCharacters(in: CharacterSet.decimalDigits.inverted)
     return Int(s) ?? 0
+}
+
+/// Creates a ContentView with default models for testing.
+@MainActor
+private func makeTestContentView() -> ContentView {
+    return ContentView()
 }
