@@ -340,6 +340,27 @@
         "TestFileGenerator",
         "TransferPhases"
       ]
+    },
+    {
+      "id": "application-metadata",
+      "purpose": "Authoritative single-source application metadata. Reads CFBundleShortVersionString and CFBundleVersion from the Macroscope bundle; maintains developmentGate (\"Gate 6B\") and releaseClassification (\"Experimental\") as compile-time constants. Provides formatted display strings (versionLine, gateLine, aboutTitle) used by the About window. Bundle resolution handles both native-app and test-bundle contexts.",
+      "sourcePath": "Sources/Macroscope/ApplicationMetadata.swift",
+      "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
+      "dependencies": [
+        "Foundation"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "about-window",
+      "purpose": "Native macOS About window driven entirely by ApplicationMetadata. Displays Macroscope name, version line (from bundle), and gate/classification line (from maintained constants). No duplicated version constants. Accessed via Macroscope → About Macroscope menu command through AppDelegate.",
+      "sourcePath": "Sources/Macroscope/AboutWindow.swift",
+      "testPath": null,
+      "dependencies": [
+        "SwiftUI",
+        "Sources/Macroscope/ApplicationMetadata.swift"
+      ],
+      "utilities": []
     }
   ]
 }

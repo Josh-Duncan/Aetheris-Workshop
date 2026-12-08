@@ -554,3 +554,9 @@ Network cleanup was also previously unsafe: it could remove every non-symlink in
 Real SIGINT testing is not implied by unit cancellation tests. In live validation, the exact harness PID must receive SIGINT, exit status 130 must be observed, JSONL cancellation records and incomplete phase markers must be validated, and remote/local artifacts must be checked after shutdown.
 
 **Rule:** never call a live transfer successful until transmitted bytes, elapsed time, checksum match, JSONL records, and cleanup evidence agree. Never weaken manifest ownership checks to make cleanup appear complete.
+
+## 57. Versioning and build identification is a permanent requirement
+
+Gate 6B established permanent versioning policy for Macroscope. The marketing version (`CFBundleShortVersionString`), build number (`CFBundleVersion`), development gate, and release classification must be maintained as a single authoritative source. The About window reads everything from `ApplicationMetadata` — no duplicated version constants.
+
+**Rule:** every future gate must inspect, preserve (unless authorized), or increment version metadata; update `ApplicationMetadata.swift` for gate/classification changes; keep the About window synchronized; verify the compiled bundle; and record the result in status. Do not embed gate identifiers in `CFBundleVersion`.

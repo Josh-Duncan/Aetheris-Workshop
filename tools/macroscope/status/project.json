@@ -3,19 +3,25 @@
   "repositoryObservation": {
     "inspectedDuringThisDocumentationUpdate": true,
     "branch": "macroscope",
-    "workingTree": "historical_only; current Git status not independently inspected",
+    "workingTree": "versioning session reported 10 modified and 3 new files after starting from a clean tree; current Git status not independently inspected",
     "sourceState": "historical Gate 0 snapshot; see gate1Evidence, gate2Evidence, gate3Evidence, gate4bEvidence and code-index for later source",
     "testState": "Tests/MacroscopeTests/MacroscopeTests.swift",
     "xcodeProjectState": "Macroscope.xcodeproj/project.xcproj (Xcode 27 JSON format)",
-    "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])"
+    "packageState": "Package.swift (Swift 6.4, platforms: [.macOS(.v27)])",
+    "baseCommit": "43323f1",
+    "baseCommitSubject": "Add live network telemetry and validation harness",
+    "releaseSourceState": "Macroscope 0.1.0 Build 1 artifact was produced from an uncommitted working tree based on 43323f1; record the exact commit after the checkpoint is committed",
+    "latestAgentReportedTests": "154 passed, 0 failed",
+    "latestAgentReportedBuild": "native arm64 build succeeded"
   },
   "documentation": {
-    "agents": "reset_contract_prepared",
+    "agents": "versioning_policy_added_for_future_gate_and_build_updates",
     "bootstrap": "gate_5g_checkpoint_pointer_updated",
     "design": "reset_contract_prepared",
-    "lessons": "prototype_evidence_normalized_and_gpu_and_smc_hid_lessons_added",
-    "readme": "gate_4b_updated",
-    "status": "gate_5g_human_observation_reconciled"
+    "lessons": "versioning_lesson_added",
+    "readme": "macroscope_0_1_0_build_1_and_packaging_documented",
+    "status": "macroscope_0_1_0_gate_6b_cross_hardware_validation_checkpoint_documented",
+    "hardwareValidation": "m5_pro_baseline_m4_pro_initial_pass_and_m1_pending_records_added"
   },
   "toolingEvidence": {
     "codeIndex": "created: tools/macroscope/code-index.json (6 components at initial tooling checkpoint; agent reported)",
@@ -37,6 +43,47 @@
       "source": "status.json (flat file modularization)",
       "migratedAt": "2026-12-06T21:03:19.877481Z",
       "intention": "Lossless migration to modular status structure per Aetheris Coding Project Standard"
+    }
+  },
+  "releaseMilestone": {
+    "identity": {
+      "marketingVersion": "0.1.0",
+      "buildNumber": "1",
+      "developmentGate": "Gate 6B",
+      "classification": "Experimental",
+      "bundleIdentifier": "com.aetheris.Macroscope",
+      "minimumMacOS": "27.0",
+      "architecture": "arm64"
+    },
+    "source": {
+      "baseCommit": "43323f1",
+      "state": "uncommitted_working_tree_at_artifact_build_time",
+      "exactCheckpointCommit": null
+    },
+    "artifact": {
+      "name": "Macroscope-0.1.0-build1-Gate6B-arm64.zip",
+      "sha256": "c52b7b755552b87f651b8cc65b516d489fc622465926e98e706a74595dd3b833",
+      "configuration": "Debug",
+      "signing": "development_identity_not_developer_id"
+    },
+    "validation": {
+      "automated": "154 tests passed and native build succeeded, agent-reported",
+      "m5Pro": "development baseline and Gate 6B live network validation",
+      "m4Pro": "initial human validation passed; extended observation in progress",
+      "m1": "external validation pending"
+    },
+    "openItems": [
+      "Commit the versioning, packaging, and hardware-validation checkpoint and record the exact commit",
+      "Continue M4 Pro observation and record duration, anomalies, and actual PMU sensor inventory",
+      "Do not treat visually plausible telemetry as numerical calibration",
+      "Record the M1 result only after the external tester reports it",
+      "Use a Release configuration for future distributable builds unless Debug is explicitly required",
+      "Signing and notarization remain unresolved"
+    ],
+    "nextDevelopmentGate": {
+      "gate": "7A",
+      "objective": "Bounded in-memory telemetry history with timestamped samples and clean lifecycle behavior",
+      "graphsDeferredUntil": "history_model_validation_complete"
     }
   }
 }

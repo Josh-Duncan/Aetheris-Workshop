@@ -254,6 +254,22 @@
       ],
       "lastValidated": "2026-12-07T23:31:17Z",
       "validatedBehavior": "34-tests-pass, 256MB-smoke-transferred-and-checksum-verified, interface-counters-sampled, cleanup-pass, exact-PID-SIGINT-exited-130"
+    },
+    {
+      "id": "package-release",
+      "purpose": "Build-and-package utility for portable Apple Silicon test releases. Builds the Xcode target, reads version metadata from build settings, validates the app bundle (arm64 architecture, correct version/build/deployment target), and creates a self-contained .zip archive. Rejects incomplete artifacts and reports the exact output location and SHA-256 checksum.",
+      "path": "scripts/package-release.sh",
+      "invocation": "./scripts/package-release.sh [output-dir]",
+      "requiredInputs": [],
+      "expectedOutputs": [
+        "Build log to stdout/stderr",
+        "Validated app bundle metadata",
+        "Porta ZIP archive at output-dir/Macroscope-0.1.0-build1-Gate6B-arm64.zip",
+        "SHA-256 checksum to stdout",
+        "Exit code 0 on success, non-zero on failure"
+      ],
+      "lastValidated": "2026-12-07T16:30:00Z",
+      "validatedBehavior": "build-succeeded, bundle-validated-arm64-version-0.1.0-build-1-deploy-27.0, archive-created-sha256-computed"
     }
   ]
 }

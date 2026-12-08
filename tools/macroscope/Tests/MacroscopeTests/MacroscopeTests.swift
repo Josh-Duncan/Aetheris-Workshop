@@ -1546,6 +1546,124 @@ final class NetworkCardTests: XCTestCase {
     }
 }
 
+// MARK: - ApplicationMetadata tests
+
+/// Tests for the ApplicationMetadata authoritative source.
+final class ApplicationMetadataTests: XCTestCase {
+
+    private static func projectInfoPlistURL() -> URL? {
+        let testURL = URL(fileURLWithPath: #file)
+        return testURL.deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Info.plist")
+    }
+
+    func testMarketingVersionFromBundle() {
+        let version = ApplicationMetadata.marketingVersion
+        if version != "0.0.0" {
+            XCTAssertEqual(version, "0.1.0")
+        } else if let plistURL = Self.projectInfoPlistURL(),
+                  let data = FileManager.default.contents(atPath: plistURL.path),
+                  let dict = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+                  let expected = dict["CFBundleShortVersionString"] as? String {
+            XCTAssertEqual(version, expected)
+        }
+    }
+
+    func testBuildNumberFromBundle() {
+        let build = ApplicationMetadata.buildNumber
+        if build != "0" {
+            XCTAssertEqual(build, "1")
+        } else if let plistURL = Self.projectInfoPlistURL(),
+                  let data = FileManager.default.contents(atPath: plistURL.path),
+                  let dict = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+                  let expected = dict["CFBundleVersion"] as? String {
+            XCTAssertEqual(build, expected)
+        }
+    }
+
+    func testBundleIdentifierFromBundle() {
+        let id = ApplicationMetadata.bundleIdentifier
+        if id != "unknown" {
+            XCTAssertEqual(id, "com.aetheris.Macroscope")
+        } else if let plistURL = Self.projectInfoPlistURL(),
+                  let data = FileManager.default.contents(atPath: plistURL.path),
+                  let dict = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+                  let expected = dict["CFBundleIdentifier"] as? String {
+            XCTAssertEqual(id, expected)
+        }
+    }
+
+    func testDevelopmentGateConstant() {
+        XCTAssertEqual(ApplicationMetadata.developmentGate, "Gate 6B")
+    }
+
+    func testReleaseClassificationConstant() {
+        XCTAssertEqual(ApplicationMetadata.releaseClassification, "Experimental")
+    }
+
+    func testVersionLineIncludesMarketingVersion() {
+        XCTAssertTrue(ApplicationMetadata.versionLine.contains(ApplicationMetadata.marketingVersion))
+    }
+
+    func testVersionLineIncludesBuildNumber() {
+        XCTAssertTrue(ApplicationMetadata.versionLine.contains(ApplicationMetadata.buildNumber))
+    }
+
+    func testVersionLineFormat() {
+        let expected = "Version \(ApplicationMetadata.marketingVersion) (Build \(ApplicationMetadata.buildNumber))"
+        XCTAssertEqual(ApplicationMetadata.versionLine, expected)
+    }
+
+    func testGateLineIncludesClassification() {
+        XCTAssertTrue(ApplicationMetadata.gateLine.contains(ApplicationMetadata.releaseClassification))
+    }
+
+    func testGateLineIncludesDevelopmentGate() {
+        XCTAssertTrue(ApplicationMetadata.gateLine.contains(ApplicationMetadata.developmentGate))
+    }
+
+    func testGateLineFormat() {
+        let expected = "\(ApplicationMetadata.releaseClassification) · \(ApplicationMetadata.developmentGate)"
+        XCTAssertEqual(ApplicationMetadata.gateLine, expected)
+    }
+
+    func testAboutTitle() {
+        XCTAssertEqual(ApplicationMetadata.aboutTitle, "Macroscope")
+    }
+
+    func testAboutWindowMetadataConsistency() {
+        let vLine = ApplicationMetadata.versionLine
+        let gLine = ApplicationMetadata.gateLine
+        let title = ApplicationMetadata.aboutTitle
+        XCTAssertFalse(title.isEmpty)
+        XCTAssertFalse(vLine.isEmpty)
+        XCTAssertFalse(gLine.isEmpty)
+        XCTAssertTrue(vLine.contains(ApplicationMetadata.marketingVersion))
+        XCTAssertTrue(vLine.contains(ApplicationMetadata.buildNumber))
+        XCTAssertTrue(gLine.contains(ApplicationMetadata.releaseClassification))
+        XCTAssertTrue(gLine.contains(ApplicationMetadata.developmentGate))
+    }
+
+    func testVersionAndBuildAreNotGateIdentifiers() {
+        XCTAssertFalse(ApplicationMetadata.marketingVersion.contains("Gate"))
+        XCTAssertFalse(ApplicationMetadata.buildNumber.contains("Gate"))
+    }
+
+    func testVersionIsNotBuildNumber() {
+        XCTAssertNotEqual(ApplicationMetadata.marketingVersion, ApplicationMetadata.buildNumber)
+    }
+
+    func testMissingBundleMetadataDoesNotCrash() {
+        XCTAssertFalse(ApplicationMetadata.marketingVersion.isEmpty)
+        XCTAssertFalse(ApplicationMetadata.buildNumber.isEmpty)
+        XCTAssertTrue(ApplicationMetadata.versionLine.hasPrefix("Version "))
+        XCTAssertTrue(ApplicationMetadata.versionLine.contains("Build "))
+        XCTAssertTrue(ApplicationMetadata.gateLine.contains("·"))
+    }
+}
+
+// MARK: - Private helpers
+
 private func parseIntSuffix(_ name: String) -> Int {
     let s = name.trimmingCharacters(in: CharacterSet.decimalDigits.inverted)
     return Int(s) ?? 0

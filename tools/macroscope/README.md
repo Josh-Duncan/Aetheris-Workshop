@@ -4,6 +4,19 @@ Native macOS system-monitoring application for Apple Silicon. This is an **in-de
 
 ## Current development baseline
 
+### Version and release identity
+
+| Field | Value |
+|---|---|
+| Application | Macroscope |
+| Version | 0.1.0 |
+| Build | 1 |
+| Gate | 6B |
+| Classification | Experimental |
+| Bundle ID | com.aetheris.Macroscope |
+| Min macOS | 27.0 |
+| Arch | arm64 |
+
 The clean rebuild has demonstrated live telemetry for:
 
 - **CPU:** Aggregate live utilization.
@@ -39,12 +52,20 @@ From `tools/macroscope/`:
 swift test
 ./scripts/validate-paths.sh
 ./scripts/build-and-launch.sh
+./scripts/package-release.sh /tmp/macroscope-release
 ```
 
 The build-and-launch script uses the canonical disposable build location `/tmp/macroscope-xcode-build` and must verify the executable **without attaching LLDB**. The resulting app can be reopened with:
 
 ```bash
 open /tmp/macroscope-xcode-build/Build/Products/Debug/Macroscope.app
+```
+
+The package-release script builds, validates, and creates a portable test artifact:
+
+```bash
+./scripts/package-release.sh /tmp/macroscope-release
+# Output: /tmp/macroscope-release/Macroscope-0.1.0-build1-Gate6B-arm64.zip
 ```
 
 For additional sensor and GPU diagnostic commands, consult `tool-index.json` and each utility's help/usage. Available development tools include:
@@ -125,7 +146,7 @@ The harness requires an already mounted network share and does not mount, config
 - **M4 Pro:** The Mac mini's sensor inventory and access behavior still require testing on the actual hardware.
 - **Performance:** Initial agent-reported monitoring overhead was approximately 2–6% CPU and 51–90 MB RSS; a controlled long-duration assessment is still needed.
 - **UI:** Extreme sizing and sensor-card density are deferred. A future Settings option, **Show Individual Die Temperatures**, is planned **Off by default** after sensor mapping is better understood; it is not implemented.
-- **Future work:** Disk and network telemetry, history, graphs, range selection, Settings, application icon, and About window remain separate milestones.
+- **Future work:** History, graphs, range selection, Settings, application icon, and versioned release packaging are planned milestones.
 
 Before the next development step, review `status.json` for the latest checkpoint and follow its pointers to relevant component state or unresolved historical evidence. Preserve the human-validated dashboard top boundary and existing live telemetry. The modular status structure follows the established Aetheris fan-out convention; see `MIGRATION.md` and `STATUS_STRUCTURE.md` for validation and navigation details.
 

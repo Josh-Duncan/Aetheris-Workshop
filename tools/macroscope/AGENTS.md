@@ -136,6 +136,27 @@ Future agents **must**:
 - Update `tool-index.json` when tools are created, renamed, or deprecated.
 - Validate indexed paths using `./scripts/validate-paths.sh` before reporting completion.
 
+### Versioning and build identification (permanent requirement)
+
+Every Macroscope development gate must produce a formally versioned, identifiable build. The following rules apply to **all future gates**:
+
+1. **Inspect** the current `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist` and the Xcode project before any build.
+2. **Preserve** the marketing version unless a version change is explicitly authorized by human instruction.
+3. **Increment** the build number (`CFBundleVersion` / `CURRENT_PROJECT_VERSION`) for each new distributable build. Do **not** increment for local debug builds that are not intended for distribution.
+4. **Update** the `developmentGate` constant in `ApplicationMetadata.swift` when a new gate is human-accepted.
+5. **Update** the `releaseClassification` constant in `ApplicationMetadata.swift` only when explicitly authorized (Experimental → Beta → Release Candidate → Stable).
+6. **Keep** the About window synchronized with bundle metadata — no duplicated version constants anywhere in the codebase.
+7. **Verify** the version and build in the actual compiled application using `defaults read` on the built `.app/Contents/Info.plist`.
+8. **Record** the resulting version, build, gate, and validation evidence in modular status records.
+
+Versioning policy:
+- **Marketing version** (`CFBundleShortVersionString`): represents the application release version. Does not change for every gate.
+- **Build number** (`CFBundleVersion` / `CURRENT_PROJECT_VERSION`): identifies a specific distributable build. Must increase for each new distributable build.
+- **Development gate** (`ApplicationMetadata.developmentGate`): identifies the validated implementation milestone. Updated when a new gate is human-accepted.
+- **Release classification** (`ApplicationMetadata.releaseClassification`): identifies Experimental, Beta, Release Candidate, or Stable status.
+
+Never embed the gate identifier in `CFBundleVersion`. Keep bundle metadata and development-milestone tracking separate.
+
 Do not create competing authority documents. `design.md` remains the sole architecture authority. `status.json` remains observed state/evidence only.
 
 ## Known tool failures and recovery
