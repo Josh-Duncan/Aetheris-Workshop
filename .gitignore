@@ -36,6 +36,15 @@ venv/
 .DS_Store
 Thumbs.db
 
+# Xcode / Swift
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+*.dSYM/
+
 # Secrets — belt and suspenders. Secrets must never reach this repo at all;
 # these patterns are a safety net, not a substitute for the no-secrets rule.
 *.env
@@ -44,8 +53,3 @@ Thumbs.db
 *.pem
 *.key
 secrets.*
-
-
-# Swift / Xcode generated build output
-.build/
-DerivedData/
