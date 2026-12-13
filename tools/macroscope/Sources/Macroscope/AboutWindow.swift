@@ -22,6 +22,16 @@ struct AboutWindow: View {
             Text(ApplicationMetadata.gateLine)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+
+            Text("\(ApplicationMetadata.gitBranch) · \(ApplicationMetadata.gitRevision) · \(ApplicationMetadata.buildConfiguration)")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text(ApplicationMetadata.buildTimestamp)
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text(ApplicationMetadata.buildIdentity)
+                .font(.caption2)
+                .foregroundColor(.secondary)
         }
         .padding(24)
         .fixedSize()

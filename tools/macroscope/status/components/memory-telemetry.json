@@ -8,7 +8,9 @@
     "Sources/Macroscope/Memory/MemoryModel.swift",
     "Sources/Macroscope/Memory/MemoryProvider.swift"
   ],
-  "validation": {},
+  "validation": {
+    "hostPortOwnership20261212": "Before correction, 20 MemoryProvider samples accumulated 20 mach_host_self send-right references and the focused lifecycle test failed. The provider now owns one host right and releases it at deinit; the test passed. The memory impact of those references was not measured."
+  },
   "workItems": {},
   "knownIssues": [],
   "observations": []

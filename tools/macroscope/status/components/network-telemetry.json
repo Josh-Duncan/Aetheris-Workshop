@@ -4,13 +4,31 @@
   "implementationKey": "networkLive",
   "state": "gate_6b_live_network_receive_transmit_and_total_human_observation_pending",
   "implementationState": "implemented_and_tests_passing",
+  "ethernetStatus20261211": {
+    "source": "SystemConfiguration identifies Ethernet separately from Wi-Fi using BSD interface identity. SIOCGIFMEDIA supplies the active negotiated speed and duplex during the existing sample; no interface name is hard-coded.",
+    "selection": "Assess stable eligible Ethernet interfaces independently. With multiple valid candidates, select the greatest max(receive, transmit) / negotiated capacity; ties use lexicographically lowest BSD name. If a candidate needed to determine the maximum is Unknown, selection and status are Unknown. An active interface whose media type cannot be identified also makes selection Unknown. Stably inactive interfaces with unchanged valid counters are ignored; membership or link changes and incomplete/reset counters are Unknown until a fresh valid baseline.",
+    "display": "Receive, Transmit, total and history remain the existing aggregate. The card adds Status: Ethernet (interface) or Status: Ethernet unavailable to distinguish the border source.",
+    "liveEvidence": "On December 11 before build, SystemConfiguration reported en8 as Ethernet and en0 as IEEE80211; ifconfig showed en8 active at 1000baseT full duplex and en0 active as Wi-Fi. At the later Release screenshot, en8 no longer existed and the live card showed gray with Status: Ethernet unavailable while aggregate throughput remained visible. A connected-Ethernet Release screenshot remains pending.",
+    "validation": "Focused PerformanceStatusTests: 22 passed. Full swift test: 311 passed after updating palette-test expectations for the additional source label. Debug startup screenshots show green, yellow, orange, red and gray borders, distinct aggregate and interface status sources, unchanged directional colors and independent tile states; interactive transitions were not tested. Some Debug screenshots and a later Release capture showed intermittent missing text glyphs, including axis labels; cause unknown. Native arm64 Release 0.1.0 build 12, UUID 649343AD-1B80-43EC-81DC-928949DFAD93, revision 24f050a3d60c, survived a guarded 10m41s observation: sampled physical footprint 140018720–248202296 bytes, RSS 97984–116256 KiB, CPU 8.1–15.6%, AttributeGraph graph-data allocations 1029 to 1060. This does not establish long-term stability.",
+    "limitations": "Unknown media, missing negotiated speed, half duplex, invalid or reset counters, interface transitions and invalid rates fail closed. Existing aggregate selection by running en* names does not itself prove physical topology. Numeric agreement with an independently synchronized reference and human acceptance remain pending."
+  },
+  "capacityAssessment20261211": {
+    "discovery": "Existing running en* name/flag selection and aggregate byte counters are unchanged. Interface names identify consecutive samples; classification does not prove that every en* interface is physical.",
+    "capacity": "Darwin SIOCGIFMEDIA reports active negotiated copper Ethernet speed and duplex; unavailable, inactive, unsupported media and Wi-Fi with no reliable active rate remain Unknown. The active medium is checked with a native ioctl during the existing sample, without another timer or subprocess.",
+    "formula": "For each stable full-duplex interface, max(receive B/s, transmit B/s) * 8 / negotiated bits/s. Half-duplex, changed interface sets or link metadata, invalid rates, missing counters or capacity, and counter resets are Unknown.",
+    "aggregation": "A verified inactive interface with unchanged counters in consecutive samples is omitted from status assessment; transitions, unavailable counters or unexpected traffic remain Unknown. Any remaining Unknown eligible interface makes the tile Unknown; otherwise the worst independently assessed status wins. The displayed total remains the existing aggregate receive plus transmit.",
+    "thresholds": "Normal <70%, Warning 70..<85%, Elevated 85..<95%, Critical >=95%; unavailable or out-of-range values are Unknown.",
+    "validation": "On 2026-12-11, Release build 4 reported active en8 at 1 Gbit/s full duplex, matching ifconfig; active Wi-Fi en0 remained Unknown. Six additional en interfaces were reported inactive by ifconfig and omitted after stable inactive samples. The window showed a gray Network border and preserved identity and directional colors. Five focused network assessment tests and the complete 301-test suite passed; no saturation traffic was generated.",
+    "humanAcceptance": "pending"
+  },
   "workItemReferences": [],
   "files": [
     "Sources/Macroscope/Network/NetworkProvider.swift",
     "Sources/Macroscope/Network/NetworkModel.swift",
     "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
     "Sources/Macroscope/MacroscopeApp.swift",
-    "Tests/MacroscopeTests/MacroscopeTests.swift"
+    "Tests/MacroscopeTests/MacroscopeTests.swift",
+    "Tests/MacroscopeTests/PerformanceStatusTests.swift"
   ],
   "validation": {
     "sourceApi": "netstat -nib subprocess (8ms per invocation; -n suppresses DNS lookups that make -ib take ~5s)",

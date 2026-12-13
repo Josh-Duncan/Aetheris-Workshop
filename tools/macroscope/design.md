@@ -86,6 +86,20 @@ Use available geometry to select the richest representation that fits. Extra spa
 
 Digit growth, unit changes, positive/negative signs, and transitions to `N/A` must not shift neighboring controls unpredictably. Use stable field widths or alignment appropriate to the design.
 
+### 5.3 Performance status assessment
+
+Every metric tile border communicates an assessed `Normal`, `Warning`, `Elevated`, `Critical`, or `Unknown` status. Use green, yellow, orange, red, and gray respectively. Gray means only unknown or unavailable; missing data, invalid configuration, invalid capacity, non-finite values, or stale readings must never fall back to `Normal`.
+
+The reusable assessment is a pure, deterministic mapping from a validated observation, its meaningful capacity where required, and a metric-specific threshold configuration to one of these statuses. For ordered warning, elevated, and critical boundaries `W < E < C`, classify values below `W` as Normal, `[W, E)` as Warning, `[E, C)` as Elevated, and `>= C` as Critical. Boundaries are inclusive at the more severe status. Missing or invalid thresholds produce Unknown. Do not clamp an invalid observation into a valid status.
+
+Percentage utilization must be relative to meaningful, validated capacity: whole-host CPU capacity; a human-approved memory utilization or pressure definition; GPU capacity with validated semantics; disk device capacity or validated pressure; and negotiated network bandwidth or another validated capacity. Rate-only disk or network readings do not establish saturation. If the denominator or capacity evidence is unavailable, the status is Unknown. Assess every PMU sensor independently in Celsius using separately approved temperature criteria; percentage thresholds cannot be reused as Celsius thresholds without explicit physical-risk approval.
+
+Apple `ProcessInfo` thermal state is a separate categorical assessment: Nominal/green, Fair/yellow, Serious/orange, Critical/red, and Unknown/unavailable/gray. The Thermal tile's state text, border, and current-state indicator follow that reported state. PMU numeric values and their borders instead follow each sensor's own temperature assessment, never Apple thermal state.
+
+The five-minute thermal history remains unchanged. Its average PMU series is solid and its hottest PMU series dashed. Each historical line segment is colored by the temperature status assessed from the recorded temperature sample(s), not by current or historical Apple thermal state. Averaging splits runs at temperature-status transitions and missing data; the existing Canvas renderer remains in place.
+
+The approved configurable defaults are Warning 70, Elevated 85 and Critical 95; they apply to valid utilization percentages and separately to valid PMU temperatures in degrees Celsius. These are Macroscope presentation defaults, not hardware safety limits. There is no Settings interface or persistence. CPU uses aggregate busy/total processor time; Memory uses active plus wired bytes relative to physical RAM, not OS pressure. GPU capacity semantics remain unvalidated; Disk lacks a validated capacity or pressure reference, so its live border is Unknown. Network displays aggregate throughput but its labeled border assesses the most-utilized eligible Ethernet interface against its negotiated full-duplex speed; Wi-Fi does not set that border. If Ethernet selection cannot be established reliably, the border is Unknown. Explicitly unavailable, invalid, non-finite, stale, and invalid-capacity inputs are Unknown. No stale-age limit is approved, and most live readings do not carry timestamps, so time-based staleness cannot yet be detected automatically. The evaluator supports a supplied stale indication without inventing a timeout. No hysteresis or sustained-duration rule is implemented; the former three-sample comment had no corresponding shared implementation or specified scope.
+
 ## 6. Responsive dashboard
 
 The dashboard layout owns geometry.
@@ -99,6 +113,12 @@ The dashboard layout owns geometry.
 - Continuous resizing must remain usable between test anchors.
 
 Initial visual validation anchors include compact, narrow/tall, medium, wide/short, and large-window cases. The final matrix belongs in tests once the scaffold exists.
+
+The six primary cards share one responsive grid, ordered CPU, Memory, Thermal, GPU, Disk I/O, and Network I/O. The adaptive PMU sensor grid follows it. All cards use the shared font-measured minimum width; graph-only content is removed when a card is too narrow and restored with its existing history and rendering mode when space returns.
+
+Non-thermal card identities use one injectable palette and remain independent of status color. The previously approved identity colors were CPU cyan `#22D3EE`, Memory violet `#C084FC`, GPU indigo `#818CF8`, Disk blue `#38BDF8`, and Network purple `#A78BFA`. The subsequent refinement used CPU `#22D3EE`, Memory `#C084FC`, GPU `#818CF8`, Disk `#2563EB`, and Network `#EC4899`. The newly approved defaults are CPU `#22D3EE`, Memory `#2563EB`, GPU `#EC4899`, Disk `#C084FC`, and Network `#818CF8`. Existing Memory and GPU graph-series colors remain unchanged. Disk Read and Network Receive remain cyan `#22D3EE`; Disk Write and Network Transmit remain purple `#A78BFA`. GPU Tiler remains independently purple. For available non-thermal readings, primary numeric values retain their metric identity color regardless of status-border color; unavailable values remain gray. Settings and persistence are not implemented.
+
+Status borders use only the assessment mapping in section 5.3, never the metric identity palette. Apple thermal-state colors remain Nominal/green, Fair/yellow, Serious/orange, Critical/red, and Unknown/unavailable/gray. The Thermal tile's text, border, and current indicator agree with the current Apple state. Each PMU sensor's value and border use its own temperature status, independent of Apple state. Historical average/hottest temperature lines use status assessed from their recorded temperatures, with average solid and hottest dashed; they never inherit current or historical Apple state. Debug builds can opt into visibly labeled synthetic dashboard fixtures using `MACROSCOPE_SIMULATE_STATUS`; normal Release builds exclude the fixture.
 
 ## 7. Metric requirements and acceptance order
 
@@ -187,13 +207,17 @@ All desired live metrics, unavailable states, stable numeric fields, and resize 
 
 Add bounded in-memory history as a separate consumer of provider output. Live UI remains functional if history is disabled or empty.
 
+The current default is five minutes in memory, shared with the graph display duration through `HistoryConfig`. Fixed-capacity ring buffers allow one averaging-bucket interval of boundary context; a prior valid thermal state is retained when needed. Periodic time pruning is a secondary limit, so stale samples can remain until the next 30-second pass. Existing sampling cadences and hard capacity ceilings remain unchanged. A future numeric duration setting may supply this configuration and persist it, but neither a Settings interface nor historical persistence is implemented.
+
 ### Gate 11 — Graphs
 
 Add historical representations inside existing cards. Graph rendering adapts to card geometry and preserves truthful gaps and availability states.
 
+The current renderer uses Swift Charts for axes and a bounded SwiftUI Canvas overlay for historical line segments. Stable point and segment identities and epoch-aligned averaging are retained; temperature-series colors now use recorded temperature status rather than historical Apple thermal state. The Canvas exposes a latest-value accessibility summary, not the former per-point Charts accessibility.
+
 ### Gate 12 — Time ranges
 
-Initial ranges: 1m, 5m, 15m, 30m, 1h; default 5m unless later evidence changes it. Range selection affects historical visualization only. Startup domains show unsampled time honestly.
+Future range selection remains deferred; the current display and retention use the same five-minute default. A future numeric duration setting is intended to configure both. Startup domains show unsampled time honestly.
 
 ### Gate 13 — Persistence and external access
 

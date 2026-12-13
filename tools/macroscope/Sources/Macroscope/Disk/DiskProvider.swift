@@ -3,9 +3,9 @@ import os.log
 
 private let diskLog = OSLog(subsystem: "com.aetheris.Macroscope", category: "Disk")
 
-/// Cumulative disk I/O counters for a single physical block storage device.
+/// Cumulative disk I/O counters for a single block storage driver.
 /// Source: IOBlockStorageDriver.Statistics in IORegistry.
-/// Physical block-device I/O, not filesystem-logical or per-process.
+/// Drivers may represent physical or virtual media; counters are not per-process.
 struct DiskDeviceStats: Sendable {
     let bytesRead: UInt64
     let bytesWritten: UInt64
@@ -29,8 +29,8 @@ struct DiskReading: Sendable {
     let devices: [DiskDeviceStats]?
 }
 
-/// Reads cumulative physical disk I/O counters from the IORegistry.
-/// Filters out non-physical devices. Uses read-only subprocess access to /usr/sbin/ioreg.
+/// Reads cumulative block-driver I/O counters via read-only /usr/sbin/ioreg.
+/// Includes drivers with nonzero counters, without distinguishing physical and virtual media.
 final class DiskProvider {
     private var previousSnapshot: [DiskDeviceStats]?
     private var previousMonotonicTime: UInt64?

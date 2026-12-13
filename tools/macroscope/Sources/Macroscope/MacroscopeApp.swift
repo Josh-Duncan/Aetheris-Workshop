@@ -1,28 +1,29 @@
 import SwiftUI
 
-/// Minimum usable window dimensions.
-/// Below these, cards become difficult to read.
-private let minWidth: CGFloat = 340
+/// Dashboard width requirements, including the horizontal inset around cards.
+enum DashboardLayout {
+    static let horizontalPadding: CGFloat = 24
+    // Keep the existing supported floor while ensuring at least one card fits.
+    static let minimumWindowWidth = max(340, MetricCardLayout.minimumWidth + 2 * horizontalPadding)
+
+    static func columns(windowWidth: CGFloat) -> Int {
+        let available = windowWidth - 2 * horizontalPadding
+        if MetricCardLayout.canFitGraphs(availableWidth: available, columns: 4) { return 4 }
+        if MetricCardLayout.canFitGraphs(availableWidth: available, columns: 3) { return 3 }
+        return windowWidth >= 400 ? MetricCardLayout.columns(availableWidth: available, maximum: 2) : 1
+    }
+}
+
 private let minHeight: CGFloat = 200
 
-/// Threshold at which four cards sit side-by-side.
-/// Below this width they reflow to fewer columns.
-private let fourCardThreshold: CGFloat = 780
-
-/// Threshold at which three cards sit side-by-side with GPU below.
-private let threeCardThreshold: CGFloat = 540
-
-/// Threshold at which two cards sit side-by-side per row.
-private let twoCardThreshold: CGFloat = 400
+enum DashboardMetric: String, CaseIterable, Identifiable {
+    case cpu, memory, thermal, gpu, disk, network
+    var id: String { rawValue }
+}
 
 /// Gate 4 content view.
 ///
-/// Displays the Macroscope title with live CPU, Memory, Thermal, and GPU
-/// metric cards. Below those, validated PMU tdie die-temperature sensors
-/// are shown one card per sensor. All models start sampling automatically
-/// on app launch; no user interaction is required. The window is freely
-/// resizable — cards reflow from a four-column layout (wide) to three-then-
-/// one, two-then-two, or stacked (narrow) without clipping.
+/// Displays six responsive live metric cards followed by PMU sensors.
 struct ContentView: View {
     @StateObject private var cpuModel = CPUModel()
     @StateObject private var memoryModel = MemoryModel()
@@ -32,6 +33,18 @@ struct ContentView: View {
     @StateObject private var diskModel = DiskModel()
     @StateObject private var networkModel = NetworkModel()
     @StateObject private var history = HistoryIngestor()
+    @StateObject private var graphModes = GraphModeStore()
+    @Environment(\.metricPalette) private var palette
+    #if DEBUG
+    @State private var simulationStep = {
+        let raw = ProcessInfo.processInfo.environment["MACROSCOPE_SIMULATE_STATUS"]
+        return min(max(Int(raw ?? "") ?? 0, 0), StatusDiagnostics.sequence.count - 1)
+    }()
+    @State private var simulationAnchor = Date()
+    private var simulationEnabled: Bool {
+        ProcessInfo.processInfo.environment["MACROSCOPE_SIMULATE_STATUS"] != nil
+    }
+    #endif
 
     var body: some View {
         // GeometryReader measures the available window space.
@@ -47,63 +60,47 @@ struct ContentView: View {
                         .foregroundColor(.secondary)
                         .tracking(0.1)
 
-                    // ── Main telemetry cards ──────────────────────
-                    if geo.size.width >= fourCardThreshold {
-                        HStack(spacing: 20) {
-                            LiveMetricCard.cpu(cpuModel)
-                            LiveMetricCard.memory(memoryModel)
-                            LiveMetricCard.thermal(thermalModel)
-                            LiveMetricCard.gpu(gpuModel)
-                        }
-                    } else if geo.size.width >= threeCardThreshold {
-                        VStack(spacing: 16) {
-                            HStack(spacing: 20) {
-                                LiveMetricCard.cpu(cpuModel)
-                                LiveMetricCard.memory(memoryModel)
-                                LiveMetricCard.thermal(thermalModel)
+                    #if DEBUG
+                    if simulationEnabled {
+                        HStack {
+                            Button("Previous") {
+                                simulationStep = (simulationStep + StatusDiagnostics.sequence.count - 1) % StatusDiagnostics.sequence.count
                             }
-                            LiveMetricCard.gpu(gpuModel)
-                        }
-                    } else if geo.size.width >= twoCardThreshold {
-                        VStack(spacing: 16) {
-                            HStack(spacing: 20) {
-                                LiveMetricCard.cpu(cpuModel)
-                                LiveMetricCard.memory(memoryModel)
-                            }
-                            HStack(spacing: 20) {
-                                LiveMetricCard.thermal(thermalModel)
-                                LiveMetricCard.gpu(gpuModel)
+                            Text("SIMULATED TELEMETRY — step \(simulationStep + 1)/\(StatusDiagnostics.sequence.count)")
+                            Button("Next") {
+                                simulationStep = (simulationStep + 1) % StatusDiagnostics.sequence.count
                             }
                         }
-                    } else {
-                        VStack(spacing: 16) {
-                            LiveMetricCard.cpu(cpuModel)
-                            LiveMetricCard.memory(memoryModel)
-                            LiveMetricCard.thermal(thermalModel)
-                            LiveMetricCard.gpu(gpuModel)
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    }
+                    #endif
+
+                    LazyVGrid(
+                        columns: Array(
+                            repeating: GridItem(.flexible(minimum: MetricCardLayout.minimumWidth),
+                                                spacing: MetricCardLayout.spacing),
+                            count: DashboardLayout.columns(windowWidth: geo.size.width)
+                        ),
+                        spacing: 16
+                    ) {
+                        ForEach(DashboardMetric.allCases) { metric in
+                            metricCard(metric)
                         }
                     }
-
-                    // ── Disk I/O ──────────────────────────────
-                    LiveMetricCard.disk(diskModel)
-
-                    // ── Network I/O ───────────────────────────
-                    LiveMetricCard.network(networkModel)
 
                     // ── Die temperature sensors ─────────────────
                     temperatureSection
 
                     Spacer(minLength: 16)
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, DashboardLayout.horizontalPadding)
                 .padding(.top, 28)
                 .padding(.bottom, 20)
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
-            // Minimum usable window size.
-            .frame(minWidth: minWidth, maxWidth: .infinity,
-                   minHeight: minHeight, maxHeight: .infinity)
+            .environmentObject(graphModes)
+            .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity)
             .onAppear {
                 // Begin ingesting samples from live models after all @StateObject
                 // properties are initialized. This avoids the SwiftUI restriction
@@ -117,12 +114,49 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
+    private func metricCard(_ metric: DashboardMetric) -> some View {
+        #if DEBUG
+        if simulationEnabled {
+            let fixture = StatusDiagnostics(step: simulationStep, anchor: simulationAnchor)
+            let card: LiveMetricCard = switch metric {
+            case .cpu: LiveMetricCard.cpu(cpuModel, history: history, palette: palette, readingOverride: fixture.cpuReading)
+            case .memory: LiveMetricCard.memory(memoryModel, history: history, palette: palette, readingOverride: fixture.memoryReading)
+            case .thermal: LiveMetricCard.thermal(thermalModel, history: history, readingOverride: fixture.thermalReading)
+            case .gpu: LiveMetricCard.gpu(gpuModel, history: history, palette: palette, readingOverride: fixture.gpuReading)
+            case .disk: LiveMetricCard.disk(diskModel, history: history, palette: palette, readingOverride: fixture.diskReading)
+            case .network: LiveMetricCard.network(networkModel, history: history, palette: palette, readingOverride: fixture.networkReading)
+            }
+            fixture.card(card, metric: metric, palette: palette)
+        } else {
+            liveMetricCard(metric)
+        }
+        #else
+        liveMetricCard(metric)
+        #endif
+    }
+
+    private func liveMetricCard(_ metric: DashboardMetric) -> LiveMetricCard {
+        switch metric {
+        case .cpu: LiveMetricCard.cpu(cpuModel, history: history, palette: palette)
+        case .memory: LiveMetricCard.memory(memoryModel, history: history, palette: palette)
+        case .thermal: LiveMetricCard.thermal(thermalModel, history: history)
+        case .gpu: LiveMetricCard.gpu(gpuModel, history: history, palette: palette)
+        case .disk: LiveMetricCard.disk(diskModel, history: history, palette: palette)
+        case .network: LiveMetricCard.network(networkModel, history: history, palette: palette)
+        }
+    }
+
     // MARK: - Temperature section
 
     @ViewBuilder
     private var temperatureSection: some View {
         let readings = tempModel.readings
+        #if DEBUG
+        let count = simulationEnabled ? 14 : readings.count
+        #else
         let count = readings.count
+        #endif
 
         VStack(alignment: .leading, spacing: 8) {
             Text("Die Temperatures (\(count) sensors)")
@@ -137,30 +171,22 @@ struct ContentView: View {
                         accentColor: .gray, state: .unavailable
                     )
                 )
-            } else if count == 1 {
-                LiveMetricCard.temperature(tempModel, sensorIndex: 0)
-            } else if count == 2 {
-                HStack(spacing: 20) {
-                    LiveMetricCard.temperature(tempModel, sensorIndex: 0)
-                    LiveMetricCard.temperature(tempModel, sensorIndex: 1)
-                }
-            } else if count <= 4 {
-                HStack(spacing: 20) {
-                    ForEach(0..<count, id: \.self) { i in
-                        LiveMetricCard.temperature(tempModel, sensorIndex: i)
-                    }
-                }
             } else {
-                // Multiple rows of up to 7 cards each.
-                VStack(spacing: 12) {
-                    ForEach(0..<Int((CGFloat(count) / 7.0).rounded(.up)), id: \.self) { row in
-                        let start = row * 7
-                        let end = min(start + 7, count)
-                        HStack(spacing: 20) {
-                            ForEach(start..<end, id: \.self) { i in
-                                LiveMetricCard.temperature(tempModel, sensorIndex: i)
-                            }
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: MetricCardLayout.minimumWidth),
+                                       spacing: MetricCardLayout.spacing)],
+                    spacing: 12
+                ) {
+                    ForEach(0..<count, id: \.self) { i in
+                        #if DEBUG
+                        if simulationEnabled {
+                            StatusDiagnostics(step: simulationStep, anchor: simulationAnchor).temperatureCard(index: i)
+                        } else {
+                            LiveMetricCard.temperature(tempModel, sensorIndex: i)
                         }
+                        #else
+                        LiveMetricCard.temperature(tempModel, sensorIndex: i)
+                        #endif
                     }
                 }
             }

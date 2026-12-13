@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-07T17:09:53-08:00",
+  "recordedAt": "2026-12-11T11:50:20-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "release-0.1.0-gate-7a-history-implementation",
-  "overallState": "gate_7a_human_accepted_173_tests_passing_2h45m_validation",
+  "phase": "release-0.1.0-gate-7b-7c-historical-graph-correctness",
+  "overallState": "gate_7b_7c_corrections_tested_performance_and_human_acceptance_pending",
   "statusPointers": {
     "projectStatusFile": "status/project.json",
     "provenanceFile": "status/provenance.json",
@@ -21,6 +21,7 @@
       "temperature-sensors": "status/components/temperature-sensors.json",
       "disk-telemetry": "status/components/disk-telemetry.json",
       "network-telemetry": "status/components/network-telemetry.json",
+      "performance-status": "status/components/performance-status.json",
       "history": "status/components/history.json",
       "graphs": "status/components/graphs.json",
       "graph-ranges": "status/components/graph-ranges.json",
@@ -59,27 +60,90 @@
     }
   },
   "nextCheckpoint": {
-    "name": "gate_7b_graph_development_pending",
-    "status": "gate_7a_human_accepted_173_tests_agent_reported_2h45m_runtime_observed",
+    "name": "gate_7b_7c_human_acceptance_and_performance_review",
+    "status": "pending",
     "requiredEvidence": [
-      "Preserve Gate 7A human-accepted implementation and ring-buffer crash correction in the macroscope branch",
-      "173 Macroscope tests passed (agent-reported), including five ring-buffer crash regression tests",
-      "December 8, 2026: human observed 2h45m of continuous operation after 7:29 AM PST launch, with seven telemetry families and 14 PMU sensors reporting",
-      "Commit and push the reviewed Gate 7A checkpoint to macroscope only; do not merge into main",
-      "Continue long-term memory efficiency and resource stability investigation as open validation work",
-      "Next development gate: 7B reusable graph rendering with dynamic numeric series, automatic colors, and current values; no Settings or persistence yet"
-    ]
+      "Human validation of historical shapes, independent rendering modes, thermal series and recorded-temperature status colors",
+      "Investigate elevated sampled CPU and growing RSS; verify live mark counts and history continuity across retention"
+    ],
+    "previousCheckpoint": {
+      "name": "gate_7c_memory_thermal_graph_development",
+      "status": "gate_7a_human_accepted_173_tests_agent_reported_2h45m_runtime_observed",
+      "requiredEvidence": [
+        "Preserve Gate 7A human-accepted implementation and ring-buffer crash correction in the macroscope branch",
+        "173 Macroscope tests passed (agent-reported), including five ring-buffer crash regression tests",
+        "December 8, 2026: human observed 2h45m of continuous operation after 7:29 AM PST launch, with seven telemetry families and 14 PMU sensors reporting",
+        "Commit and push the reviewed Gate 7A checkpoint to macroscope only; do not merge into main",
+        "Continue long-term memory efficiency and resource stability investigation as open validation work",
+        "Next development gate: 7B reusable graph rendering with dynamic numeric series, automatic colors, and current values; no Settings or persistence yet"
+      ]
+    }
   },
   "validation": {
-    "build": "macroscope_0_1_0_build_1_native_arm64_build_succeeded_agent_reported",
-    "tests": "gate_7a_173_of_173_passed_agent_reported_including_5_ring_buffer_crash_regressions",
-    "launch": "gate_7a_corrected_development_build_human_observed_running_from_2026_12_08_0729_PST_to_1014_PST; reported_PID_values_are_historical_not_current",
-    "runningExecutableIdentity": "verified_by_ps_process_inspection_without_lldb_agent_reported",
+    "gate7b7c": {
+      "status": "corrections_tested_performance_and_human_acceptance_pending",
+      "historyAndCanvasRecovery": {
+        "history": "Five-minute display and memory duration share HistoryConfig; periodic pruning, averaging boundary context and original hard caps remain. Settings and persistence are deferred.",
+        "renderer": "Swift Charts axes with Canvas line segments after controlled changing-series experiments; private framework root cause remains unknown.",
+        "debugProbe": "Graph-data allocations 1,158 to 1,326 in approximately ten minutes with old 60-minute retention; footprint 172.2 to 219.9 MB; CPU mean 16.63%. Not a matched Release comparison.",
+        "releaseObservation": {
+          "process": "PID 22454, native arm64 Release, 2026-12-10 17:40:51 through at least 18:57:07 PST; no new Macroscope crash report",
+          "build": "/Users/joshduncan/.copilot/session-state/1587e284-a6dc-44b6-9b53-f4a9f60926fa/files/macroscope-history-final-build/Build/Products/Release/Macroscope.app",
+          "measurementWindow": "17:47:00 through 18:57:07 PST, about 70m07s after warm-up",
+          "physicalFootprint": "233.7 to 430.3 MB, peak 491.0 MB; approximately 2.8 MB/min net, not flat",
+          "attributeGraph": "Graph-data allocations 1,127 to 2,215 (about 15.5/min), versus approximately 13,000/min in the earlier Debug live-series comparison. General AttributeGraph allocations 39,793 to 82,379. Different builds and time windows; not a matched Release benchmark.",
+          "cpuAndRss": "818 instantaneous top CPU samples: mean 14.26%, range 9.7-37.9%. RSS 64,592-147,008 KB, mean 80,321 KB across 77 one-minute ps samples.",
+          "historyAndMarks": "Near the end, CPU and memory had 615 samples each, disk and network 307 each, and 14 sensors had 4,312 temperature samples combined; thermal state baseline retained separately. Each graph used one invisible Charts anchor; Canvas endpoints were 82 CPU, 82 memory, 246 GPU, 164 disk, 164 network and 164 thermal. Normal graph evaluations were about 148-153 per 30s and thermal about 30-31.",
+          "limitations": "Physical footprint and general AttributeGraph allocations continued to grow. GUI automation lacked accessibility permission; About, interactive HiRes, historical state transitions and visual shape stability were not fully verified. Latest-value accessibility summary does not preserve per-point Charts accessibility."
+        },
+        "accessibility": "Latest-value accessibility summary, not per-point Charts accessibility.",
+        "acceptance": "pending_human_review"
+      },
+      "previousReport": {
+        "timestamp": "2026-12-10T07:58:00-08:00",
+        "reportedTests": "267 passed; the reported stability test had been weakened and did not verify stability",
+        "incorrectFix": "Anchoring buckets to the latest sample was reported as stable but both that sample and the window start move",
+        "incorrectThermalClaim": "The original publication test did not ingest a sample and did not establish graph update propagation",
+        "runtime": "15-second resource probe only; the attempted 30-minute monitor failed because two processes matched",
+        "executable": "/Users/joshduncan/Library/Developer/Xcode/DerivedData/Macroscope-btuvghsiyfqfjbbsgeaubrfrsseh/Build/Products/Release/Macroscope.app/Contents/MacOS/Macroscope"
+      },
+      "beforeFix": "Restored strict testNewSamplesDoNotAlterPreviousBuckets failed with eight timestamp mismatches on 2026-12-10 at 09:43 PST",
+      "corrections": [
+        "Fixed 7.5-second epoch-aligned buckets, including the leading partial bucket and newest sample",
+        "Preserved unavailable observations as breaks in both graph modes",
+        "Retained and queried the latest valid thermal state before the visible window and retention cutoff",
+        "Scoped history publication to temperature and thermal-state consumers without additional polling",
+        "Preserved chronological ring-buffer order during pruning after wrap"
+      ],
+      "visualAcceptance": "Window captures showed live Disk, Network and green Nominal thermal history; visual shape stability, independent modes, thermal line distinction and state transitions remain unaccepted.",
+      "runtimeObservation": {
+        "period": "2026-12-10 09:54:51 to 11:09:53 PST, 75m02s, 76 samples",
+        "result": "PID 61681 survived across the 60-minute retention boundary; no new Macroscope crash report found",
+        "rssKB": "90352-403488; mean 266744; last 382432",
+        "processCPUPercent": "9.2-76.5; sample mean 31.6; ps decaying averages, not a controlled overhead comparison",
+        "performanceConcern": "RSS rose substantially and CPU was frequently elevated; a five-second process sample included temperature-history queries and SwiftUI/Charts work, but does not establish a cause",
+        "limitations": "Release diagnostics did not expose live mark counts or history continuity; thermal updates were visually observed early, not across the retention boundary"
+      }
+    },
+    "build": "native_arm64_Release_build_succeeded_at_/Users/joshduncan/.copilot/session-state/1587e284-a6dc-44b6-9b53-f4a9f60926fa/files/macroscope-history-final-build/Build/Products/Release",
+    "tests": "276_passed_0_failed; historical_267_passed_included_weakened_stability_test",
+    "launch": "exact_Release_bundle_launched_with_visible_window; process_survived_at_least_76m16s",
+    "runningExecutableIdentity": "PID_22454_ps_command_verified_/Users/joshduncan/.copilot/session-state/1587e284-a6dc-44b6-9b53-f4a9f60926fa/files/macroscope-history-final-build/Build/Products/Release/Macroscope.app/Contents/MacOS/Macroscope",
+    "statusPointerValidation": "40_existing_records_valid; three_preexisting_hardware_pointers_reference_missing_files: status/hardware/m5-pro.json, status/hardware/m4-pro.json, status/hardware/m1.json; no_hardware_records_created_or_modified",
     "continuousResize": "gate_5g_dashboard_top_boundary_human_confirmed_no_cards_above_title_bar; extreme_narrow_temperature_grid_deferred",
     "humanAcceptance": "gate_7a_functional_and_60_minute_retention_boundary_human_accepted_on_m5_pro_2026_12_08_0729_to_1014_PST_2h45m; all_seven_live_telemetry_families_and_14_PMU_sensors_visible; long_term_memory_efficiency_pending; prior_gate_6a_6b_and_m4_pro_baseline_preserved",
+    "gate7cHumanAcceptance": "pending_human_acceptance",
+    "gate7cRuntimeCrashRecovery": {
+      "preCorrectionReproduction": "Gate_7B_graphs_only_reproduced_SIGABRT_AttributeGraph_grow_region_after_5m03s_with_Memory_and_Thermal_disabled",
+      "likelyCause": "Fresh_UUID_ChartSegment_ids_replaced_every_dynamic_ForEach_segment_on_each_graph_recomputation; deterministic_bucket_or_timestamp_ids_applied",
+      "postCorrection": "A_B_C_D_each_survived_6_minutes; full_feature_run_survived_30m01s; RSS_121456-144720_KB; thermal_history_zero_samples",
+      "thermalHistoryRootCause": "averageSeries collapsed 3 sparse samples into 1 available point via fixed 40-bucket averaging; buildSegments requires 2 consecutive available points; correction adds sparse-data fallback",
+      "thermalHistoryFix": "HistoricalGraph.averageSeries falls back to original samples when averaged result has <2 available points; 0 marks before fix, 8 marks after fix",
+      "acceptance": "pending"
+    },
     "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_not_activity_monitor_equivalent; thermal_nominal_human_observed; gpu_workload_response_and_recovery_human_observed_but_exact_percentage_calibration_unverified",
     "observerEffect": "Controlled A/B/C comparison completed: Macroscope CPU ~1.83-1.88%, RSS ~96-98 MB; system CPU delta between running/stopped ~0.2% (within noise); GPU subprocess latency ~103-120ms/sample; total collection latency ~327-336ms (IOHID bottleneck ~223ms)",
-    "releaseIdentity": "macroscope_0_1_0_build_1_experimental_gate_6b",
+    "releaseIdentity": "macroscope_0_1_0_build_1_experimental_gate_7c",
     "sourceState": "release_artifact_built_from_uncommitted_working_tree_based_on_43323f1; exact_post_commit_revision_pending",
     "artifact": {
       "name": "Macroscope-0.1.0-build1-Gate6B-arm64.zip",
@@ -125,20 +189,24 @@
       "state": "current",
       "mutable": true
     },
+    "status/components/performance-status.json": {
+      "state": "implementation_record",
+      "mutable": true
+    },
     "tool-index.json": {
       "state": "current",
       "mutable": true
     },
     "status/hardware/m5-pro.json": {
-      "state": "current",
+      "state": "missing_preexisting_pointer",
       "mutable": true
     },
     "status/hardware/m4-pro.json": {
-      "state": "current",
+      "state": "missing_preexisting_pointer",
       "mutable": true
     },
     "status/hardware/m1.json": {
-      "state": "current",
+      "state": "missing_preexisting_pointer",
       "mutable": true
     }
   },

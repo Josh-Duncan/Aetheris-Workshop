@@ -14,7 +14,17 @@
     "latestAgentReportedTests": "168 passed, 0 failed",
     "latestAgentReportedBuild": "native arm64 build succeeded"
   },
+  "longRunningMemory20261212": {
+    "m4Observation": "Josh observed Build 12 responsive at 6h23m and approximately 1.30 GB Activity Monitor memory, then 10h59m and approximately 2.00 GB: approximately 152 MB/hour over 4h36m. This process was not accessed, restarted, or modified.",
+    "m5IndependentObservation": "Existing Build 12 PID 2596 at about 11h13m: physical footprint 2065 MB, RSS approximately 99000 KiB; vmmap reported 1.1 GiB untagged, 772.5 MiB default-zone allocations, 994 KiB AttributeGraph graph data. A snapshot does not prove the M4 allocation composition.",
+    "confirmedCorrections": "CPU host_processor_info allocation was passed to vm_deallocate with the host port and wrong element count; use the current task and returned count. IOHID property and event Copy results were not released; consume retained properties and release events. Isolated real-provider 400-sample before/after probes demonstrate both corrections. CPU and Memory also accumulated mach_host_self send-right references; real port-reference regressions failed before and passed after lifetime-balanced ownership. See component records and LESSONS.md.",
+    "releaseComparison": "Fresh M5 arm64 dashboard processes at 1280x1410 points: Build 12 footprint 200 to 214 MB from 0:37 to 4:37; Build 16 footprint 140 to 159 MB from 0:40 to 4:41. vmmap untagged virtual size was 1232 to 8928 KiB versus 48 to 64 KiB; default-zone allocated bytes were 16.2 to 23.0 MiB versus 15.4 to 16.6 MiB. Graphics accounting varied and baseline overlapped build/test activity, so absolute footprints are not a controlled estimate of savings or long-term stability.",
+    "historyAndValidation": "Beyond five minutes Build 16 reported CPU 613, memory 613, GPU 601, disk 306, network 307, and 4298 temperature samples across 14 sensors; the expired thermal transition is preserved separately as the last-valid-state baseline. Final complete suite passed 314 tests; focused suite passed 52 tests; indexed paths and updated JSON validated. Static GUI capture showed six cards, graphs and 14 sensors but partial glyphs; interactive behavior remains unverified.",
+    "releaseBuild": "Native arm64 Release 0.1.0 Build 16, UUID 4D3393A6-20E7-4BAE-927C-D29E942E2DB3, executable SHA-256 29bedf5145d6c9e4fa0d7e31792bedc05ec0d4bae5abfddd2483bc8cb6547e08. This is a local diagnostic build, not an M4 installation.",
+    "remaining": "Long-term corrected-build behavior and exact M4 allocation composition remain unverified. Repeated ContentView onAppear can add history subscriptions, and sensor identities are retained while unavailable sentinels continue; neither is established as the cause of the reported run. Do not equate history sample caps or graph-data counts with whole-process memory bounds."
+  },
   "documentation": {
+    "historyGraphRecovery": "Shared five-minute display and retention configuration and Charts-axis/Canvas-line rendering recorded; Settings and persistence deferred; Gate 7B/7C human acceptance pending.",
     "agents": "versioning_policy_added_for_future_gate_and_build_updates",
     "bootstrap": "gate_5g_checkpoint_pointer_updated",
     "design": "reset_contract_prepared",
@@ -49,7 +59,7 @@
     "identity": {
       "marketingVersion": "0.1.0",
       "buildNumber": "1",
-      "developmentGate": "Gate 6B",
+      "developmentGate": "Gate 7C",
       "classification": "Experimental",
       "bundleIdentifier": "com.aetheris.Macroscope",
       "minimumMacOS": "27.0",
@@ -81,8 +91,8 @@
       "Signing and notarization remain unresolved"
     ],
     "nextDevelopmentGate": {
-      "gate": "7A",
-      "objective": "Bounded in-memory telemetry history with timestamped samples and clean lifecycle behavior",
+      "gate": "7B",
+      "objective": "Reusable native SwiftUI historical graph component with dynamic multi-series support, automatic colors, and CPU card integration",
       "graphsDeferredUntil": "history_model_validation_complete",
       "status": "human-accepted",
       "testCount": 173,

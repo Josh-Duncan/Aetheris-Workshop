@@ -6,7 +6,7 @@
   "components": [
     {
       "id": "app-entry-point",
-      "purpose": "SwiftUI @main application entry point; creates the WindowGroup that hosts ContentView.",
+      "purpose": "SwiftUI @main application entry point; hosts the dashboard in a content-minimum-resizable WindowGroup. An opt-in AppKit diagnostic reports native constraints and can set an initial inspection size.",
       "sourcePath": "Sources/Macroscope/App.swift",
       "testPath": null,
       "dependencies": [
@@ -16,7 +16,7 @@
     },
     {
       "id": "content-view",
-      "purpose": "Gate 4+5F+6A ContentView; owns @StateObject CPUModel, MemoryModel, ThermalModel, GPUModel, DiskModel, and TemperatureModel. Renders LiveMetricCard.cpu, .memory, .thermal, .gpu in main section, LiveMetricCard.disk below main cards, and LiveMetricCard.temperature for each validated PMU tdie sensor below. Responsive layout: 4-col >= 780pt, 3+1 >= 540pt, 2+2 >= 400pt, temperature section in rows of 7. Gate 5G places ScrollView inside GeometryReader to keep the dashboard top boundary accessible. Window is freely resizable.",
+      "purpose": "ContentView owns live models, shared history and per-tile graph selections. All six primary metrics share a responsive grid; PMU sensors use an adaptive grid. A vertical ScrollView is inside GeometryReader to keep the dashboard top accessible.",
       "sourcePath": "Sources/Macroscope/MacroscopeApp.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -52,12 +52,28 @@
     },
     {
       "id": "live-metric-card",
-      "purpose": "Reusable, geometry-aware SwiftUI metric card. Supports active/unavailable states, conditional unit rendering, optional secondary detail, and future content slot. Uses monospaced digits for stable numeric alignment. Has cpu(_:), memory(_:), thermal(_:), gpu(_), disk(_), and temperature(_:sensorIndex:) factory methods. Includes ThermalStateColor enum for state-to-color mapping. GPU card title includes \"Experimental\" designation. Temperature cards use green accent and Celsius units. Disk card uses orange accent and decimal SI byte-rate units.",
+      "purpose": "Reusable geometry-aware metric card with independent identity-colored values and status-colored borders, shared layout, metric factories and thermal-state color mapping. Experimental GPU border assesses the existing Device percentage independently of Renderer and Tiler.",
       "sourcePath": "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
         "SwiftUI"
       ],
+      "utilities": []
+    },
+    {
+      "id": "performance-status",
+      "purpose": "Shared configurable thresholds and status colors for validated utilization and independent PMU temperatures.",
+      "sourcePath": "Sources/Macroscope/MetricCard/PerformanceStatus.swift",
+      "testPath": "Tests/MacroscopeTests/PerformanceStatusTests.swift",
+      "dependencies": ["SwiftUI"],
+      "utilities": []
+    },
+    {
+      "id": "status-diagnostics",
+      "purpose": "Opt-in Debug-only simulated dashboard statuses and temperature history; never overwrites live providers.",
+      "sourcePath": "Sources/Macroscope/MetricCard/StatusDiagnostics.swift",
+      "testPath": "Tests/MacroscopeTests/PerformanceStatusTests.swift",
+      "dependencies": ["Sources/Macroscope/MetricCard/PerformanceStatus.swift"],
       "utilities": []
     },
     {
@@ -132,7 +148,7 @@
     },
     {
       "id": "disk-provider",
-      "purpose": "Reads cumulative physical disk I/O counters (Bytes Read/Write, Operations Read/Write) from IOBlockStorageDriver.Statistics in the IORegistry via subprocess ioreg. Filters out non-physical devices (disk images, USB card readers with zero activity). Aggregates host-wide by summing all active devices. Uses monotonic Mach time for elapsed calculations. Returns unavailable on first sample and on counter resets.",
+      "purpose": "Reads IOBlockStorageDriver.Statistics through ioreg and aggregates drivers with any nonzero byte or operation counter, including virtual drivers. Uses monotonic Mach time; first sample and decreases in aggregate counters are unavailable. Device membership changes, individual resets, and absent counters are not reliably identified.",
       "sourcePath": "Sources/Macroscope/Disk/DiskProvider.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -301,7 +317,7 @@
     },
     {
       "id": "network-provider",
-      "purpose": "Reads host-wide network receive and transmit throughput from getifaddrs() with if_data64 structures. Classifies interfaces for aggregation eligibility (physical en* interfaces only). Sums cumulative byte counters across eligible interfaces and computes delta-based rate calculation. Returns unavailable on first sample and on counter resets.",
+      "purpose": "Reads aggregate receive/transmit counters from netstat -nib. SystemConfiguration identifies Ethernet separately from Wi-Fi; native media ioctl supplies negotiated link speed. The Network border selects the highest-utilization valid Ethernet interface, or Unknown if selection is uncertain; displayed aggregate throughput is unchanged.",
       "sourcePath": "Sources/Macroscope/Network/NetworkProvider.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -343,7 +359,7 @@
     },
     {
       "id": "application-metadata",
-      "purpose": "Authoritative single-source application metadata. Reads CFBundleShortVersionString and CFBundleVersion from the Macroscope bundle; maintains developmentGate (\"Gate 6B\") and releaseClassification (\"Experimental\") as compile-time constants. Provides formatted display strings (versionLine, gateLine, aboutTitle) used by the About window. Bundle resolution handles both native-app and test-bundle contexts.",
+      "purpose": "Reads version, build, revision, branch, configuration, timestamp, UUID and development gate from the exact application bundle for About; supplies a test-context gate fallback and release classification.",
       "sourcePath": "Sources/Macroscope/ApplicationMetadata.swift",
       "testPath": "Tests/MacroscopeTests/MacroscopeTests.swift",
       "dependencies": [
@@ -353,7 +369,7 @@
     },
     {
       "id": "about-window",
-      "purpose": "Native macOS About window driven entirely by ApplicationMetadata. Displays Macroscope name, version line (from bundle), and gate/classification line (from maintained constants). No duplicated version constants. Accessed via Macroscope → About Macroscope menu command through AppDelegate.",
+      "purpose": "Native macOS About window driven by ApplicationMetadata; displays version, build, gate, classification, revision, branch, configuration, timestamp and UUID from the running bundle.",
       "sourcePath": "Sources/Macroscope/AboutWindow.swift",
       "testPath": null,
       "dependencies": [
@@ -374,7 +390,7 @@
     },
     {
       "id": "history-config",
-      "purpose": "Retention configuration for the history system. Maintains retentionMinutes (default 60) and computed maxSamplesPerMetric. Single source of truth for retention parameters.",
+      "purpose": "Shared graph and in-memory retention duration, defaulting to five minutes, with a bounded averaging-bucket boundary and per-cadence ring capacities capped by existing safety limits.",
       "sourcePath": "Sources/Macroscope/History/HistoryConfig.swift",
       "testPath": "Tests/MacroscopeTests/History/HistoryTests.swift",
       "dependencies": [],
@@ -443,6 +459,64 @@
         "Sources/Macroscope/History/TemperatureHistory.swift",
         "Sources/Macroscope/History/HistoryQuery.swift",
         "Sources/Macroscope/History/HistoryIngestor.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "graph-series",
+      "purpose": "Reusable graph data model: GraphPoint (timestamped numeric sample with availability), GraphSeries (metric identifier, display name, samples, unit, axis bounds, auto-assigned color), GraphColorPalette (8-color deterministic palette with wrap-around). Includes history-sample-to-graph-point conversion helpers for CPU, Memory, and Temperature.",
+      "sourcePath": "Sources/Macroscope/History/GraphSeries.swift",
+      "testPath": "Tests/MacroscopeTests/History/GraphTests.swift",
+      "dependencies": [
+        "Foundation",
+        "SwiftUI"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "historical-graph",
+      "purpose": "Reusable historical graph using a fixed normalized Charts time axis with moving timestamp labels and Canvas line segments, with fixed epoch-aligned averaging, deterministic identities, missing-data gaps and dashboard-owned per-tile rendering modes that survive card reflow.",
+      "sourcePath": "Sources/Macroscope/History/HistoricalGraph.swift",
+      "testPath": "Tests/MacroscopeTests/History/GraphTests.swift",
+      "dependencies": [
+        "Charts",
+        "SwiftUI",
+        "Sources/Macroscope/History/GraphSeries.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "thermal-history-graph",
+      "purpose": "Thermal graph view observing only temperature and thermal-state history updates.",
+      "sourcePath": "Sources/Macroscope/Thermal/ThermalGraphView.swift",
+      "testPath": "Tests/MacroscopeTests/History/ThermalGraphUpdateTests.swift",
+      "dependencies": [
+        "Sources/Macroscope/History/GraphSeries.swift",
+        "Sources/Macroscope/History/HistoricalGraph.swift",
+        "Sources/Macroscope/History/HistoryIngestor.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "averaging-stability-tests",
+      "purpose": "Deterministic averaging, rolling-window, high-resolution and gap regressions.",
+      "sourcePath": "Tests/MacroscopeTests/History/AveragingBucketStabilityTests.swift",
+      "testPath": null,
+      "dependencies": [
+        "Sources/Macroscope/History/HistoricalGraph.swift"
+      ],
+      "utilities": []
+    },
+    {
+      "id": "graph-tests",
+      "purpose": "Deterministic tests for the reusable graph component. Covers graph point/series identity, dynamic series count (1-8), chronological ordering, numeric formatting, automatic color assignment, missing-data gaps, empty history, single-point history, time-range filtering, CPU axis boundaries, snapshot immutability, graph update lifecycle, and no duplicate telemetry polling. 35 tests total.",
+      "sourcePath": "Tests/MacroscopeTests/History/GraphTests.swift",
+      "testPath": null,
+      "dependencies": [
+        "Sources/Macroscope/History/GraphSeries.swift",
+        "Sources/Macroscope/History/HistoricalGraph.swift",
+        "Sources/Macroscope/History/HistoryIngestor.swift",
+        "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
       ],
       "utilities": []
     }

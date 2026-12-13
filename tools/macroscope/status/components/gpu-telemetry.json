@@ -3,10 +3,24 @@
   "component": "gpu-telemetry",
   "implementationKey": "gpuLive",
   "state": "gate_4b_experimental_human_accepted_m5_pro_ioregistry_performancestatistics",
+  "deviceStatus20261211": {
+    "source": "Existing undocumented AGXAccelerator PerformanceStatistics field Device Utilization %, parsed as a Double; Renderer and Tiler do not affect Device status. No extra collection or polling.",
+    "evidence": "Gate 4B human observation on M5 Pro saw Device reach 100% under sustained GPU work and fall afterward, alongside Activity Monitor activity. Exact calibration, aggregation semantics and cross-generation portability remain unverified.",
+    "assessment": "For available, finite Device readings in 0...100%, the shared classifier uses Normal <70, Warning 70..<85, Elevated 85..<95, Critical 95...100. Missing, invalid or unavailable Device readings are Unknown. No measurement timestamp or approved stale-age limit is provided.",
+    "presentation": "Experimental designation and pink Device identity remain; only the border uses status colors. Invalid or missing Device values display N/A.",
+    "automated": "Focused GPU, status and graph tests passed; the complete suite passed 304 tests. Synthetic cases cover boundaries, invalid/missing values, provider availability, independent secondary fields and graph identity colors.",
+    "gui": "Five window-specific Debug captures show normal, warning, elevated, critical and unknown startup fixtures through the real GPU adapter; pink Device value and three separate graph series are visible alongside mixed independent tile statuses. Sequences were tested deterministically, not interacted with. Native Release build 6 showed live Device 25%, Renderer 25%, Tiler 9%, a green GPU border and the Experimental title; a later capture showed Device 23%, Renderer 22%, Tiler 11%. Later captures also show partial glyphs across several tiles, a previously observed capture symptom whose cause is unresolved.",
+    "build": "Native arm64 Release 0.1.0 build 6, UUID EAB685CF-53CF-4C70-844B-A7BD97AA2C64, revision 24f050a3d60c, branch macroscope, Gate 7C, built 2026-12-11T15:28:53-0800. Bundle signature verified. The About menu could not be visually opened because System Events lacked Accessibility permission.",
+    "runtime": "PID 11443 survived the guarded 10m19s measurement interval at 1600 x 1150 pt. AttributeGraph graph-data allocations increased from 1031 to 1089; sampled RSS was 87760–100560 KB, physical footprint 148489272–231588920 bytes, ending 188548152 bytes, and instantaneous top CPU 7.7–11.8%. Full tests overlapped the early observation. At 10m30s history diagnostics showed 615 GPU samples and 14 sensors, with bounded graph query/render counts. This does not establish long-term stability.",
+    "designNote": "The December 11 explicit user request authorizes experimental Device status despite the earlier design statement that GPU capacity semantics remain unvalidated. It does not establish hardware safety, queuing, calibration or portability.",
+    "humanAcceptance": "pending"
+  },
   "workItemReferences": [],
   "files": [
     "Sources/Macroscope/GPU/GPUModel.swift",
-    "Sources/Macroscope/GPU/GPUProvider.swift"
+    "Sources/Macroscope/GPU/GPUProvider.swift",
+    "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+    "Tests/MacroscopeTests/PerformanceStatusTests.swift"
   ],
   "validation": {
     "gpuCollectionMethod": "subprocess_ioreg",

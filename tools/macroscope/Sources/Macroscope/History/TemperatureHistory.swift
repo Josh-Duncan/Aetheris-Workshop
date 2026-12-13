@@ -89,8 +89,8 @@ final class TemperatureHistory {
 
     /// Prunes samples older than the configured retention period across
     /// all sensor buffers.
-    func pruneExpired() {
-        let cutoff = Date().addingTimeInterval(-config.retentionMinutes * 60.0)
+    func pruneExpired(asOf now: Date = Date()) {
+        let cutoff = now.addingTimeInterval(-config.retentionWithBoundary)
         for name in sensorBuffers.keys {
             sensorBuffers[name]?.pruneOlderThan(cutoff)
         }
@@ -112,7 +112,7 @@ final class TemperatureHistory {
         if let existing = sensorBuffers[name] {
             return existing
         }
-        let buffer = RingBuffer<TemperatureSample>(capacity: config.maxSamplesPerMetric)
+        let buffer = RingBuffer<TemperatureSample>(capacity: config.capacity(samplingIntervalSeconds: 1))
         sensorBuffers[name] = buffer
         return buffer
     }

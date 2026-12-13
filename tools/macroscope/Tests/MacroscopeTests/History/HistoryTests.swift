@@ -1,6 +1,35 @@
 import XCTest
 @testable import Macroscope
 
+@MainActor
+final class HistoryDurationTests: XCTestCase {
+    func testConfiguredDurationControlsQueryAndRetentionWithBucketContext() {
+        let history = HistoryIngestor(config: HistoryConfig(retentionMinutes: 2))
+        let now = Date(timeIntervalSince1970: 1000)
+        let cutoff = now.addingTimeInterval(-127.5)
+        for offset in [-1.0, 0, 6, 8, 120] {
+            history.ingestCPU(CPUReading(isAvailable: true, utilization: offset),
+                              at: cutoff.addingTimeInterval(offset))
+        }
+        history.pruneExpired(asOf: now)
+
+        XCTAssertEqual(history.historyDuration, 120)
+        let retained = history.queryCPU(timeRange: TimeRange(start: .distantPast, end: now))
+        XCTAssertEqual(retained.map(\.utilization), [0, 6, 8, 120])
+        let graphRange = TimeRange.graphHistory(duration: history.historyDuration)
+        XCTAssertEqual(graphRange.end.timeIntervalSince(graphRange.start), 127.5, accuracy: 0.1)
+    }
+
+    func testDefaultDurationAndRingCapacityAreBounded() {
+        let config = HistoryConfig()
+        XCTAssertEqual(config.durationSeconds, 300)
+        XCTAssertEqual(HistoryIngestor(config: config).historyDuration, 300)
+        XCTAssertEqual(config.maxSamplesPerMetric, 616)
+        XCTAssertEqual(config.capacity(samplingIntervalSeconds: 1), 309)
+        XCTAssertEqual(HistoryConfig(retentionMinutes: 240).maxSamplesPerMetric, 7200)
+    }
+}
+
 // MARK: - RingBuffer tests
 
 final class RingBufferTests: XCTestCase {
@@ -153,11 +182,83 @@ final class TemperatureHistoryTests: XCTestCase {
             XCTAssertLessThanOrEqual(samples.count, config.maxSamplesPerMetric)
         }
     }
+
+    func testUnavailableSensorSentinelPreservesGap() {
+        let config = HistoryConfig(retentionMinutes: 60, samplingIntervalSeconds: 1.0)
+        let history = TemperatureHistory(config: config)
+        let t0 = Date()
+        history.ingest([
+            TemperatureSensorReading(name: "PMU tdie1", smcKey: nil, celsius: 35.0, isAvailable: true, timestamp: t0),
+        ])
+        let t1 = Date().addingTimeInterval(1)
+        history.ingest([]) // No sensors present — sentinel should be written
+        let samples = history.query(sensorName: "PMU tdie1", timeRange: .last(3600))
+        XCTAssertEqual(samples.count, 2)
+        XCTAssertTrue(samples[0].isAvailable)
+        XCTAssertFalse(samples[1].isAvailable)
+        XCTAssertNil(samples[1].celsius)
+    }
+
+    func testSensorInventoryChangeAppendsNewSensor() {
+        let config = HistoryConfig(retentionMinutes: 60, samplingIntervalSeconds: 1.0)
+        let history = TemperatureHistory(config: config)
+        history.ingest([TemperatureSensorReading(name: "PMU tdie1", smcKey: nil, celsius: 35.0, isAvailable: true, timestamp: Date())])
+        history.ingest([
+            TemperatureSensorReading(name: "PMU tdie1", smcKey: nil, celsius: 35.5, isAvailable: true, timestamp: Date()),
+            TemperatureSensorReading(name: "PMU tdie2", smcKey: nil, celsius: 36.0, isAvailable: true, timestamp: Date()),
+        ])
+        XCTAssertEqual(history.discoveredSensorNames, ["PMU tdie1", "PMU tdie2"])
+        let tdie2Samples = history.query(sensorName: "PMU tdie2", timeRange: .last(3600))
+        XCTAssertEqual(tdie2Samples.count, 1)
+        XCTAssertEqual(tdie2Samples[0].celsius, 36.0)
+    }
+
+    func testSensorInventoryChangeRemovesSensorWithSentinel() {
+        let config = HistoryConfig(retentionMinutes: 60, samplingIntervalSeconds: 1.0)
+        let history = TemperatureHistory(config: config)
+        history.ingest([
+            TemperatureSensorReading(name: "PMU tdie1", smcKey: nil, celsius: 35.0, isAvailable: true, timestamp: Date()),
+            TemperatureSensorReading(name: "PMU tdie2", smcKey: nil, celsius: 36.0, isAvailable: true, timestamp: Date()),
+        ])
+        history.ingest([TemperatureSensorReading(name: "PMU tdie1", smcKey: nil, celsius: 35.5, isAvailable: true, timestamp: Date())])
+        let tdie2Samples = history.query(sensorName: "PMU tdie2", timeRange: .last(3600))
+        XCTAssertEqual(tdie2Samples.count, 2)
+        XCTAssertTrue(tdie2Samples[0].isAvailable)
+        XCTAssertFalse(tdie2Samples[1].isAvailable)
+    }
+
+    func testQueryTimeRangeIsInclusive() {
+        let now = Date()
+        let samples: [TemperatureSample] = [
+            TemperatureSample(historyWallTime: now.addingTimeInterval(-10), monotonicTime: 0, sensorName: "PMU tdie1", celsius: 35.0, isAvailable: true),
+            TemperatureSample(historyWallTime: now.addingTimeInterval(-5), monotonicTime: 1, sensorName: "PMU tdie1", celsius: 36.0, isAvailable: true),
+            TemperatureSample(historyWallTime: now, monotonicTime: 2, sensorName: "PMU tdie1", celsius: 37.0, isAvailable: true),
+        ]
+        var buffer = RingBuffer<TemperatureSample>(capacity: 10)
+        for s in samples { buffer.insert(s) }
+        let range = TimeRange(start: now.addingTimeInterval(-10), end: now)
+        let results = buffer.snapshot().filter { $0.historyWallTime >= range.start && $0.historyWallTime <= range.end }
+        XCTAssertEqual(results.count, 3)
+    }
 }
 
 // MARK: - RingBuffer pruning regression tests
 
 final class RingBufferPruningRegressionTests: XCTestCase {
+
+    func testPruningWrappedBufferPreservesChronologicalOrder() {
+        let buffer = RingBuffer<CPUSample>(capacity: 3)
+        let start = Date(timeIntervalSince1970: 1000)
+        for i in 0..<5 {
+            buffer.insert(CPUSample(historyWallTime: start.addingTimeInterval(Double(i)),
+                                    monotonicTime: UInt64(i), isAvailable: true, utilization: Double(i)))
+        }
+        buffer.pruneOlderThan(start.addingTimeInterval(2))
+        XCTAssertEqual(buffer.snapshot().map(\.utilization), [2, 3, 4])
+        buffer.insert(CPUSample(historyWallTime: start.addingTimeInterval(5), monotonicTime: 5,
+                                isAvailable: true, utilization: 5))
+        XCTAssertEqual(buffer.snapshot().map(\.utilization), [3, 4, 5])
+    }
 
     /// Reproduces the production crash: after pruning retains all samples,
     /// insertIndex == capacity, causing EXC_BREAKPOINT on next insert.

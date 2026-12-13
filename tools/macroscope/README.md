@@ -10,8 +10,8 @@ Native macOS system-monitoring application for Apple Silicon. This is an **in-de
 |---|---|
 | Application | Macroscope |
 | Version | 0.1.0 |
-| Build | 1 |
-| Gate | 6B |
+| Build | Assigned automatically per development build |
+| Gate | 7C |
 | Classification | Experimental |
 | Bundle ID | com.aetheris.Macroscope |
 | Min macOS | 27.0 |
@@ -65,8 +65,16 @@ The package-release script builds, validates, and creates a portable test artifa
 
 ```bash
 ./scripts/package-release.sh /tmp/macroscope-release
-# Output: /tmp/macroscope-release/Macroscope-0.1.0-build1-Gate6B-arm64.zip
+# Output: /tmp/macroscope-release/Macroscope-0.1.0-build<number>-Gate7C-arm64.zip
 ```
+
+Xcode stamps each Debug or Release build with a shared, per-user local SQLite
+sequence in `~/Library/Application Support/Macroscope/`, plus a UUID, revision,
+branch, configuration, local timestamp with timezone, and development gate.
+The bundle retains these values when copied or reopened, and About reads that
+bundle's metadata. The sequence is not globally monotonic across machines or
+independent CI workers; the UUID distinguishes artifacts across those scopes.
+CI must preserve the sequence database if it needs monotonic numbers across jobs.
 
 For additional sensor and GPU diagnostic commands, consult `tool-index.json` and each utility's help/usage. Available development tools include:
 

@@ -75,13 +75,7 @@ final class RingBuffer<T> {
     func pruneOlderThan(_ cutoff: Date) -> Int {
         guard count > 0 else { return 0 }
         let before = count
-        let pruned = storage.compactMap { sample -> T? in
-            if let sample = sample {
-                let sampleTime = wallTime(of: sample)
-                return sampleTime >= cutoff ? sample : nil
-            }
-            return nil
-        }
+        let pruned = snapshot().filter { wallTime(of: $0) >= cutoff }
         storage = pruned
         count = storage.count
         // Rewrite the storage array to be contiguous after pruning.

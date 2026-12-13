@@ -1,3 +1,4 @@
+import Darwin
 import XCTest
 @testable import Macroscope
 
@@ -19,8 +20,46 @@ final class MacroscopeTests: XCTestCase {
 
 // MARK: - CPUProvider tests
 
+private func hostSendReferences(_ host: mach_port_t, file: StaticString = #filePath, line: UInt = #line) -> mach_port_urefs_t {
+    var references: mach_port_urefs_t = 0
+    let result = mach_port_get_refs(mach_task_self_, host, mach_port_right_t(MACH_PORT_RIGHT_SEND), &references)
+    XCTAssertEqual(result, KERN_SUCCESS, file: file, line: line)
+    return references
+}
+
 /// Tests for CPUProvider correctness, counter-delta math, and edge cases.
 final class CPUProviderTests: XCTestCase {
+
+    func testHostSendRightsDoNotAccumulate() {
+        let host = mach_host_self()
+        defer { mach_port_deallocate(mach_task_self_, host) }
+        let initial = hostSendReferences(host)
+        do {
+            let provider = CPUProvider()
+            let started = hostSendReferences(host)
+            for _ in 0..<20 { _ = provider.sample() }
+            XCTAssertEqual(hostSendReferences(host), started)
+        }
+        XCTAssertEqual(hostSendReferences(host), initial)
+    }
+
+    func testProcessorInfoAllocationIsReleasedFromCurrentTask() throws {
+        var processorCount: natural_t = 0
+        var raw: processor_info_array_t?
+        var rawCount: mach_msg_type_number_t = 0
+        let result = host_processor_info(
+            mach_host_self(), PROCESSOR_CPU_LOAD_INFO, &processorCount, &raw, &rawCount
+        )
+        XCTAssertEqual(result, KERN_SUCCESS)
+        let allocation = try XCTUnwrap(raw)
+        XCTAssertGreaterThan(rawCount, 0)
+        let releaseResult = releaseProcessorInfo(allocation, count: rawCount)
+        if releaseResult != KERN_SUCCESS {
+            vm_deallocate(mach_task_self_, vm_address_t(UInt(bitPattern: allocation)),
+                          vm_size_t(rawCount) * vm_size_t(MemoryLayout<integer_t>.stride))
+        }
+        XCTAssertEqual(releaseResult, KERN_SUCCESS)
+    }
 
     func testFirstSampleIsUnavailable() {
         let provider = CPUProvider()
@@ -144,7 +183,8 @@ final class LiveMetricCardTests: XCTestCase {
 
     func testCPUFactoryCard() {
         let model = CPUModel()
-        let card = LiveMetricCard.cpu(model)
+        let history = HistoryIngestor()
+        let card = LiveMetricCard.cpu(model, history: history)
         XCTAssertNotNil(card)
     }
 
@@ -193,6 +233,18 @@ final class LiveMetricCardTests: XCTestCase {
 
 /// Tests for MemoryProvider correctness, metric semantics, and edge cases.
 final class MemoryProviderTests: XCTestCase {
+    func testHostSendRightsDoNotAccumulate() {
+        let host = mach_host_self()
+        defer { mach_port_deallocate(mach_task_self_, host) }
+        let initial = hostSendReferences(host)
+        do {
+            let provider = MemoryProvider()
+            let started = hostSendReferences(host)
+            for _ in 0..<20 { _ = provider.sample() }
+            XCTAssertEqual(hostSendReferences(host), started)
+        }
+        XCTAssertEqual(hostSendReferences(host), initial)
+    }
 
     func testProviderReadsRealPhysicalMemory() {
         let provider = MemoryProvider()
@@ -334,7 +386,7 @@ final class MemoryCardTests: XCTestCase {
         let model = MemoryModel()
         let card = LiveMetricCard.memory(model)
         XCTAssertEqual(card.config.title, "Memory")
-        XCTAssertEqual(card.config.accentColor, .purple)
+        XCTAssertEqual(card.config.accentColor, MetricPalette.default.memory)
         XCTAssertEqual(card.config.unit, "%")
     }
 
@@ -693,19 +745,19 @@ final class GPUCardTests: XCTestCase {
 
     func testGPUFactoryCardTitle() {
         let model = GPUModel()
-        let card = LiveMetricCard.gpu(model)
+        let card = LiveMetricCard.gpu(model, history: HistoryIngestor())
         XCTAssertEqual(card.config.title, "GPU — Experimental")
     }
 
     func testGPUFactoryCardAccentColor() {
         let model = GPUModel()
-        let card = LiveMetricCard.gpu(model)
-        XCTAssertEqual(card.config.accentColor, .orange)
+        let card = LiveMetricCard.gpu(model, history: HistoryIngestor())
+        XCTAssertEqual(card.config.accentColor, MetricPalette.default.gpu)
     }
 
     func testGPUFactoryCardUnit() {
         let model = GPUModel()
-        let card = LiveMetricCard.gpu(model)
+        let card = LiveMetricCard.gpu(model, history: HistoryIngestor())
         XCTAssertEqual(card.config.unit, "%")
     }
 
@@ -726,7 +778,7 @@ final class GPUCardTests: XCTestCase {
         while !model.reading.isAvailable && DispatchTime.now() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
-        let card = LiveMetricCard.gpu(model)
+        let card = LiveMetricCard.gpu(model, history: HistoryIngestor())
         if model.reading.isAvailable {
             XCTAssertEqual(card.config.state, .active)
             XCTAssertNotNil(card.config.secondaryDetail)
@@ -739,7 +791,7 @@ final class GPUCardTests: XCTestCase {
         while !model.reading.isAvailable && DispatchTime.now() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
-        let card = LiveMetricCard.gpu(model)
+        let card = LiveMetricCard.gpu(model, history: HistoryIngestor())
         if let detail = card.config.secondaryDetail {
             XCTAssertTrue(detail.contains("Device"), "Secondary detail should mention Device")
             XCTAssertTrue(detail.contains("Renderer"), "Secondary detail should mention Renderer")
@@ -803,15 +855,16 @@ final class GPUCardTests: XCTestCase {
     func testAllFourFactoryCardsAreCentered() {
         // CPU
         let cpuModel = CPUModel()
-        let cpuCard = LiveMetricCard.cpu(cpuModel)
+        let cpuHistory = HistoryIngestor()
+        let cpuCard = LiveMetricCard.cpu(cpuModel, history: cpuHistory)
         XCTAssertEqual(cpuCard.config.title, "CPU")
-        XCTAssertEqual(cpuCard.config.accentColor, .cyan)
+        XCTAssertEqual(cpuCard.config.accentColor, MetricPalette.default.cpu)
 
         // Memory
         let memModel = MemoryModel()
         let memCard = LiveMetricCard.memory(memModel)
         XCTAssertEqual(memCard.config.title, "Memory")
-        XCTAssertEqual(memCard.config.accentColor, .purple)
+        XCTAssertEqual(memCard.config.accentColor, MetricPalette.default.memory)
 
         // Thermal
         let thermModel = ThermalModel()
@@ -820,9 +873,9 @@ final class GPUCardTests: XCTestCase {
 
         // GPU
         let gpuModel = GPUModel()
-        let gpuCard = LiveMetricCard.gpu(gpuModel)
+        let gpuCard = LiveMetricCard.gpu(gpuModel, history: HistoryIngestor())
         XCTAssertEqual(gpuCard.config.title, "GPU — Experimental")
-        XCTAssertEqual(gpuCard.config.accentColor, .orange)
+        XCTAssertEqual(gpuCard.config.accentColor, MetricPalette.default.gpu)
     }
 }
 
@@ -1182,14 +1235,14 @@ final class DiskModelTests: XCTestCase {
 final class DiskCardTests: XCTestCase {
     func testDiskFactoryCardTitle() {
         let model = DiskModel()
-        let card = LiveMetricCard.disk(model)
+        let card = LiveMetricCard.disk(model, history: HistoryIngestor())
         XCTAssertEqual(card.config.title, "Disk I/O")
     }
 
     func testDiskFactoryCardAccentColor() {
         let model = DiskModel()
-        let card = LiveMetricCard.disk(model)
-        XCTAssertEqual(card.config.accentColor, .orange)
+        let card = LiveMetricCard.disk(model, history: HistoryIngestor())
+        XCTAssertEqual(card.config.accentColor, MetricPalette.default.disk)
     }
 
     func testDiskCardShowsNAAWhenUnavailable() {
@@ -1478,14 +1531,14 @@ final class NetworkModelTests: XCTestCase {
 final class NetworkCardTests: XCTestCase {
     func testNetworkFactoryCardTitle() {
         let model = NetworkModel()
-        let card = LiveMetricCard.network(model)
+        let card = LiveMetricCard.network(model, history: HistoryIngestor())
         XCTAssertEqual(card.config.title, "Network I/O")
     }
 
     func testNetworkFactoryCardAccentColor() {
         let model = NetworkModel()
-        let card = LiveMetricCard.network(model)
-        XCTAssertEqual(card.config.accentColor, .blue)
+        let card = LiveMetricCard.network(model, history: HistoryIngestor())
+        XCTAssertEqual(card.config.accentColor, MetricPalette.default.network)
     }
 
     func testNetworkCardShowsNAAWhenUnavailable() {
@@ -1536,7 +1589,7 @@ final class NetworkCardTests: XCTestCase {
         while !model.reading.isAvailable && DispatchTime.now() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
-        let card = LiveMetricCard.network(model)
+        let card = LiveMetricCard.network(model, history: HistoryIngestor())
         if model.reading.isAvailable {
             XCTAssertEqual(card.config.state, .active)
             XCTAssertNotNil(card.config.secondaryDetail)
@@ -1595,7 +1648,7 @@ final class ApplicationMetadataTests: XCTestCase {
     }
 
     func testDevelopmentGateConstant() {
-        XCTAssertEqual(ApplicationMetadata.developmentGate, "Gate 6B")
+        XCTAssertEqual(ApplicationMetadata.developmentGate, "Gate 7C")
     }
 
     func testReleaseClassificationConstant() {

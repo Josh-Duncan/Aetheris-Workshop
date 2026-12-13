@@ -52,9 +52,11 @@
   },
   "knownIssues": [],
   "observations": [
+    "During the final Release observation, at approximately 76 minutes CPU and Memory each held 615 samples, Disk and Network 307 each, and 14 temperature sensors 4,312 samples combined. The latest valid thermal state is separately retained as boundary context.",
+    "Gate 7B/7C integrity correction: preserve the last valid thermal state across pruning; wrapped-buffer pruning preserves chronological order. The corrected process survived 75m02s across the retention boundary, but live history continuity was not measured. Current validation and acceptance are recorded in status.json.",
     "History ingestor subscribes to existing model timers via Combine; no duplicate polling",
-    "Default retention is 60 minutes, configurable via HistoryConfig",
-    "Ring buffer capacity is computed from retention and sampling interval",
+    "Current graph display and in-memory retention share the five-minute HistoryConfig default; future numeric Settings and persistence are not implemented",
+    "Ring capacities use the existing metric sampling cadence, one 7.5-second averaging bucket of boundary context, and the original safety maxima; pruning runs every 30 seconds",
     "Time-based pruning runs every 30 seconds as secondary defense",
     "Capacity-based eviction is primary memory limiter",
     "Temperature sensors with variable inventories handled per-sensor",

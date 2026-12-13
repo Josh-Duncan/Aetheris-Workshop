@@ -3,6 +3,18 @@
   "component": "disk-telemetry",
   "implementationKey": "diskLive",
   "state": "gate_6a_live_disk_io_display_human_accepted_numerical_calibration_pending",
+  "capacityInvestigation20261211": {
+    "scope": "Preserve the existing aggregate Read + Write throughput and leave Disk status Unknown unless a defensible capacity exists for the actual monitored scope.",
+    "observedDevices": "The local MacBook Pro M5 Pro exposes internal APPLE SSD AP1024Z, disk0, 1000555581440 bytes, under AppleANS3CGv2Controller and IOEmbeddedNVMeBlockDevice, with Apple Fabric reported as its physical interconnect. Two additional nonzero-counter drivers have IODiskImageBlockStorageDeviceInKernel parents and Apple disk image IOMedia children disk4 and disk6. The provider includes all three; it does not filter by physical media. Device membership can change and external drivers with nonzero counters can also be included. No negotiated internal-storage throughput was identified.",
+    "capacityEvidence": "Apple's MacBook Pro technical specifications at https://www.apple.com/macbook-pro/liquid-retina-xdr-display/specs/ list storage sizes but no matching AP1024Z read/write throughput capacity was identified. Storage size, memory bandwidth and theoretical interconnect bandwidth are not SSD throughput capacity. No device-specific capacity has been selected.",
+    "assessment": "Unknown (gray). A single internal-SSD denominator would not describe the existing aggregate, which may include virtual or additional devices. No rate-only saturation claim or mixed read/write capacity model is justified by the evidence.",
+    "limitations": "The parser substitutes zero for missing counters; snapshots lack validated physical/virtual classification and per-device rate continuity. Membership changes or per-device resets can escape the aggregate-decrease check. Numerical calibration remains pending; no storage stress benchmark was performed.",
+    "diagnostics": "Debug-only fixture shows synthetic throughput and separately simulated shell status colors. These do not validate a production Disk capacity classifier, which is not implemented.",
+    "validation": "Targeted Disk/status tests: 34 passed. Full Swift suite: 306 passed. At 1600 x 1150 pt, Release window captures showed six cards, fourteen PMU sensors, an Unknown Disk border and changing violet totals with cyan Read/purple Write. Five Debug startup captures showed the simulated status colors and directional graph series; some Debug captures and the final Release capture had partially missing glyphs, cause unknown. Accessibility automation failed with error -1719, so interactive transitions, About, resizing and Avg/HiRes interaction were not verified. A brief iostat observation was not synchronized calibration of separate aggregate rates.",
+    "build": "Native arm64 Release 0.1.0 build 7; UUID AAB62233-02ED-4AA0-AA34-0D862D5AB8F6; revision 24f050a3d60c; branch macroscope; timestamp 2026-12-11T15:46:10-0800; Gate 7C. Build 6 was preserved.",
+    "runtime": "PID 20856 survived a guarded 10m39s sampled interval at 1600 x 1150 pt, December 11 15:46:52–15:57:31 PST. Physical footprint ranged 150389792–240960568 bytes and ended at 187810872 bytes; RSS ranged 100064–139776 KB. Twenty-one instantaneous top CPU samples ranged 5.1–13.2% and averaged 8.14%. AttributeGraph graph-data allocations increased from 1012 to 1029. Build/test and short Debug captures overlapped the beginning; this is not a matched benchmark or long-term stability proof.",
+    "acceptance": "Device identity and trustworthy per-device counter continuity, validated workload-appropriate capacity evidence, an approved mixed-direction and multi-device policy, numerical calibration, and human acceptance remain pending."
+  },
   "workItemReferences": [],
   "files": [
     "Sources/Macroscope/Disk/DiskProvider.swift",
@@ -14,10 +26,10 @@
   "validation": {
     "sourceApi": "IOBlockStorageDriver.Statistics in IORegistry (ioreg subprocess)",
     "counters": "Bytes (Read), Bytes (Write), Operations (Read), Operations (Write), Total Time (Read), Total Time (Write), Errors (Read), Errors (Write), Retries (Read)",
-    "semantics": "host-wide physical disk I/O in bytes; cumulative counters; delta-based rate calculation",
+    "semantics": "aggregate selected IOBlockStorageDriver counters, including physical and virtual media; cumulative counters; delta-based rate calculation",
     "units": "decimal SI (B/s, KB/s=1000, MB/s=10^6, GB/s=10^9)",
-    "filtering": "excludes disk images and inactive USB card readers (requires at least one non-zero counter)",
-    "counterResetHandling": "detects downward delta and returns unavailable",
+    "filtering": "requires at least one nonzero byte or operation counter; does not classify or exclude disk images",
+    "counterResetHandling": "detects aggregate counter decreases only; individual resets or membership changes can be masked",
     "firstSampleBehavior": "unavailable (baseline required)",
     "samplingInterval": "1.0 second (MainActor timer)",
     "tests": "17 disk tests reported (14 original + 3 total-throughput regressions)",
@@ -30,6 +42,7 @@
   "workItems": {},
   "knownIssues": [
     "Device discovery excludes zero-cumulative-activity devices; a valid physical disk could be excluded until its first activity. Requires future review.",
+    "Physical and virtual drivers are aggregated; a disk image and its backing device may represent overlapping work. Per-device continuity and counter completeness are not validated.",
     "Exact numerical agreement with Activity Monitor has not been established; sampling windows and counter scopes may differ."
   ],
   "corrections": [

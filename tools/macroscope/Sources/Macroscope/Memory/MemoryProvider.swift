@@ -58,6 +58,7 @@ final class MemoryProvider {
 
     private let totalBytes: UInt64
     private let pageSize: UInt64
+    private let host = mach_host_self()
 
     init() {
         guard let physical = readPhysicalMemoryBytes() else {
@@ -78,6 +79,13 @@ final class MemoryProvider {
                totalBytes, Double(totalBytes) / 1_073_741_824.0, pageSize)
     }
 
+    deinit {
+        let result = mach_port_deallocate(mach_task_self_, host)
+        if result != KERN_SUCCESS {
+            os_log(.error, log: memoryLog, "MemoryProvider - host port deallocation failed: %d", result)
+        }
+    }
+
     func sample() -> MemoryReading {
         guard totalBytes > 0 else {
             os_log(.debug, log: memoryLog, "MemoryProvider.sample - returning unavailable (totalBytes=0)")
@@ -87,7 +95,7 @@ final class MemoryProvider {
         var size = mach_msg_type_number_t(MemoryLayout<vm_statistics64_data_t>.size / MemoryLayout<natural_t>.size)
         var stats = vm_statistics64_data_t()
         let result = withUnsafeMutableBytes(of: &stats) { bytesPtr in
-            host_statistics64(mach_host_self(), HOST_VM_INFO64,
+            host_statistics64(host, HOST_VM_INFO64,
                               bytesPtr.baseAddress!.assumingMemoryBound(to: integer_t.self), &size)
         }
         guard result == KERN_SUCCESS else {

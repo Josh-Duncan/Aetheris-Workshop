@@ -5,6 +5,16 @@
   "projectRoot": "tools/macroscope",
   "tools": [
     {
+      "id": "stamp-build-identity",
+      "purpose": "Xcode build phase assigns a per-user SQLite sequence and embeds build metadata and a UUID in the built bundle before signing.",
+      "path": "scripts/stamp-build-identity.sh",
+      "invocation": "Invoked by the Macroscope Xcode target, not directly.",
+      "requiredInputs": ["Xcode build environment", "Git repository", "sqlite3"],
+      "expectedOutputs": ["Stamped app Info.plist", "Local development-build sequence database"],
+      "lastValidated": "2026-12-11T15:15:16-08:00",
+      "validatedBehavior": "signed Release bundles receive distinct increasing build numbers and UUIDs; global ordering across machines is not guaranteed"
+    },
+    {
       "id": "build-and-launch",
       "purpose": "Terminate stale Macroscope processes, clean canonical build output, build the native Xcode target, verify BUILD SUCCEEDED, verify .app exists, verify macOS deployment target 27.0, launch the exact app bundle, verify running executable path, and report PID.",
       "path": "scripts/build-and-launch.sh",

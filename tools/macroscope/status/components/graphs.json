@@ -2,12 +2,162 @@
   "schemaVersion": 1,
   "component": "graphs",
   "implementationKey": "graphs",
-  "state": "not_started",
-  "implementationState": "deferred_until_live_acceptance",
+  "state": "implemented",
+  "implementationState": "gate-7b-7c-integrity-corrections-pending-human-acceptance",
   "workItemReferences": [],
   "files": [],
-  "validation": {},
+  "validation": {
+    "gate": "7C",
+    "graphColorCorrection20261211": {
+      "implementation": "CPU, Memory and GPU Device graph colors derive from their corresponding injectable metric identity colors; GPU Renderer and Tiler remain independent series. Directional read/receive and write/transmit colors are unchanged. The earlier design.md statement that Memory and GPU graph colors remain unchanged describes the superseded behavior; the explicit December 11 color-correction request overrides it.",
+      "thermal": "Average remains solid and Hottest dashed. Colors use each recorded temperature's 70/85/95 thresholds, independently of Apple Thermal State; unavailable points remain gaps. A Debug-only existing synthetic fixture visibly shows separated solid and dashed lines and temperature color transitions.",
+      "tests": "29 targeted tests and all 296 regression tests passed. Tests cover palette overrides, GPU series and values, threshold colors including Unknown, existing thermal aggregation and line styles, and directional colors.",
+      "releaseGui": "Native arm64 Release PID 86596 was launched and captured at 1600 x 1150 pt. CPU and Memory lines match their values; GPU Device legend is pink but its line overlaps the cyan Renderer line at captured values. Six cards and fourteen PMU sensors appeared. Accessibility-based resizing failed with error -1719, so interactive resizing was not verified. Some later window captures show partial numeric glyphs of unknown cause.",
+      "runtime": "PID 86596 survived 10m38s of guarded measurements, 14:33:45-14:44:23 PST. AttributeGraph graph-data allocations 1022 to 1081 (about 5.5/min), physical footprint 149.1 to 210.9 MB, sampled peak 273.1 MB; sampled RSS 75104-106640 KB; 21 instantaneous CPU samples 7.6-12.1%, mean 9.5%. The previous normalized-axis Release grew 1014 to 1141 allocations over 31 minutes. These runs do not establish overnight stability.",
+      "build": "Xcode native arm64 Release, 0.1.0 build 1, SHA-256 747801826e7ecedd7261742c895c0b8b9ce9c7dffbba5f90d3a0781648bb6584; bundle /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/graph-colors-release-build/Build/Products/Release/Macroscope.app.",
+      "acceptance": "Gate 7B/7C and status borders remain pending human acceptance."
+    },
+    "axisMemoryRecovery20261211": {
+      "conditions": "Fresh native arm64 optimized Release processes at 1600 x 1150 pt. Profiling controls were compile-gated and removed from source after isolation. Telemetry and five-minute ingestion continued.",
+      "baseline": "Live graphs: 2560 to 48425 AttributeGraph graph-data allocations; physical footprint 184.6 to 1057.0 MB from 00:22 to 05:32. PID 58317 was stopped.",
+      "isolation": "Graph views disabled: 465 to 465 allocations; frozen series and range: 1017 to 1017; frozen series with moving range: 1961 to 46755; live series with fixed range: 1020 to 1037; live series and moving Canvas range with only Charts axis frozen: 1023 to 1047. Each approximately five minutes. Disabled views still performed history queries. Its footprint parser failed, so footprint figures for that condition are unavailable.",
+      "boundary": "Changing Charts X-axis configuration is sufficient for severe allocation growth in this configuration. The private framework mechanism and individual responsible modifier remain unknown.",
+      "correction": "Charts uses a constant normalized X domain; tick labels map fractions to the actual moving time range and Canvas continues to use recorded timestamps. No cadence, retention, line engine or status semantics were changed.",
+      "tests": "36 focused tests and 295 full-suite tests passed. GraphAxisDiagnosticTests verifies moving-window tick dates align with Canvas positions.",
+      "initialAfter": "First corrected Release: graph-data allocations 1022 to 1048; footprint 146.1 to 197.6 MB over 5m10s. The monitor stopped it after a parser error, not because of memory growth.",
+      "extendedAfter": "PID 71379 survived a guarded 31m00s measurement (13:48:55 to 14:19:55 PST). Graph-data allocations rose 1014 to 1141, about 4.1/min; physical footprint rose 148.8 to 257.7 MB, sampled peak 336.4 MB. RSS 94960-143376 KB; 31 instantaneous CPU samples 5.7-13.4%, mean 9.05%. At the end history diagnostics reported 615 CPU, Memory and GPU samples, 307 Disk and Network samples and 14 sensors with 4312 temperature samples. CPU/Memory/GPU evaluated about 154 times per 30s; Thermal about 31. Five-minute window marks remained bounded. This is not proof of indefinite stability.",
+      "build": "Native arm64 Xcode Release, SHA-256 92719f6c8663cdea1a93891896d8fed869b4d44d6de8d8cc45bc5b04d35eb5ff; exact bundle is /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/attributegraph-normalized-release-build/Build/Products/Release/Macroscope.app.",
+      "artifactLimitation": "The initial profiling DerivedData executable was rebuilt in place for the split-input probes; its earlier binary was not preserved. Measurement logs and initial source hashes were retained. Later profiling and corrected Release builds used distinct paths.",
+      "gui": "Window-specific Release captures show six metric tiles, 14 PMU sensors and historical graphs. Later captures show partial numeric glyphs; their cause is unverified. Interactive mode switching, resizing and status transitions were not verified.",
+      "acceptance": "Gate 7B/7C and status borders remain pending human acceptance."
+    },
+    "canvasRecovery": {
+      "boundary": "Changing chart series with fixed axes grew AttributeGraph graph-data allocations from 18,234 to 152,816 in about ten minutes; fixed series under forced evaluation remained flat. The internal framework mechanism is unknown.",
+      "debugProbe": "Charts axes with Canvas lines, prior 60-minute retention: graph-data allocations 1,158 to 1,326 in about ten minutes; footprint 172.2 to 219.9 MB; instantaneous CPU mean 16.63%. Not a matched Release benchmark.",
+      "releaseObservation": "Survived at least 76m16s. After warm-up, graph-data allocations 1,127 to 2,215 over 70m07s (about 15.5/min); footprint 233.7 to 430.3 MB, peak 491.0 MB; instantaneous CPU mean 14.26%. Full details and limitations in status.json.",
+      "accessibility": "Latest-value summary is provided; per-point Charts accessibility is not preserved.",
+      "humanAcceptance": "pending"
+    },
+    "integrityCorrection": {
+      "priorClaim": "The previous newest-sample bucket anchor was incorrectly reported as stable; the regression assertion had been weakened.",
+      "before": "Restored strict averaging test failed with eight timestamp mismatches.",
+      "after": "Fixed 7.5-second epoch-aligned buckets, gap-preserving runs, state baseline lookup and scoped thermal updates; automated and runtime validation recorded in status.json.",
+      "retentionAndVisualAcceptance": "Process survived a 75m02s observation across the retention boundary. Release mark counts and history continuity were not measured; visual acceptance remains pending.",
+      "performanceConcern": "RSS 90352-403488 KB and sampled ps CPU 9.2-76.5%; further investigation required."
+    },
+    "memoryGraph": "implemented",
+    "thermalGraph": "average-and-hottest-pmu-die-temperatures",
+    "thermalStateAssociation": "most-recent-state-at-or-before-temperature-timestamp",
+    "segmentColoring": "recorded-temperature-status-derived; previous historical-state-derived behavior preserved in validation history below",
+    "performanceStatusDesign": {
+      "target": "Color recorded average and hottest PMU temperatures by their own threshold assessment, never Apple thermal state.",
+      "implementationState": "implemented; average and hottest lines use their own recorded temperature values and approved status defaults",
+      "rendererChanged": "Canvas retained; averaged runs split at temperature-status transitions"
+    },
+    "tests": "273-total-pass; the earlier 258-test result preceded the graph-integrity corrections",
+    "crashFix": "guarded-two-point-line-segment-construction",
+    "thermalHistoryFix": {
+      "rootCause": "HistoricalGraph.averageSeries collapsed sparse temperature data (3 samples in 300s window) into 1 available point via fixed 40-bucket averaging. buildSegments requires 2 consecutive available points to create line segments, so 1 point produced 0 segments.",
+      "firstFailingBoundary": "H; HistoricalGraph rendered marks (before: 0, after: 8)",
+      "correction": "The earlier correction returned original samples whenever bucketing produced fewer than two available points. The current correction instead retains up to three original samples only in a single incomplete bucket, preserving early rendering without changing completed buckets.",
+      "pipelineEvidence": {
+        "boundaryA_provider": "14 available PMU tdie readings",
+        "boundaryB_model": "TemperatureModel.readings publishes 14 sensors",
+        "boundaryC_ingestor": "temperatureSensorNames=14, totalSampleCount>0",
+        "boundaryD_history": "TemperatureHistory stores per-sensor ring buffers",
+        "boundaryE_query": "queryTemperature returns samples across all sensors",
+        "boundaryF_aggregation": "thermalGraphSeries produces 2 series with valid points",
+        "boundaryG_series": "Average and Hottest GraphSeries each have samples",
+        "boundaryH_render": "Before fix: 0 marks; After fix: 8 marks (4 per series)"
+      }
+    },
+    "runtimeCrashRecovery": {
+      "primaryIncident": {
+        "timestamp": "2026-12-08 17:53:21.4312 PST",
+        "pid": 30264,
+        "runtimeBeforeCrash": "9m53.7107s",
+        "exception": "EXC_CRASH (SIGABRT)",
+        "termination": "Abort trap 6",
+        "stack": "AG::precondition_failure -> AG::data::table::grow_region -> AG::data::vector<AG::OutputEdge>::reserve_slow -> AG::Graph::add_output_edge -> AG::Graph::add_input_dependencies -> GraphHost.flushTransactions -> NSHostingView.layout",
+        "report": "/Users/joshduncan/Library/Logs/DiagnosticReports/Macroscope-2026-12-08-175323.ips"
+      },
+      "separateEarlierCrash": "The earlier invalid-range crash in buildSegments(for:) remains a separate incident and is guarded by rendered.count >= 2.",
+      "relatedRecurrence": "PID 31991 launched at 2026-12-08 17:53:36.1325 PST and crashed at 17:58:10.5681 PST (4m34.4356s) with the same EXC_CRASH/SIGABRT and AttributeGraph output-edge stack.",
+      "demonstratedFailingBoundary": "Pre-correction A (Gate 7B graphs only; Memory and Thermal disabled) reproduced the same stack on PID 35607 after 5m03.3566s. At 4m27 RSS was 1,969,408 KB and sampled ps CPU reached 100% before the crash. The crash report is SIGABRT, not an OOM termination.",
+      "sourceCause": "HistoricalGraph.swift created a fresh UUID for each ChartSegment each time chartSegments was recomputed. The dynamic Chart ForEach therefore received entirely new segment identities on repeated graph evaluations (about 4.8-7 evaluations/second), likely causing repeated Charts/AttributeGraph output-edge churn. The pre-fix run had bounded rendered marks; the internal AttributeGraph edge count is not exposed, so the exact private-framework mechanism remains inferred.",
+      "correction": "ChartSegment and its nested point identities are now deterministic: averaged mode uses stable bucket IDs, while high-resolution mode uses sample timestamps. State-derived color changes do not change segment identity.",
+      "controlledConfigurations": [
+        {
+          "configuration": "A; Gate 7B graphs, Memory and Thermal disabled",
+          "duration": "6m",
+          "result": "No crash; RSS 109824-142304 KB; sampled ps CPU 7.6-29.5%"
+        },
+        {
+          "configuration": "B; Memory graph enabled",
+          "duration": "6m",
+          "result": "No crash; RSS 111408-133856 KB; sampled ps CPU 8.5-25.7%; Memory reached 78 LineMarks"
+        },
+        {
+          "configuration": "C; Thermal graph enabled, state coloring disabled",
+          "duration": "6m",
+          "result": "No crash; RSS 123472-143568 KB; thermal series had 0 historical samples and 0 LineMarks"
+        },
+        {
+          "configuration": "D; Thermal graph enabled, state coloring enabled",
+          "duration": "6m",
+          "result": "No crash; RSS 136752-146944 KB; thermal series had 0 historical samples and 0 LineMarks"
+        }
+      ],
+      "fullRuntimeObservation": {
+        "startedAt": "2026-12-08 18:41:14 PST",
+        "endedAt": "2026-12-08 19:11:15 PST",
+        "duration": "30m01s",
+        "pid": 45966,
+        "executable": "/tmp/macroscope-gate7c-crash-recovery/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+        "result": "Process remained alive; no new Macroscope crash report appeared",
+        "rssKB": {
+          "minimum": 121456,
+          "maximum": 144720,
+          "mean": 134120,
+          "at30Minutes": 135984
+        },
+        "processCPUPercent": {
+          "measurement": "ps lifetime-average samples at one-minute intervals; separate top instantaneous sample at 30m26s",
+          "minimum": 9.0,
+          "maximum": 52.2,
+          "mean": 26.65,
+          "at30Minutes": 34.8,
+          "topInstantaneousAt30m26s": 15.1
+        },
+        "historySamplesPerGraph": {
+          "cpu": 600,
+          "memory": 600,
+          "gpu": 1800,
+          "disk": 600,
+          "network": 600,
+          "thermal": 0
+        },
+        "lineMarksPerGraph": {
+          "cpu": 78,
+          "memory": 78,
+          "gpu": 234,
+          "disk": 156,
+          "network": 156,
+          "thermal": 0
+        },
+        "chartEvaluationsPer30Seconds": "199-214 per active graph (about 6.6-7.1/second); steady during observation"
+      },
+      "humanAcceptance": "pending"
+    },
+    "humanAcceptance": "pending"
+  },
   "workItems": {},
   "knownIssues": [],
-  "observations": []
+  "observations": [
+    "Gate 7B/7C recovery uses Swift Charts axes with Canvas line segments; deterministic identities, historical thermal states and truthful gaps remain required. Human acceptance is pending.",
+    "Gate 7C thermal history fix: averageSeries preserves early sparse samples in a single incomplete bucket",
+    "Temperature pipeline fully traced: A(provider) -> B(model) -> C(ingestor) -> D(history) -> E(query) -> F(aggregate) -> G(series) -> H(render) — all boundaries validated",
+    "Earlier temperature-pipeline validation passed 258 tests; current full suite passes 273",
+    "AttributeGraph crash correction from Gate 7B preserved (deterministic ChartSegment identities)"
+  ]
 }

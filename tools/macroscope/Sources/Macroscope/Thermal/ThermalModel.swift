@@ -19,7 +19,7 @@ private let modelLog = OSLog(subsystem: "com.aetheris.Macroscope", category: "Th
 /// or actual sensor values.
 final class ThermalModel: ObservableObject {
     private let provider = ThermalProvider()
-    private var cancellable: AnyCancellable?
+    private var cancellables: [AnyCancellable] = []
 
     /// The most recently published thermal reading.
     @Published var reading: ThermalReading = ThermalReading(isAvailable: false, state: .nominal)
@@ -38,19 +38,19 @@ final class ThermalModel: ObservableObject {
     }
 
     deinit {
-        os_log(.debug, log: modelLog, "ThermalModel.deinit - removing notification observer")
-        cancellable?.cancel()
+        os_log(.debug, log: modelLog, "ThermalModel.deinit - cancelling all subscriptions")
+        for c in cancellables { c.cancel() }
     }
 
     // MARK: - Observation
 
     private func startObserving() {
-        guard cancellable == nil else {
+        guard cancellables.isEmpty else {
             os_log(.debug, log: modelLog, "ThermalModel.startObserving - already observing")
             return
         }
         os_log(.debug, log: modelLog, "ThermalModel.startObserving - subscribing to thermalStateDidChangeNotification")
-        cancellable = NotificationCenter.default
+        let notificationHandle = NotificationCenter.default
             .publisher(for: ProcessInfo.thermalStateDidChangeNotification)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -60,6 +60,7 @@ final class ThermalModel: ObservableObject {
                        sample.isAvailable ? 1 : 0, sample.state.rawValue)
                 self.reading = sample
             }
-        os_log(.debug, log: modelLog, "ThermalModel.startObserving - observer connected")
+        cancellables.append(notificationHandle)
+        os_log(.debug, log: modelLog, "ThermalModel.startObserving - notification observer connected")
     }
 }

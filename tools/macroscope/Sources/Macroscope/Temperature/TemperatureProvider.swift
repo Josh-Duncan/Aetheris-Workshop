@@ -10,7 +10,8 @@ import os.log
 // build target in the Xcode project.
 private typealias IOHIDEventSystemClientCreateFn = (@convention(c) (CFAllocator?) -> UnsafeMutableRawPointer?)
 private typealias IOHIDEventSystemClientCopyServicesFn = (@convention(c) (UnsafeMutableRawPointer?) -> CFArray?)
-private typealias IOHIDServiceClientCopyPropertyFn = (@convention(c) (UnsafeMutableRawPointer?, CFString) -> CFTypeRef?)
+// The dynamically resolved function pointer does not convey Copy ownership to Swift.
+private typealias IOHIDServiceClientCopyPropertyFn = (@convention(c) (UnsafeMutableRawPointer?, CFString) -> Unmanaged<CFTypeRef>?)
 private typealias IOHIDServiceClientCopyEventFn = (@convention(c) (UnsafeMutableRawPointer?, Int64, Int32, Int64) -> UnsafeMutableRawPointer?)
 private typealias IOHIDEventGetFloatValueFn = (@convention(c) (UnsafeMutableRawPointer?, Int32) -> Double)
 // CFRelease takes a CFTypeRef (opaque pointer). We resolve it at runtime
@@ -105,8 +106,10 @@ private func ciohidReadTemperature(
 ) -> Int32 {
     guard let service = service, let sym = IOHIDSymbols.shared.serviceCopyEvent,
           let eventGet = IOHIDSymbols.shared.eventGetFloatValue,
+          let release = IOHIDSymbols.shared.cfRelease,
           let out = outCelsius else { return 0 }
     guard let event = sym(service, Int64(kCIOHIDEventTypeTemperature), 0, 0) else { return 0 }
+    defer { release(event) }
     let value = eventGet(event, kCIOHIDEventFieldTemperature)
     out.pointee = value
     return 1
@@ -120,7 +123,7 @@ private func ciohidCopySensorName(
 ) -> Int32 {
     guard let service = service, let buffer = buffer,
           let sym = IOHIDSymbols.shared.serviceCopyProperty else { return 0 }
-    guard let property = sym(service, NSString("Product") as CFString) else { return 0 }
+    guard let property = sym(service, NSString("Product") as CFString)?.takeRetainedValue() else { return 0 }
     guard CFGetTypeID(property) == CFStringGetTypeID() else { return 0 }
     return CFStringGetCString(property as! CFString, buffer, bufferSize, UInt32(String.Encoding.utf8.rawValue)) ? 1 : 0
 }
@@ -128,7 +131,7 @@ private func ciohidCopySensorName(
 /// Returns the sensor's SMC key as a 4-char code, or 0 if unavailable.
 private func ciohidCopySensorKey(_ service: UnsafeMutableRawPointer?) -> UInt32 {
     guard let service = service, let sym = IOHIDSymbols.shared.serviceCopyProperty else { return 0 }
-    guard let property = sym(service, NSString("LocationID") as CFString) else { return 0 }
+    guard let property = sym(service, NSString("LocationID") as CFString)?.takeRetainedValue() else { return 0 }
     guard CFGetTypeID(property) == CFNumberGetTypeID() else { return 0 }
     var value: Int32 = 0
     CFNumberGetValue(property as! CFNumber, .sInt32Type, &value)

@@ -8,7 +8,10 @@
     "Sources/Macroscope/CPU/CPUModel.swift",
     "Sources/Macroscope/CPU/CPUProvider.swift"
   ],
-  "validation": {},
+  "validation": {
+    "memoryOwnership20261212": "host_processor_info returned 60 integers for 15 processors. vm_deallocate with the host port returned KERN_INVALID_ARGUMENT; task port and returned byte length succeeded. An isolated 400-sample pre-fix CPU provider grew untagged memory 16 to 6416 KiB; the corrected 400-sample probe had no untagged category. The provider now releases successful allocations on normal and count-mismatch paths and logs failures. Targeted ownership regression passed.",
+    "hostPortOwnership20261212": "Each mach_host_self call adds a host send-right reference. CPU sampling previously accumulated 20 references in 20 samples and did not release its initialization reference; the focused test failed before correction and passed after the provider began retaining one host right and releasing it at deinit. The old long-running M5 process showed 65535 references; no memory impact was measured for those references."
+  },
   "workItems": {},
   "knownIssues": [],
   "observations": []

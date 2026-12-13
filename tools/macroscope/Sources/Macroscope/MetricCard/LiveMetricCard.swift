@@ -1,5 +1,88 @@
 import SwiftUI
 
+/// Non-thermal colors can be overridden together through the view environment.
+struct MetricPalette {
+    var cpu = Color(red: 34 / 255, green: 211 / 255, blue: 238 / 255)
+    var memory = Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255)
+    var gpu = Color(red: 236 / 255, green: 72 / 255, blue: 153 / 255)
+    var disk = Color(red: 192 / 255, green: 132 / 255, blue: 252 / 255)
+    var network = Color(red: 129 / 255, green: 140 / 255, blue: 248 / 255)
+    var cpuGraph: Color { cpu }
+    var memoryGraph: Color { memory }
+    var gpuGraph: Color { gpu }
+    var incoming = Color(red: 34 / 255, green: 211 / 255, blue: 238 / 255)
+    var outgoing = Color(red: 167 / 255, green: 139 / 255, blue: 250 / 255)
+    var gpuTiler = Color(red: 167 / 255, green: 139 / 255, blue: 250 / 255)
+
+    static let `default` = MetricPalette()
+}
+
+private struct MetricPaletteKey: EnvironmentKey {
+    static let defaultValue = MetricPalette.default
+}
+
+extension EnvironmentValues {
+    var metricPalette: MetricPalette {
+        get { self[MetricPaletteKey.self] }
+        set { self[MetricPaletteKey.self] = newValue }
+    }
+}
+
+/// Shared horizontal card requirements, measured using the displayed fonts.
+enum MetricCardLayout {
+    static let horizontalPadding: CGFloat = 16
+    static let spacing: CGFloat = 20
+    static let compactGraphWidth: CGFloat = 360
+    static let expandedGraphWidth: CGFloat = 440
+
+    static let minimumWidth: CGFloat = {
+        let titleFont = NSFont.monospacedSystemFont(ofSize: 11, weight: .semibold)
+        let valueFont = NSFont.monospacedSystemFont(ofSize: 28, weight: .bold)
+        let unitFont = NSFont.monospacedSystemFont(ofSize: 26, weight: .regular)
+        let title = ("PMU tdie14" as NSString).size(withAttributes: [.font: titleFont]).width + 1
+        let value = ("100.0" as NSString).size(withAttributes: [.font: valueFont]).width
+        let unit = ("°C" as NSString).size(withAttributes: [.font: unitFont]).width
+        return ceil(max(title, value + 2 + unit) + 2 * horizontalPadding)
+    }()
+
+    static func columns(availableWidth: CGFloat, maximum: Int) -> Int {
+        max(1, min(maximum, Int((max(0, availableWidth) + spacing) / (minimumWidth + spacing))))
+    }
+
+    static func presentation(width: CGFloat) -> CardPresentation {
+        if width >= expandedGraphWidth { return .expanded }
+        if width >= compactGraphWidth { return .compact }
+        return .minimal
+    }
+
+    static func canFitGraphs(availableWidth: CGFloat, columns: Int) -> Bool {
+        availableWidth >= CGFloat(columns) * compactGraphWidth + CGFloat(columns - 1) * spacing
+    }
+}
+
+enum CardPresentation {
+    case minimal, compact, expanded
+}
+
+private struct CardPresentationKey: EnvironmentKey {
+    static let defaultValue: CardPresentation = .expanded
+}
+
+extension EnvironmentValues {
+    var cardPresentation: CardPresentation {
+        get { self[CardPresentationKey.self] }
+        set { self[CardPresentationKey.self] = newValue }
+    }
+}
+
+private func graphDiagnosticEnabled(_ name: String) -> Bool {
+    #if DEBUG
+    return ProcessInfo.processInfo.environment[name] != "0"
+    #else
+    return true
+    #endif
+}
+
 /// The availability state of a metric card.
 enum MetricState: Sendable {
     /// A valid current value is available.
@@ -17,8 +100,10 @@ struct LiveMetricCardConfiguration {
     let value: String
     let unit: String
     let accentColor: Color
+    let borderColor: Color
     let state: MetricState
     let secondaryDetail: String?
+    let secondaryDetails: [MetricSecondaryDetail]
     let futureContent: (() -> AnyView)?
 
 
@@ -28,18 +113,27 @@ struct LiveMetricCardConfiguration {
         value: String,
         unit: String,
         accentColor: Color = .blue,
+        borderColor: Color = .gray,
         state: MetricState = .active,
         secondaryDetail: String? = nil,
+        secondaryDetails: [MetricSecondaryDetail] = [],
         futureContent: (() -> AnyView)? = nil
     ) {
         self.title = title
         self.value = value
         self.unit = unit
         self.accentColor = accentColor
+        self.borderColor = borderColor
         self.state = state
-        self.secondaryDetail = secondaryDetail
+        self.secondaryDetail = secondaryDetail ?? (secondaryDetails.isEmpty ? nil : secondaryDetails.map(\.text).joined(separator: "\n"))
+        self.secondaryDetails = secondaryDetails
         self.futureContent = futureContent
     }
+}
+
+struct MetricSecondaryDetail {
+    let text: String
+    let color: Color
 }
 
 /// A reusable, dynamically resizing metric-card component.
@@ -50,6 +144,7 @@ struct LiveMetricCardConfiguration {
 /// - State-aware: switches between real value and "N/A" without footprint change.
 struct LiveMetricCard: View {
     let config: LiveMetricCardConfiguration
+    @State private var cardWidth: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 4) {
@@ -57,29 +152,41 @@ struct LiveMetricCard: View {
             Spacer(minLength: 6)
             valueRow
             Spacer(minLength: 4)
-            if let detail = config.secondaryDetail {
+            if !config.secondaryDetails.isEmpty {
+                ForEach(Array(config.secondaryDetails.enumerated()), id: \.offset) { _, detail in
+                    Text(detail.text)
+                        .font(.system(size: 10, weight: .regular, design: .monospaced))
+                        .foregroundColor(detail.color)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
+                }
+            } else if let detail = config.secondaryDetail {
                 Text(detail)
                     .font(.system(size: 10, weight: .regular, design: .monospaced))
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
             }
-            if let content = config.futureContent {
+            if MetricCardLayout.presentation(width: cardWidth) != .minimal,
+               let content = config.futureContent {
                 Spacer(minLength: 6)
                 content()
+                    .environment(\.cardPresentation, MetricCardLayout.presentation(width: cardWidth))
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, MetricCardLayout.horizontalPadding)
         .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(minWidth: MetricCardLayout.minimumWidth, maxWidth: .infinity,
+               maxHeight: .infinity, alignment: .top)
         .background {
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color(NSColor.windowBackgroundColor).opacity(0.6))
                 .overlay {
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(config.accentColor.opacity(0.35), lineWidth: 1)
+                        .stroke(config.borderColor.opacity(0.7), lineWidth: 1)
                 }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { cardWidth = $0 }
     }
 
     private var titleView: some View {
@@ -91,16 +198,18 @@ struct LiveMetricCard: View {
     }
 
     private var valueRow: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 2) {
             Text(config.value)
                 .font(.system(size: 28, weight: .bold, design: .monospaced))
                 .foregroundColor(
-                    config.state == .unavailable ? .secondary : config.accentColor
+                    config.state == .unavailable ? .gray : config.accentColor
                 )
+                .fixedSize(horizontal: false, vertical: true)
             if config.state == .active {
                 Text(config.unit)
                     .font(.system(size: 26, weight: .regular, design: .monospaced))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(config.accentColor)
+                    .fixedSize()
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)
@@ -110,23 +219,70 @@ struct LiveMetricCard: View {
 // MARK: - Convenience factories
 
 extension LiveMetricCard {
-    /// Creates a CPU metric card bound to a CPUModel.
-    static func cpu(_ model: CPUModel) -> LiveMetricCard {
-        let isAvailable = model.reading.isAvailable
+    /// Compatibility factory for callers that do not yet supply history.
+    static func memory(_ model: MemoryModel) -> LiveMetricCard {
+        return memory(model, history: HistoryIngestor())
+    }
+
+    /// Creates a CPU metric card bound to a CPUModel and HistoryQueryProtocol.
+    ///
+    /// The card displays the current CPU utilization prominently and,
+    /// when a valid reading is available, appends a historical trend
+    /// graph (last 5 minutes) below the numeric value. The graph queries
+    /// the provided history at render time — no additional polling timer
+    /// is introduced.
+    ///
+    /// - Parameters:
+    ///   - model: The live CPU model providing the current value.
+    ///   - history: The history query interface providing sample data.
+    static func cpu(_ model: CPUModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
+                    readingOverride: CPUReading? = nil) -> LiveMetricCard {
+        let reading = readingOverride ?? model.reading
+        let isAvailable = reading.isAvailable
         let value: String
-        if isAvailable, let util = model.reading.utilization {
+        if isAvailable, let util = reading.utilization {
             value = String(format: "%.1f", util)
         } else {
             value = "N/A"
         }
+
+        let futureContent: (() -> AnyView)?
+        if isAvailable {
+            let samples = history.queryCPU(timeRange: .graphHistory(duration: history.historyDuration))
+            let points = graphPoints(from: samples)
+            let series = GraphSeries(
+                id: "cpu",
+                displayName: "CPU",
+                samples: points,
+                unit: "%",
+                yAxisMin: 0,
+                yAxisMax: 100,
+                color: palette.cpuGraph
+            )
+            futureContent = {
+                AnyView(
+                    GraphToggleableGraph(
+                        series: [series],
+                        timeRange: .last(history.historyDuration),
+                        height: 80,
+                        tileId: "cpu"
+                    )
+                )
+            }
+        } else {
+            futureContent = nil
+        }
+
         return LiveMetricCard(
             config: LiveMetricCardConfiguration(
                 title: "CPU",
                 value: value,
                 unit: "%",
-                accentColor: .cyan,
+                accentColor: palette.cpu,
+                borderColor: PerformanceThresholds.default.utilization(reading.utilization, capacity: 100, available: isAvailable).color,
                 state: isAvailable ? .active : .unavailable,
-                secondaryDetail: "aggregate host"
+                secondaryDetail: "aggregate host",
+                futureContent: futureContent
             )
         )
     }
@@ -135,14 +291,16 @@ extension LiveMetricCard {
     ///
     /// Primary value: utilization percentage.
     /// Secondary detail: used / total in decimal GB (SI units, 1 GB = 10^9 bytes).
-    static func memory(_ model: MemoryModel) -> LiveMetricCard {
-        let isAvailable = model.reading.isAvailable
+    static func memory(_ model: MemoryModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
+                       readingOverride: MemoryReading? = nil) -> LiveMetricCard {
+        let reading = readingOverride ?? model.reading
+        let isAvailable = reading.isAvailable
         let value: String
         let secondaryDetail: String?
         if isAvailable,
-           let util = model.reading.utilizationPercent,
-           let used = model.reading.usedBytes,
-           let total = model.reading.totalBytes {
+           let util = reading.utilizationPercent,
+           let used = reading.usedBytes,
+           let total = reading.totalBytes {
             value = String(format: "%.1f", util)
             let usedGB = Double(used) / 1_000_000_000.0
             let totalGB = Double(total) / 1_000_000_000.0
@@ -151,14 +309,43 @@ extension LiveMetricCard {
             value = "N/A"
             secondaryDetail = nil
         }
+        let futureContent: (() -> AnyView)?
+        if isAvailable && graphDiagnosticEnabled("MACROSCOPE_GRAPH_MEMORY") {
+            let samples = history.queryMemory(timeRange: .graphHistory(duration: history.historyDuration))
+            let series = GraphSeries(
+                id: "memory",
+                displayName: "Memory",
+                samples: graphPoints(from: samples),
+                unit: "%",
+                yAxisMin: 0,
+                yAxisMax: 100,
+                color: palette.memoryGraph
+            )
+            futureContent = {
+                AnyView(GraphToggleableGraph(
+                    series: [series],
+                    timeRange: .last(history.historyDuration),
+                    height: 80,
+                    tileId: "memory"
+                ))
+            }
+        } else {
+            futureContent = nil
+        }
         return LiveMetricCard(
             config: LiveMetricCardConfiguration(
                 title: "Memory",
                 value: value,
                 unit: "%",
-                accentColor: .purple,
+                accentColor: palette.memory,
+                borderColor: PerformanceThresholds.default.utilization(
+                    reading.usedBytes.map(Double.init),
+                    capacity: reading.totalBytes.map(Double.init),
+                    available: isAvailable
+                ).color,
                 state: isAvailable ? .active : .unavailable,
-                secondaryDetail: secondaryDetail
+                secondaryDetail: secondaryDetail,
+                futureContent: futureContent
             )
         )
     }
@@ -168,25 +355,43 @@ extension LiveMetricCard {
     /// Primary value: the thermal state label (Nominal / Fair / Serious / Critical).
     /// Accent color reflects the severity: green → yellow → orange → red.
     /// Unknown or unavailable states render in gray with "N/A".
+    /// Compatibility factory for callers that do not yet supply history.
     static func thermal(_ model: ThermalModel) -> LiveMetricCard {
-        let isAvailable = model.reading.isAvailable
+        return thermal(model, history: HistoryIngestor())
+    }
+
+    static func thermal(_ model: ThermalModel, history: HistoryQueryProtocol,
+                        readingOverride: ThermalReading? = nil) -> LiveMetricCard {
+        let reading = readingOverride ?? model.reading
+        let isAvailable = reading.isAvailable
         let value: String
         let accentColor: Color
         if isAvailable {
-            let state = model.reading.state
+            let state = reading.state
             value = ThermalProvider.thermalStateLabel(state)
             accentColor = ThermalStateColor.color(for: state)
         } else {
             value = "N/A"
-            accentColor = .gray
+            accentColor = GraphStateColorPalette.color(for: .unknown)
         }
+        let futureContent: (() -> AnyView)? = graphDiagnosticEnabled("MACROSCOPE_GRAPH_THERMAL") ? {
+            // Use ThermalGraphView to properly observe history updates instead of
+            // capturing history once in a closure. This ensures the graph re-renders
+            // whenever new samples arrive.
+            return AnyView(ThermalGraphView(
+                history: history,
+                enableStateColoring: graphDiagnosticEnabled("MACROSCOPE_GRAPH_THERMAL_STATE_COLORING")
+            ))
+        } : nil
         return LiveMetricCard(
             config: LiveMetricCardConfiguration(
                 title: "Thermal",
                 value: value,
                 unit: "",
                 accentColor: accentColor,
-                state: isAvailable ? .active : .unavailable
+                borderColor: accentColor,
+                state: isAvailable ? .active : .unavailable,
+                futureContent: futureContent
             )
         )
     }
@@ -196,127 +401,255 @@ extension LiveMetricCard {
     /// Primary value: Device utilization percentage (the most reliable field).
     /// Secondary detail shows all available utilization fields when present.
     /// The card title includes "Experimental" to indicate the undocumented source.
-    /// Accent color is amber/orange to distinguish from other metrics.
-    /// If no fields are available, renders "N/A" with gray accent.
-    static func gpu(_ model: GPUModel) -> LiveMetricCard {
-        let isAvailable = model.reading.isAvailable
+    static func gpu(_ model: GPUModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
+                    readingOverride: GPUReading? = nil) -> LiveMetricCard {
+        let reading = readingOverride ?? model.reading
+        let isAvailable = reading.isAvailable
+        let status = PerformanceThresholds.default.utilization(reading.deviceUtilization, capacity: 100,
+                                                               available: isAvailable)
         let value: String
         let secondaryDetail: String?
-        if isAvailable,
-            let device = model.reading.deviceUtilization,
-            let renderer = model.reading.rendererUtilization,
-            let tiler = model.reading.tilerUtilization {
+        if status != .unknown,
+            let device = reading.deviceUtilization,
+            let renderer = reading.rendererUtilization,
+            let tiler = reading.tilerUtilization {
             value = String(format: "%.0f", device)
             secondaryDetail = String(
                 format: "Device %.0f%%  Renderer %.0f%%  Tiler %.0f%%",
                 device, renderer, tiler
             )
-        } else if isAvailable,
-                  let device = model.reading.deviceUtilization {
+        } else if status != .unknown,
+                  let device = reading.deviceUtilization {
             value = String(format: "%.0f", device)
             secondaryDetail = String(format: "Device %.0f%%", device)
         } else {
             value = "N/A"
             secondaryDetail = nil
         }
+
+        let futureContent: (() -> AnyView)?
+        if isAvailable {
+            let samples = history.queryGPU(timeRange: .graphHistory(duration: history.historyDuration))
+            let series = gpuGraphSeries(from: samples, palette: palette)
+            futureContent = {
+                AnyView(GraphToggleableGraph(
+                    series: series,
+                    timeRange: .last(history.historyDuration),
+                    height: 80,
+                    tileId: "gpu"
+                ))
+            }
+
+        } else {
+            futureContent = nil
+        }
+
         return LiveMetricCard(
             config: LiveMetricCardConfiguration(
                 title: "GPU — Experimental",
                 value: value,
                 unit: "%",
-                accentColor: .orange,
-                state: isAvailable ? .active : .unavailable,
-                secondaryDetail: secondaryDetail
+                accentColor: palette.gpu,
+                borderColor: status.color,
+                state: status == .unknown ? .unavailable : .active,
+                secondaryDetail: secondaryDetail,
+                futureContent: futureContent
             )
         )
+    }
+
+    static func gpuGraphSeries(from samples: [GPUSample], palette: MetricPalette) -> [GraphSeries] {
+        let device = GraphSeries(
+            id: "gpu-device", displayName: "Device", samples: graphPoints(from: samples),
+            unit: "%", yAxisMin: 0, yAxisMax: 100, color: palette.gpuGraph
+        )
+        let rendererPoints = samples.map { sample in
+            GraphPoint(id: Int(sample.historyWallTime.timeIntervalSince1970),
+                       timestamp: sample.historyWallTime,
+                       value: sample.isAvailable ? sample.rendererUtilization : nil)
+        }
+        let renderer = GraphSeries(
+            id: "gpu-renderer", displayName: "Renderer", samples: rendererPoints,
+            unit: "%", yAxisMin: 0, yAxisMax: 100, color: palette.cpu
+        )
+        let tilerPoints = samples.map { sample in
+            GraphPoint(id: Int(sample.historyWallTime.timeIntervalSince1970),
+                       timestamp: sample.historyWallTime,
+                       value: sample.isAvailable ? sample.tilerUtilization : nil)
+        }
+        let tiler = GraphSeries(
+            id: "gpu-tiler", displayName: "Tiler", samples: tilerPoints,
+            unit: "%", yAxisMin: 0, yAxisMax: 100, color: palette.gpuTiler
+        )
+        return [device, renderer, tiler]
     }
 
     /// Creates a disk I/O metric card bound to a DiskModel.
     ///
     /// Primary value: total throughput = Read + Write (decimal SI, auto-scaled).
     /// Secondary detail shows separate Read and Write rates.
-    /// Uses amber/orange accent to distinguish from other metrics.
-    static func disk(_ model: DiskModel) -> LiveMetricCard {
-        let isAvailable = model.reading.isAvailable
+    static func disk(_ model: DiskModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
+                     readingOverride: DiskReading? = nil) -> LiveMetricCard {
+        let reading = readingOverride ?? model.reading
+        let isAvailable = reading.isAvailable
         let readRate: String
         let writeRate: String
         if isAvailable {
-            readRate = model.reading.readBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
-            writeRate = model.reading.writeBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+            readRate = reading.readBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+            writeRate = reading.writeBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
         } else {
             readRate = "N/A"
             writeRate = "N/A"
         }
-        let secondaryDetail: String?
+        let secondaryDetails: [MetricSecondaryDetail]
         if isAvailable {
-            secondaryDetail = "Read: \(readRate)\nWrite: \(writeRate)"
+            secondaryDetails = [
+                MetricSecondaryDetail(text: "Read: \(readRate)", color: palette.incoming),
+                MetricSecondaryDetail(text: "Write: \(writeRate)", color: palette.outgoing)
+            ]
         } else {
-            secondaryDetail = nil
+            secondaryDetails = []
         }
         // Primary value is total throughput: read + write, calculated from
         // unrounded numeric values and formatted only after the sum.
         let totalValue: String
         if isAvailable,
-           let readRateRaw = model.reading.readBytesPerSecond,
-           let writeRateRaw = model.reading.writeBytesPerSecond {
+           let readRateRaw = reading.readBytesPerSecond,
+           let writeRateRaw = reading.writeBytesPerSecond {
             totalValue = formatByteRate(readRateRaw + writeRateRaw)
         } else {
             totalValue = "N/A"
         }
+
+        let futureContent: (() -> AnyView)?
+        if isAvailable {
+            let samples = history.queryDisk(timeRange: .graphHistory(duration: history.historyDuration))
+            let series = diskGraphSeries(from: samples, palette: palette)
+            futureContent = {
+                AnyView(GraphToggleableGraph(
+                    series: series,
+                    timeRange: .last(history.historyDuration),
+                    height: 80,
+                    tileId: "disk"
+                ))
+            }
+        } else {
+            futureContent = nil
+        }
+
         return LiveMetricCard(
             config: LiveMetricCardConfiguration(
                 title: "Disk I/O",
                 value: totalValue,
                 unit: "",
-                accentColor: .orange,
+                accentColor: palette.disk,
                 state: isAvailable ? .active : .unavailable,
-                secondaryDetail: secondaryDetail
+                secondaryDetails: secondaryDetails,
+                futureContent: futureContent
             )
         )
+    }
+
+    static func diskGraphSeries(from samples: [DiskSample], palette: MetricPalette) -> [GraphSeries] {
+        let readPoints = samples.map { s in
+            GraphPoint(id: Int(s.historyWallTime.timeIntervalSince1970), timestamp: s.historyWallTime,
+                       value: s.isAvailable ? s.readBytesPerSecond ?? 0 : nil)
+        }
+        let writePoints = samples.map { s in
+            GraphPoint(id: Int(s.historyWallTime.timeIntervalSince1970), timestamp: s.historyWallTime,
+                       value: s.isAvailable ? s.writeBytesPerSecond ?? 0 : nil)
+        }
+        return [
+            GraphSeries(id: "disk-read", displayName: "Read", samples: readPoints,
+                        unit: "B/s", yAxisMin: 0, yAxisMax: 0, color: palette.incoming),
+            GraphSeries(id: "disk-write", displayName: "Write", samples: writePoints,
+                        unit: "B/s", yAxisMin: 0, yAxisMax: 0, color: palette.outgoing)
+        ]
     }
 
     /// Creates a network I/O metric card bound to a NetworkModel.
     ///
     /// Primary value: total throughput = Receive + Transmit (decimal SI, auto-scaled).
     /// Secondary detail shows separate Receive and Transmit rates.
-    /// Uses blue/teal accent to distinguish from other metrics.
-    static func network(_ model: NetworkModel) -> LiveMetricCard {
-        let isAvailable = model.reading.isAvailable
+    static func network(_ model: NetworkModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
+                        readingOverride: NetworkReading? = nil) -> LiveMetricCard {
+        let reading = readingOverride ?? model.reading
+        let isAvailable = reading.isAvailable
         let receiveRate: String
         let transmitRate: String
         if isAvailable {
-            receiveRate = model.reading.receiveBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
-            transmitRate = model.reading.transmitBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+            receiveRate = reading.receiveBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
+            transmitRate = reading.transmitBytesPerSecond.map { formatByteRate($0) } ?? "N/A"
         } else {
             receiveRate = "N/A"
             transmitRate = "N/A"
         }
-        let secondaryDetail: String?
+        let secondaryDetails: [MetricSecondaryDetail]
         if isAvailable {
-            secondaryDetail = "Recv: \(receiveRate)\nXmit: \(transmitRate)"
+            secondaryDetails = [
+                MetricSecondaryDetail(text: "Recv: \(receiveRate)", color: palette.incoming),
+                MetricSecondaryDetail(text: "Xmit: \(transmitRate)", color: palette.outgoing),
+                MetricSecondaryDetail(text: reading.statusSourceLabel, color: .secondary)
+            ]
         } else {
-            secondaryDetail = nil
+            secondaryDetails = []
         }
         // Primary value is total throughput: receive + transmit, calculated from
         // unrounded numeric values and formatted only after the sum.
         let totalValue: String
         if isAvailable,
-           let recvRateRaw = model.reading.receiveBytesPerSecond,
-           let txRateRaw = model.reading.transmitBytesPerSecond {
+           let recvRateRaw = reading.receiveBytesPerSecond,
+           let txRateRaw = reading.transmitBytesPerSecond {
             totalValue = formatByteRate(recvRateRaw + txRateRaw)
         } else {
             totalValue = "N/A"
         }
+
+        let futureContent: (() -> AnyView)?
+        if isAvailable {
+            let samples = history.queryNetwork(timeRange: .graphHistory(duration: history.historyDuration))
+            let series = networkGraphSeries(from: samples, palette: palette)
+            futureContent = {
+                AnyView(GraphToggleableGraph(
+                    series: series,
+                    timeRange: .last(history.historyDuration),
+                    height: 80,
+                    tileId: "network"
+                ))
+            }
+        } else {
+            futureContent = nil
+        }
+
         return LiveMetricCard(
             config: LiveMetricCardConfiguration(
                 title: "Network I/O",
                 value: totalValue,
                 unit: "",
-                accentColor: .blue,
+                accentColor: palette.network,
+                borderColor: reading.status.color,
                 state: isAvailable ? .active : .unavailable,
-                secondaryDetail: secondaryDetail
+                secondaryDetails: secondaryDetails,
+                futureContent: futureContent
             )
         )
+    }
+
+    static func networkGraphSeries(from samples: [NetworkSample], palette: MetricPalette) -> [GraphSeries] {
+        let receivePoints = samples.map { s in
+            GraphPoint(id: Int(s.historyWallTime.timeIntervalSince1970), timestamp: s.historyWallTime,
+                       value: s.isAvailable ? s.receiveBytesPerSecond ?? 0 : nil)
+        }
+        let transmitPoints = samples.map { s in
+            GraphPoint(id: Int(s.historyWallTime.timeIntervalSince1970), timestamp: s.historyWallTime,
+                       value: s.isAvailable ? s.transmitBytesPerSecond ?? 0 : nil)
+        }
+        return [
+            GraphSeries(id: "net-recv", displayName: "Receive", samples: receivePoints,
+                        unit: "B/s", yAxisMin: 0, yAxisMax: 0, color: palette.incoming),
+            GraphSeries(id: "net-transmit", displayName: "Transmit", samples: transmitPoints,
+                        unit: "B/s", yAxisMin: 0, yAxisMax: 0, color: palette.outgoing)
+        ]
     }
 
     /// Creates a die-temperature metric card for a specific sensor.
@@ -336,7 +669,12 @@ extension LiveMetricCard {
                 isAvailable: false, timestamp: Date()
             )
         }
-        let isAvailable = reading.isAvailable
+        return temperature(reading)
+    }
+
+    static func temperature(_ reading: TemperatureSensorReading) -> LiveMetricCard {
+        let isAvailable = reading.isAvailable && PerformanceThresholds.default.temperature(reading.celsius) != .unknown
+        let color = PerformanceThresholds.default.temperature(reading.celsius, available: isAvailable).color
         let value: String
         if isAvailable, let celsius = reading.celsius {
             value = String(format: "%.1f", celsius)
@@ -348,7 +686,8 @@ extension LiveMetricCard {
                 title: reading.name,
                 value: value,
                 unit: "°C",
-                accentColor: .green,
+                accentColor: color,
+                borderColor: color,
                 state: isAvailable ? .active : .unavailable
             )
         )
@@ -359,8 +698,7 @@ extension LiveMetricCard {
 
 /// Maps each `ProcessInfo.ThermalState` to a human-readable color.
 ///
-/// This is the single agreed exception to the three-sample color-confirmation
-/// rule. The mapping is direct and immediate:
+/// The mapping is direct and immediate:
 /// - Nominal  → Green
 /// - Fair     → Yellow
 /// - Serious  → Orange
@@ -369,11 +707,11 @@ extension LiveMetricCard {
 enum ThermalStateColor {
     static func color(for state: ProcessInfo.ThermalState) -> Color {
         switch state {
-        case .nominal: return .green
-        case .fair: return .yellow
-        case .serious: return .orange
-        case .critical: return .red
-        @unknown default: return .gray
+        case .nominal: return GraphStateColorPalette.color(for: .nominal)
+        case .fair: return GraphStateColorPalette.color(for: .fair)
+        case .serious: return GraphStateColorPalette.color(for: .serious)
+        case .critical: return GraphStateColorPalette.color(for: .critical)
+        @unknown default: return GraphStateColorPalette.color(for: .unknown)
         }
     }
 }

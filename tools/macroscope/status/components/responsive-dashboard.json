@@ -2,14 +2,70 @@
   "schemaVersion": 1,
   "component": "responsive-dashboard",
   "implementationKey": "responsiveLiveCardShell",
-  "state": "gate_5g_top_boundary_human_validated_extreme_width_layout_deferred",
+  "state": "horizontal_reflow_implemented_validation_incomplete",
   "workItemReferences": [],
   "files": [
     "Sources/Macroscope/MacroscopeApp.swift",
     "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
   ],
-  "validation": {},
-  "workItems": {},
-  "knownIssues": [],
-  "observations": []
+  "validation": {
+    "fontMeasurement": "AppKit monospaced fonts: PMU tdie14 68.0 pt; 100.0 at 28 pt bold 86.54 pt; °C at 26 pt 32.14 pt; with 2 pt spacing and 16 pt padding per side, shared minimum is 153 pt.",
+    "windowCapture": "2026-12-11: exact Release build captured and inspected at 1113 x 1319 pt; main cards, six graphs and initial PMU rows visible. Fourteen sensors reported by section header; final two rows require scrolling and were not all visible in that capture.",
+    "build": "xcodebuild -project Macroscope.xcodeproj -scheme Macroscope -configuration Release -arch arm64 -derivedDataPath /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-resize-build build; bundle: /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-resize-build/Build/Products/Release/Macroscope.app; version 0.1.0 build 1.",
+    "tests": "swift test: 281 passed. Five focused tests cover text measurement, column thresholds, presentation decisions, graph mode store and history ingestion independently of view visibility; they do not prove interactive transitions.",
+    "runtime": "PID 67158, seven ps samples from 08:45:32 to 08:46:32 PST: CPU 4.0-7.0%, RSS 118320-190368 KB. At 08:47:28, RSS was 275280 KB and ps CPU 5.9%; process survived. Full tests ran concurrently; growth warrants longer observation and this short run does not establish stability.",
+    "minimumWindowWidthCorrection": {
+      "minimumContentWidth": "340 pt, retaining the previously intended window floor. The 153 pt minimum card plus 24 pt dashboard padding on each side requires at least 201 pt; the remaining width preserves room for longer metric text. Scroll indicators are hidden, and card borders are inside their frames. This does not establish the smallest viable width for every value.",
+      "nativeConfiguration": "The scene-root content frame supplies its minimum width to WindowGroup.windowResizability(.contentMinSize). For the exact Release build, in-process NSWindow diagnostics reported contentMinSize {340, 32}, effectively unbounded contentMaxSize, both initially and five seconds later.",
+      "capture": "At 09:33 PST on 2026-12-11, the exact build was programmatically placed at a 340 x 450 pt window and captured. CPU, Memory and Thermal were readable, and graphs were hidden in the visible area. GPU, Disk, Network and sensor cards were below the viewport and were not inspected at this size.",
+      "runtime": "PID 85140 survived four ps samples over 30 seconds from 09:33:38 to 09:34:08 PST: sampled CPU 4.2-4.3%, RSS 88272-89856 KB. A full test run was concurrent. This does not establish long-term stability.",
+      "limits": "Accessibility permission was denied, so actual edge-drag enforcement, scrolling, the remaining cards and continuous resizing were not verified. The programmatic size assignment does not prove interactive minimum enforcement. Human validation remains pending.",
+      "bundle": "/Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-minimum-window-build/Build/Products/Release/Macroscope.app; Release arm64, version 0.1.0 build 1",
+      "executable": "/Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-minimum-window-build/Build/Products/Release/Macroscope.app/Contents/MacOS/Macroscope",
+      "buildCommand": "cd tools/macroscope && xcodebuild -project Macroscope.xcodeproj -scheme Macroscope -configuration Release -arch arm64 -derivedDataPath /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-minimum-window-build build",
+      "focusedTests": "swift test --filter ResponsiveCardTests: 7 passed, including the actual dashboard scene-root content hosted in NSWindow.",
+      "fullTests": "swift test: 283 passed, 0 failures, on the final source."
+    },
+    "unifiedDashboardAndPalette": {
+      "implementation": "CPU, Memory, Thermal, GPU, Disk I/O and Network I/O share an ordered responsive grid. The existing 153 pt card minimum, adaptive PMU grid and per-card graph visibility thresholds remain. An injectable non-thermal palette supplies card, directional and graph colors; current PMU colors follow current system thermal state, while graph segments retain historical state association.",
+      "tests": "swift test: 287 passed before the final diagnostic-input validation guard; swift test --filter 'DashboardPaletteTests|ResponsiveCardTests|Thermal': 51 passed on final source.",
+      "build": "Native arm64 Release, version 0.1.0 build 1, Gate 7C. xcodebuild -project Macroscope.xcodeproj -scheme Macroscope -configuration Release -arch arm64 -derivedDataPath /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-unified-dashboard-build build",
+      "bundle": "/Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-unified-dashboard-build/Build/Products/Release/Macroscope.app",
+      "captures": "Final build launched separately at programmatically assigned 1600 x 1150, 1200 x 1150 and 500 x 1150 pt; actual window bounds verified using CoreGraphics. Wide and medium frames showed all six cards, graph controls and fourteen green PMU readings, consistent with independently reported Nominal state. The narrow frame showed all six text-only cards; a long Network total wrapped across two lines, and lower PMU cards were below the viewport.",
+      "laterCaptureInspection": "The inspection viewer initially displayed incomplete glyphs in a later 1200 pt PNG. Rescaling the same saved PNG and OCR confirmed complete values, including 117.74 KB/s; this was an inspection-display artifact, not evidence of incomplete application rendering.",
+      "runtime": "Final build PID 10635, seven ps samples 10:45:22 to 10:46:22 PST: CPU 7.8-15.0%, RSS 126784-266064 KB, process survived. Tests ran concurrently for part of this interval. RSS grew substantially; this does not establish long-term stability or the cause of growth. An earlier build with the same dashboard also grew from 122528 to 243808 KB over one minute.",
+      "limitations": "Accessibility permission was previously denied; these are initial-size captures, not interactive resizing. Scrolling, selection retention and history continuity across an actual resize remain unverified in the GUI. Human acceptance of the new dashboard and Gate 7B/7C remains pending."
+    },
+    "metricColorRefinement": {
+      "state": "proposed_pending_human_visual_acceptance",
+      "palette": "CPU #22D3EE; Memory #C084FC; GPU #818CF8; Disk #2563EB; Network #EC4899. Read/Receive remain #22D3EE and Write/Transmit remain #A78BFA. GPU Tiler retains its previous #A78BFA independently of Network identity. Thermal status colors are unchanged.",
+      "previousPalette": "The previous approved Disk #38BDF8 and Network #A78BFA identity defaults are preserved as historical design evidence in design.md.",
+      "tests": "swift test --filter 'DashboardPaletteTests|ThermalProviderTests|ThermalGraph|GraphColorPaletteTests|ResponsiveCardTests': 38 passed; after adding one assertion, swift test --filter DashboardPaletteTests: 3 passed.",
+      "build": "Native arm64 Release, version 0.1.0 build 1, Gate 7C. xcodebuild -project Macroscope.xcodeproj -scheme Macroscope -configuration Release -arch arm64 -derivedDataPath /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-color-refinement-build build",
+      "bundle": "/Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-color-refinement-build/Build/Products/Release/Macroscope.app",
+      "executable": "/Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-color-refinement-build/Build/Products/Release/Macroscope.app/Contents/MacOS/Macroscope",
+      "visual": "Exact running build captured at 1200 x 1150 pt. CPU cyan versus Disk blue and Memory violet versus Network pink are distinguishable; GPU periwinkle is distinct. Disk blue text is darker and borders are subtle because the existing border opacity is unchanged. Read/Receive cyan and Write/Transmit purple match; fourteen PMU values and Thermal show green Nominal, consistent with independent ProcessInfo state 0. Other thermal states were exercised by tests, not visually observed.",
+      "runtime": "PID 24448 survived four ps samples from 11:29:06 to 11:29:36 PST: CPU 10.4-19.7%, RSS 131056-182064 KB. RSS grew during this short observation; long-term stability and cause remain unestablished.",
+      "limitations": "Screenshot evidence is one instant on the current display; border and text contrast need Josh's visual acceptance. No interactive resize or other thermal-state transition was observed."
+    },
+    "automationLimitation": "System Events was denied Accessibility access. Minimum, narrow, medium and transition behavior, interactive graph modes, scrolling and all fourteen readings in the final build remain visually unverified.",
+    "humanAcceptance": "pending; Gate 7B and Gate 7C remain pending"
+  },
+  "workItems": {
+    "cardWidth": "Shared 153 pt minimum is derived from actual sensor label, representative 100.0°C reading and card padding.",
+    "temperatureGrid": "SwiftUI adaptive grid reflows sensor cards while preserving model order.",
+    "graphVisibility": "Per-card width below 360 pt hides graph-only content; 360-439 pt compact and 440 pt or wider expanded. Graph mode selections remain in dashboard-owned state.",
+    "vertical": "Minimum-height optimization is deferred."
+  },
+  "knownIssues": [
+    "Graph and card thresholds require multi-size human visual validation; long-run AttributeGraph stability remains unproven.",
+    "Vertical resizing and minimum-height optimization are deferred.",
+    "Some narrow I/O totals wrap across lines.",
+    "One-minute unified-dashboard observation showed substantial RSS growth and needs longer investigation."
+  ],
+  "observations": [
+    "The earlier claim that HStack temperature rows wrap naturally was incorrect; the fixed rows were replaced with an adaptive grid.",
+    "At 1113 pt the main cards reflow to two columns so their graphs remain readable.",
+    "Josh reported that PMU reflow and graph hide/restore with preserved history and modes work, but demonstrated that the window could shrink beyond the content's usable width."
+  ]
 }

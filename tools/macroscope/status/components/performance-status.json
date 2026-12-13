@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "component": "performance-status",
+  "implementationKey": "performanceStatusAssessment",
+  "recordedAt": "2026-12-11T11:48:38-08:00",
+  "state": "implemented-validation-and-human-acceptance-pending",
+  "ethernetOnlyStatus20261211": "Network display and history retain aggregate receive/transmit throughput. The border independently assesses the selected Ethernet interface against negotiated full-duplex speed; Wi-Fi's missing capacity does not mask it. Multiple valid Ethernet interfaces select highest directional utilization, with BSD-name tie break; uncertain selection is Unknown. The card identifies the Ethernet status source. Human acceptance remains pending.",
+  "ethernetOnlyValidation20261211": "Focused status tests: 22 passed; complete suite: 311 passed. Five Debug startup screenshots show all Network border states and preserved identity/directional colors, but not interactive transitions. Release build 12 survived a guarded 10m41s observation with AttributeGraph graph-data allocations 1029 to 1060. At later screenshot time Ethernet was absent and the live card correctly showed Unknown; connected-Ethernet Release visual validation remains pending. Intermittent missing glyphs reappeared in some screenshots, cause unknown. Human acceptance remains pending.",
+  "diskCapacity20261211": "Disk remains Unknown: the observed aggregate includes the internal SSD and two disk-image drivers, while no matching device-specific throughput capacity was identified in Apple's published MacBook Pro specifications. Missing per-device counter validation and a justified mixed-direction/multi-device policy also prevent a trustworthy assessment. Debug fixture colors are simulated shell presentation, not a production Disk classifier. Native arm64 Release build 7 survived 10m39s with AttributeGraph graph-data allocations 1012 to 1029; partial glyphs in the final window capture remain unexplained. Human acceptance remains pending.",
+  "gpuDeviceStatus20261211": "Experimental GPU Device utilization in 0...100% is assessed by the shared 70/85/95 thresholds independently of Renderer and Tiler. Missing, invalid, non-finite or unavailable Device values are Unknown. The undocumented source is not calibrated or validated across generations, has no timestamp or approved staleness limit, and does not establish queuing or hardware safety. The explicit current request supersedes the earlier GPU-Unknown design statement for this experimental presentation; human acceptance remains pending.",
+  "gpuDeviceValidation20261211": "Five Debug startup states were captured; deterministic tests exercised the requested ascending, descending and Unknown transitions. The full 304-test suite passed. Native arm64 Release build 6 survived a guarded 10m19s measurement, with AttributeGraph graph-data allocations 1031 to 1089 and sampled physical footprint 148.5–231.6 MB. Later window captures contained partial glyphs; the cause remains unestablished. About and interactive controls could not be automated because Accessibility permission was denied. Human acceptance remains pending.",
+  "networkCapacity20261211": "Network now assesses each stable eligible interface separately against active negotiated full-duplex Ethernet speed. Any Unknown interface makes the aggregate border Unknown; otherwise the worst status applies. GPU and Disk remain Unknown pending validated capacity. Human acceptance remains pending.",
+  "networkCapacityRuntime20261211": "Native arm64 Release build 4, PID 3706, survived a 4m09s observation at 1600 x 1150 pt. AttributeGraph graph-data allocations were 1026 at 00:10 and 1049 at approximately 04:10. Physical footprint was 148440120 bytes initially; sampled values from 00:57 to 04:09 ranged from 148866104 to 210895928 bytes, ending at 159024184. Sampled RSS was 100080–106352 KB and instantaneous top CPU was 6.6–9.8%. This short observation does not establish overnight stability. The same build was relaunched without diagnostic logging as PID 5709; human acceptance remains pending.",
+  "implementation20261211": {
+    "approvedDefaults": "Normal <70; Warning 70..<85; Elevated 85..<95; Critical >=95. Applied separately to percent utilization and Celsius temperatures; not hardware safety limits.",
+    "sources": "CPU aggregate host percentage; Memory active plus wired bytes / physical RAM. Each valid PMU reading is assessed independently. Apple Thermal State remains categorical and independent.",
+    "unknown": "GPU utilization semantics are not validated; Disk and Network lack validated capacity. Missing, invalid and explicitly stale inputs are Unknown; no automatic stale-age limit is approved and most current readings have no timestamp.",
+    "graph": "Existing Canvas Average solid and Hottest dashed series use recorded temperature thresholds. Averaging splits runs at threshold changes and missing data.",
+    "diagnostics": "Debug-only opt-in MACROSCOPE_SIMULATE_STATUS fixtures display a simulated banner. CPU, Memory, Thermal and PMU fixtures use the normal card adapters; GPU, Disk and Network use synthetic capacity assessments in the shared card shell. Real providers and history are not overwritten.",
+    "automated": "Final targeted suite: 14 passed. Full swift test: 294 passed. Indexed paths and updated JSON validated.",
+    "gui": "Debug window captured at 1600 x 1150 pt in steps 1 and 2. Captures show all five status colors, independent PMU values, temperature-colored average/hottest lines, and the missing-capacity case. Accessibility automation failed with System Events error -1719, so interactive transitions and Avg/HiRes clicks were not verified.",
+    "release": "Native arm64 Release 0.1.0 build 1, PID 47624, was launched and inspected at 1600 x 1150 pt. Observation began 12:32:30 PST and was stopped 12:44:05 PST because physical footprint rose from 187 MB to 2240 MB; it is not a completed 30-minute observation. At approximately 12 minutes vmmap reported 102539 AttributeGraph graph-data allocations. Sampled ps CPU was 5.9–18.0%; sampled RSS was 154880–1291760 KB before the final 720704 KB sample, which may reflect swapping. No new Macroscope crash report appeared.",
+    "comparison": "At the same 1600 x 1150 pt size, previous color-refinement Release PID 51596 increased from 2038 to 27763 AttributeGraph graph-data allocations and from 208 to 519 MB physical footprint over 3m02s. Current Release PID 52692 increased from 2040 to 28291 allocations and from 205 to 591 MB over 3m03s. Both were stopped after comparison. This demonstrates similar pre-existing growth under these conditions, not its cause or long-term safety.",
+    "handoff": "No Macroscope process was left running because of uncontrolled memory growth. Exact Release bundle: /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/status-release-build/Build/Products/Release/Macroscope.app.",
+    "acceptance": "Gate 7B/7C and status borders remain pending human acceptance."
+  },
+  "workItemReferences": [],
+  "files": [
+    "design.md",
+    "Sources/Macroscope/CPU/CPUProvider.swift",
+    "Sources/Macroscope/Memory/MemoryProvider.swift",
+    "Sources/Macroscope/GPU/GPUProvider.swift",
+    "Sources/Macroscope/Disk/DiskProvider.swift",
+    "Sources/Macroscope/Network/NetworkProvider.swift",
+    "Sources/Macroscope/Temperature/TemperatureProvider.swift",
+    "Sources/Macroscope/Thermal/ThermalProvider.swift",
+    "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+    "Sources/Macroscope/MetricCard/PerformanceStatus.swift",
+    "Sources/Macroscope/MetricCard/StatusDiagnostics.swift",
+    "Sources/Macroscope/History/GraphSeries.swift",
+    "Sources/Macroscope/History/HistoricalGraph.swift",
+    "Tests/MacroscopeTests/PerformanceStatusTests.swift"
+  ],
+  "assessmentModel": {
+    "statuses": ["Normal", "Warning", "Elevated", "Critical", "Unknown"],
+    "colors": {
+      "Normal": "green",
+      "Warning": "yellow",
+      "Elevated": "orange",
+      "Critical": "red",
+      "Unknown": "gray"
+    },
+    "invariant": "Gray means Unknown or unavailable only; missing/invalid evidence never defaults to Normal.",
+    "boundaryRule": "Given finite ordered thresholds W < E < C, value < W is Normal, W <= value < E is Warning, E <= value < C is Elevated, and value >= C is Critical. Each boundary belongs to the more severe status.",
+    "unknownConditions": [
+      "missing or unavailable reading",
+      "non-finite reading",
+      "stale reading beyond an approved metric-specific freshness limit",
+      "missing or invalid required capacity",
+      "missing or invalid threshold configuration",
+      "invalid value for the metric's approved range or unit"
+    ],
+    "configuration": "Internal threshold structure with approved defaults; no Settings UI or persistence.",
+    "hysteresisAndDuration": "No severity hysteresis or sustained-duration mechanism was found or implemented. The investigation found a former LiveMetricCard.swift comment mentioning a three-sample confirmation rule without a shared implementation or specification; its intended scope remains unresolved.",
+    "policyEvidence": "Former comment immediately above ThermalStateColor.color(for:) in LiveMetricCard.swift, recorded by the prior investigation."
+  },
+  "investigationThresholdInventoryBeforeApproval": [
+    {
+      "metric": "CPU utilization",
+      "currentValueAndUnit": "aggregate host busy processor ticks / total processor ticks, percent, clamped to 0-100",
+      "meaningfulCapacity": "all host processor time; provider does not expose a separate capacity reading",
+      "thresholds": null,
+      "thresholdAuthority": "none found in source, tests, design, lessons, or current modular status",
+      "approval": "not approved",
+      "sourceFiles": ["Sources/Macroscope/CPU/CPUProvider.swift", "Sources/Macroscope/CPU/CPUModel.swift"]
+    },
+    {
+      "metric": "Memory utilization or pressure",
+      "currentValueAndUnit": "used = (active + wired) pages x page size; utilization = used / physical RAM from hw.memsize, percent",
+      "meaningfulCapacity": "physical RAM; existing measure is not claimed to equal Activity Monitor Memory Used, and no memory-pressure reading is collected",
+      "thresholds": null,
+      "thresholdAuthority": "none found; the measured utilization and an approved pressure definition are not severity policies",
+      "approval": "not approved",
+      "sourceFiles": ["Sources/Macroscope/Memory/MemoryProvider.swift", "Sources/Macroscope/Memory/MemoryModel.swift", "status/components/memory-telemetry.json"]
+    },
+    {
+      "metric": "GPU utilization",
+      "currentValueAndUnit": "Device, Renderer, and Tiler utilization percentages from AGX PerformanceStatistics",
+      "meaningfulCapacity": "the field semantics, percentage scale, and cross-generation portability remain experimental/unverified; no validated capacity model",
+      "thresholds": null,
+      "thresholdAuthority": "none found; telemetry's reported percent is not an approved risk threshold",
+      "approval": "not approved",
+      "sourceFiles": ["Sources/Macroscope/GPU/GPUProvider.swift", "Sources/Macroscope/GPU/GPUModel.swift", "status/components/gpu-telemetry.json"]
+    },
+    {
+      "metric": "Disk saturation",
+      "currentValueAndUnit": "host-wide physical block-device read/write byte rates in decimal B/s",
+      "meaningfulCapacity": "no per-device rated throughput or validated saturation/pressure metric is available",
+      "thresholds": null,
+      "thresholdAuthority": "none found; fixed B/s cutoffs would not establish saturation",
+      "approval": "not approved",
+      "sourceFiles": ["Sources/Macroscope/Disk/DiskProvider.swift", "Sources/Macroscope/Disk/DiskModel.swift", "status/components/disk-telemetry.json"]
+    },
+    {
+      "metric": "Network saturation",
+      "currentValueAndUnit": "host-wide receive/transmit byte rates in decimal B/s across eligible running en* interfaces",
+      "meaningfulCapacity": "negotiated bandwidth or other validated capacity is not collected",
+      "thresholds": null,
+      "thresholdAuthority": "none found; fixed throughput cutoffs would not establish saturation",
+      "approval": "not approved",
+      "sourceFiles": ["Sources/Macroscope/Network/NetworkProvider.swift", "Sources/Macroscope/Network/NetworkModel.swift", "status/components/network-telemetry.json"]
+    },
+    {
+      "metric": "Each PMU tdie temperature",
+      "currentValueAndUnit": "independent raw sensor readings in degrees Celsius",
+      "meaningfulCapacity": "each literal sensor identity is preserved; CPU/GPU associations and risk limits are not established",
+      "thresholds": null,
+      "thresholdAuthority": "none found. The provider's strict -50 < Celsius < 150 check is an input-validity filter only, not a severity threshold. The reported suggestion to reuse percentage boundaries in Celsius has no approved evidence and is rejected.",
+      "approval": "not approved; approve sensor-appropriate Celsius criteria separately for each reading",
+      "sourceFiles": ["Sources/Macroscope/Temperature/TemperatureProvider.swift", "Sources/Macroscope/Temperature/TemperatureModel.swift", "status/components/temperature-sensors.json"]
+    },
+    {
+      "metric": "Apple system thermal state",
+      "currentValueAndUnit": "categorical ProcessInfo state: Nominal, Fair, Serious, Critical; unknown raw values unavailable",
+      "meaningfulCapacity": "not applicable; this is independent of die temperature",
+      "thresholds": "not numerical; direct category-to-color mapping is Nominal/green, Fair/yellow, Serious/orange, Critical/red, Unknown/gray",
+      "thresholdAuthority": "existing ProcessInfo mapping and explicit design requirement",
+      "approval": "categorical mapping implemented; not derived from PMU temperatures",
+      "sourceFiles": ["Sources/Macroscope/Thermal/ThermalProvider.swift", "Sources/Macroscope/MetricCard/LiveMetricCard.swift", "Tests/MacroscopeTests/MacroscopeTests.swift"]
+    }
+  ],
+  "investigationObservedImplementationBeforeApproval": {
+    "numericSeverityAssessment": "none",
+    "nonThermalBorders": "LiveMetricCard border uses its metric accent identity color; no Normal/Warning/Elevated/Critical/Unknown border model exists",
+    "nonThermalPrimaryValues": "available values use metric identity palette; unavailable value text is gray",
+    "thermalTile": "Apple thermal state label and accent use the ProcessInfo categorical state; unknown/unavailable shows N/A and gray",
+    "pmuCards": "current PMU value/accent currently uses current Apple thermal-state color; this conflicts with the requested independent temperature assessment and is not changed in this task",
+    "thermalHistory": "existing average solid/hottest dashed series use historical Apple-state-derived colors; target temperature-threshold coloring is not implemented and Canvas renderer remains untouched",
+    "identityPalette": {
+      "currentlyImplemented": {
+        "CPU": "#22D3EE",
+        "Memory": "#C084FC",
+        "GPU": "#818CF8",
+        "Disk": "#2563EB",
+        "Network": "#EC4899",
+        "Disk Read / Network Receive": "#22D3EE",
+        "Disk Write / Network Transmit": "#A78BFA"
+      },
+      "latestUserProposalNotImplemented": {
+        "CPU": "#22D3EE",
+        "Memory": "#2563EB",
+        "GPU": "#EC4899",
+        "Disk": "#C084FC",
+        "Network": "#818CF8",
+        "Disk Read / Network Receive": "#22D3EE",
+        "Disk Write / Network Transmit": "#A78BFA"
+      },
+      "status": "latest proposal requires Josh's visual approval; identity colors never indicate assessed status"
+    }
+  },
+  "investigationDeterministicValidationDesign": {
+    "unitBoundaryCases": [
+      "below W, exactly W, between W and E, exactly E, between E and C, exactly C, above C",
+      "missing reading, NaN, positive/negative infinity, invalid ordering or missing thresholds",
+      "missing, zero, negative, non-finite, or unvalidated capacity",
+      "fresh and stale timestamps using an injected clock and approved freshness limit"
+    ],
+    "transitionSequences": [
+      "Normal -> Warning -> Elevated -> Critical",
+      "Critical -> Elevated -> Warning -> Normal",
+      "Unknown -> Normal",
+      "Normal -> Unknown",
+      "rapid alternating values at either side of each boundary",
+      "independent simultaneous statuses for multiple metric tiles"
+    ],
+    "thermalIsolation": [
+      "drive Apple thermal categories independently of all numeric temperature fixtures and verify label/color agreement",
+      "assess each named PMU sensor independently so one sensor's value/status cannot color another",
+      "keep thermal state fixed while temperatures cross thresholds, then keep temperatures fixed while thermal state changes",
+      "classify recorded average and hottest temperature points from their recorded values; preserve average solid and hottest dashed"
+    ],
+    "testMechanism": "Pure assessment tests use hand-authored readings, threshold configuration, capacity, availability, timestamps, and a fixed clock; no hardware providers, timers, workload generation, or production state mutation.",
+    "releaseGuiMechanism": "Future visual verification may inject a deterministic synthetic telemetry source at the dashboard model boundary in Debug builds only. A compile-time DEBUG gate must exclude injection controls/data paths from Release. Scenario fixtures should show every border status, preserve non-thermal identity-colored numeric values, independently change Apple state and each PMU sensor, and feed known PMU history points through the existing five-minute history for recorded-value colors. Do not add hardware stress or change Canvas for this design."
+  },
+  "investigationExistingThresholdIndependentTests": {
+    "coverage": [
+      "ThermalProviderTests map four known Apple states and reject unknown raw state",
+      "ThermalProviderTests verify Nominal/green, Fair/yellow, Serious/orange, Critical/red, and Unknown/gray",
+      "GraphTests cover unavailable thermal color, historical state association, and average/hottest line styles"
+    ],
+    "legacyConflict": "DashboardPaletteTests.testTemperatureUsesCurrentThermalStateAndUnavailableIsGray explicitly locks current PMU-to-Apple-state coloring. It remains unchanged with current production behavior; replace its expectation only when implementing the approved independent PMU assessment.",
+    "newTestsAdded": false,
+    "reason": "No numeric thresholds or capacity policies are approved, so threshold-classification and boundary tests would encode invented values. Existing categorical thermal tests are the applicable threshold-independent coverage."
+  },
+  "investigationValidationRun": {
+    "command": "cd tools/macroscope && swift test --filter 'ThermalProviderTests|ThermalCardTests|DashboardPaletteTests|GraphTests'",
+    "result": "34 selected tests passed, 0 failures, 2026-12-11 11:49:27 PST",
+    "pathValidation": "./scripts/validate-paths.sh passed; status JSON pointer check passed",
+    "scope": "Documentation/status-only change; no full regression suite or app build run"
+  },
+  "decisionsRequiringJosh": [
+    "Establish validated GPU utilization semantics and capacity.",
+    "Choose validated disk saturation or pressure and network negotiated-capacity references.",
+    "Set metric-specific stale-reading limits and decide whether presentation needs hysteresis or sustained duration.",
+    "Visually accept or reject the status borders, palette, independent PMU assessments and temperature history."
+  ],
+  "nextStep": "Human acceptance and remaining capacity and freshness decisions; retain Unknown where evidence is insufficient."
+}

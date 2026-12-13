@@ -67,7 +67,30 @@ struct ApplicationMetadata {
 
     /// The current development milestone.
     /// Updated when a new gate is human-accepted.
-    static let developmentGate = "Gate 6B"
+    private static let defaultDevelopmentGate = "Gate 7C"
+    static var developmentGate: String {
+        macroscopeBundle.infoDictionary?["MacroscopeDevelopmentGate"] as? String ?? defaultDevelopmentGate
+    }
+
+    static var gitRevision: String {
+        macroscopeBundle.infoDictionary?["MacroscopeGitRevision"] as? String ?? "unknown"
+    }
+
+    static var gitBranch: String {
+        macroscopeBundle.infoDictionary?["MacroscopeGitBranch"] as? String ?? "unknown"
+    }
+
+    static var buildConfiguration: String {
+        macroscopeBundle.infoDictionary?["MacroscopeBuildConfiguration"] as? String ?? "unknown"
+    }
+
+    static var buildTimestamp: String {
+        macroscopeBundle.infoDictionary?["MacroscopeBuildTimestamp"] as? String ?? "unknown"
+    }
+
+    static var buildIdentity: String {
+        macroscopeBundle.infoDictionary?["MacroscopeBuildIdentity"] as? String ?? "unknown"
+    }
 
     // MARK: - Release classification
 

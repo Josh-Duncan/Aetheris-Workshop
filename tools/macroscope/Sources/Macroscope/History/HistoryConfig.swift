@@ -2,29 +2,20 @@ import Foundation
 
 /// Configuration for the bounded in-memory telemetry history system.
 ///
-/// This is the single maintained source of truth for history retention
-/// and capacity parameters. Future Settings UI will read and write these
-/// values; for now they are exposed through this configuration struct.
-///
-/// Design constraints:
-/// - `retentionMinutes` is a `Double` to allow sub-minute precision.
-/// - `maxSamplesPerMetric` is computed from `retentionMinutes` and the
-///   native sampling interval so that capacity stays proportional to
-///   retention without duplicating constants.
+/// One duration controls both graph display and in-memory retention.
+/// The numeric minutes value can later be supplied by persisted settings.
 struct HistoryConfig: Sendable {
-    /// Retention period in minutes. Default: 60.
-    ///
-    /// Samples older than this duration are pruned from all buffers.
-    /// This is the default; future Settings will allow the user to
-    /// adjust this value. Positive values only.
-    var retentionMinutes: Double = 60.0
+    /// Graph and retention duration in minutes.
+    let retentionMinutes: Double
+
+    /// Duration shown by the graph and retained by history, in seconds.
+    var durationSeconds: TimeInterval { retentionMinutes * 60 }
+
+    /// The leading partial averaging bucket is retained as boundary context.
+    var retentionWithBoundary: TimeInterval { durationSeconds + graphBucketInterval }
 
     /// Maximum samples retained per metric before ring-buffer eviction.
-    ///
-    /// Computed from `retentionMinutes` and the native sampling interval
-    /// of each metric. The ring buffer is always bounded, so even if
-    /// retention increases the buffer never grows without limit.
-    var maxSamplesPerMetric: Int
+    let maxSamplesPerMetric: Int
 
     /// Creates a configuration with the given retention period and a
     /// computed max-samples capacity.
@@ -32,12 +23,26 @@ struct HistoryConfig: Sendable {
     /// - Parameter retentionMinutes: Retention in minutes. Must be positive.
     /// - Parameter samplingIntervalSeconds: Native sampling interval in
     ///   seconds. Determines the default capacity.
-    init(retentionMinutes: Double = 60.0, samplingIntervalSeconds: Double = 0.5) {
+    init(retentionMinutes: Double = 5.0, samplingIntervalSeconds: Double = 0.5) {
+        precondition(retentionMinutes.isFinite && retentionMinutes > 0)
+        precondition(samplingIntervalSeconds.isFinite && samplingIntervalSeconds > 0)
         self.retentionMinutes = retentionMinutes
-        // Capacity = samples that fit in the retention window, rounded up.
-        // This ensures the ring buffer holds roughly the retention window
-        // of data at the native cadence.
-        let samplesInWindow = retentionMinutes * 60.0 / samplingIntervalSeconds
-        self.maxSamplesPerMetric = max(1, Int(ceil(samplesInWindow)))
+        self.maxSamplesPerMetric = Self.capacity(
+            duration: retentionMinutes * 60 + graphBucketInterval,
+            samplingInterval: samplingIntervalSeconds
+        )
+    }
+
+    func capacity(samplingIntervalSeconds: Double) -> Int {
+        precondition(samplingIntervalSeconds.isFinite && samplingIntervalSeconds > 0)
+        return min(maxSamplesPerMetric, Self.capacity(
+            duration: retentionWithBoundary,
+            samplingInterval: samplingIntervalSeconds
+        ))
+    }
+
+    private static func capacity(duration: TimeInterval, samplingInterval: TimeInterval) -> Int {
+        let samplesInWindow = duration / samplingInterval
+        return Int(min(7200, max(1, ceil(samplesInWindow) + 1)))
     }
 }

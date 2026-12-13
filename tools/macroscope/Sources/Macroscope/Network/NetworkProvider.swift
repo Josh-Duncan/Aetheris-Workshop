@@ -1,13 +1,14 @@
 import Darwin
 import Foundation
 import os.log
+import SystemConfiguration
 
 private let networkLog = OSLog(subsystem: "com.aetheris.Macroscope", category: "Network")
 
 // MARK: - Counter source
 
 /// Cumulative byte counters for a single network interface.
-/// Source: `getifaddrs()` with `if_data64` from `<net/if.h>`.
+/// Source: `netstat -nib` with classification from `getifaddrs()`.
 /// These are host-kernel counters, not per-process or per-application.
 struct NetworkInterfaceStats: Sendable {
     let identifier: String
@@ -16,6 +17,36 @@ struct NetworkInterfaceStats: Sendable {
     let exclusionReason: String?
     let receivedBytes: UInt64
     let transmittedBytes: UInt64
+    var countersAvailable: Bool = true
+    var link: NetworkLink?
+    var mediaInactive: Bool = false
+    var medium: NetworkMedium = .unknown
+}
+
+enum NetworkMedium: Equatable, Sendable {
+    case ethernet, other, unknown
+}
+
+struct NetworkLink: Equatable, Sendable {
+    let bitsPerSecond: Double
+    let fullDuplex: Bool
+}
+
+struct NetworkInterfaceAssessment: Sendable {
+    let identifier: String
+    let medium: NetworkMedium
+    let link: NetworkLink?
+    let receiveBytesPerSecond: Double?
+    let transmitBytesPerSecond: Double?
+    let status: PerformanceStatus
+
+    var utilization: Double? {
+        guard status != .unknown, let link, link.bitsPerSecond.isFinite, link.bitsPerSecond > 0,
+              let receiveBytesPerSecond, receiveBytesPerSecond.isFinite, receiveBytesPerSecond >= 0,
+              let transmitBytesPerSecond, transmitBytesPerSecond.isFinite, transmitBytesPerSecond >= 0 else { return nil }
+        let value = max(receiveBytesPerSecond, transmitBytesPerSecond) / link.bitsPerSecond
+        return value.isFinite ? value : nil
+    }
 }
 
 /// Classifies a network interface for aggregation eligibility.
@@ -49,6 +80,67 @@ struct NetworkReading: Sendable {
     let receiveBytesPerSecond: Double?
     let transmitBytesPerSecond: Double?
     let interfaces: [NetworkInterfaceStats]?
+    var interfaceAssessments: [NetworkInterfaceAssessment] = []
+
+    var statusAssessment: NetworkInterfaceAssessment? {
+        guard isAvailable, !interfaceAssessments.isEmpty else { return nil }
+        if interfaceAssessments.count == 1 { return interfaceAssessments[0] }
+        let ranked = interfaceAssessments.compactMap { assessment in
+            assessment.utilization.map { (assessment: assessment, utilization: $0) }
+        }
+        guard ranked.count == interfaceAssessments.count else { return nil }
+        return ranked.sorted { left, right in
+            left.utilization == right.utilization
+                ? left.assessment.identifier < right.assessment.identifier
+                : left.utilization > right.utilization
+        }.first?.assessment
+    }
+
+    var status: PerformanceStatus { statusAssessment?.status ?? .unknown }
+
+    var statusSourceLabel: String {
+        if let assessment = statusAssessment, assessment.medium == .ethernet {
+            return "Status: Ethernet (\(assessment.identifier))"
+        }
+        return "Status: Ethernet unavailable"
+    }
+}
+
+/// Assesses Ethernet independently of Wi-Fi; changed or incomplete Ethernet baselines remain unknown.
+func assessNetworkInterfaces(previous: [NetworkInterfaceStats], current: [NetworkInterfaceStats],
+                             elapsed: Double) -> [NetworkInterfaceAssessment] {
+    let oldEligible = previous.filter { $0.isEligible && $0.interfaceType == .physical && $0.medium != .other }
+    let currentEligible = current.filter { $0.isEligible && $0.interfaceType == .physical && $0.medium != .other }
+    let sameInterfaces = Set(oldEligible.map(\.identifier)) == Set(currentEligible.map(\.identifier))
+    let oldByName = Dictionary(oldEligible.map { ($0.identifier, $0) },
+                               uniquingKeysWith: { first, _ in first })
+    return currentEligible.compactMap { interface in
+        let old = oldByName[interface.identifier]
+        if sameInterfaces, let old, old.mediaInactive, interface.mediaInactive,
+           old.countersAvailable, interface.countersAvailable,
+           old.receivedBytes == interface.receivedBytes,
+           old.transmittedBytes == interface.transmittedBytes {
+            return nil
+        }
+        guard sameInterfaces, let old, old.medium == .ethernet, interface.medium == .ethernet,
+              !old.mediaInactive, !interface.mediaInactive, old.countersAvailable, interface.countersAvailable,
+              let link = interface.link, old.link == link, link.fullDuplex,
+              link.bitsPerSecond.isFinite, link.bitsPerSecond > 0,
+              elapsed.isFinite, elapsed > 0,
+              interface.receivedBytes >= old.receivedBytes,
+              interface.transmittedBytes >= old.transmittedBytes else {
+            return NetworkInterfaceAssessment(identifier: interface.identifier, medium: interface.medium, link: interface.link,
+                                              receiveBytesPerSecond: nil, transmitBytesPerSecond: nil,
+                                              status: .unknown)
+        }
+        let receive = Double(interface.receivedBytes - old.receivedBytes) / elapsed
+        let transmit = Double(interface.transmittedBytes - old.transmittedBytes) / elapsed
+        let status = PerformanceThresholds.default.utilization(max(receive, transmit) * 8,
+                                                               capacity: link.bitsPerSecond)
+        return NetworkInterfaceAssessment(identifier: interface.identifier, medium: interface.medium, link: link,
+                                          receiveBytesPerSecond: receive, transmitBytesPerSecond: transmit,
+                                          status: status)
+    }
 }
 
 // MARK: - Provider
@@ -143,8 +235,26 @@ final class NetworkProvider {
         os_log(.debug, log: networkLog,
                "NetworkProvider.sample - return: recv=%.0f B/s, tx=%.0f B/s, elapsed=%.3fs",
                receiveRate, transmitRate, elapsedSeconds)
+        let assessments = assessNetworkInterfaces(previous: prev, current: currentStats, elapsed: elapsedSeconds)
+        if ProcessInfo.processInfo.environment["MACROSCOPE_NETWORK_DIAGNOSTICS"] == "1" {
+            for item in assessments {
+                let speed = item.link.map { String($0.bitsPerSecond) } ?? "unknown"
+                let receive = item.receiveBytesPerSecond.map { String($0) } ?? "unknown"
+                let transmit = item.transmitBytesPerSecond.map { String($0) } ?? "unknown"
+                let utilization: String
+                if item.status != .unknown, let link = item.link,
+                   let rx = item.receiveBytesPerSecond, let tx = item.transmitBytesPerSecond {
+                    utilization = String(max(rx, tx) * 8 / link.bitsPerSecond * 100)
+                } else {
+                    utilization = "unknown"
+                }
+                NSLog("NETWORK_DIAGNOSTIC interface=%@ speed_bps=%@ rx_Bps=%@ tx_Bps=%@ utilization_percent=%@ status=%@",
+                      item.identifier, speed, receive, transmit, utilization, String(describing: item.status))
+            }
+        }
         return NetworkReading(isAvailable: true, receiveBytesPerSecond: receiveRate,
-                              transmitBytesPerSecond: transmitRate, interfaces: currentStats)
+                              transmitBytesPerSecond: transmitRate, interfaces: currentStats,
+                              interfaceAssessments: assessments)
     }
 
     // MARK: - Collection
@@ -176,18 +286,38 @@ final class NetworkProvider {
         let netstatOutput = runNetstat()
         let counterMap = parseNetstatCounters(from: netstatOutput)
 
-        // Step 3: Combine classification with counters.
+        // Step 3: Identify Ethernet separately from Wi-Fi without relying on interface names.
+        let systemInterfaces: [SCNetworkInterface]
+        if let discovered = SCNetworkInterfaceCopyAll() as? [SCNetworkInterface] {
+            systemInterfaces = discovered
+        } else {
+            os_log(.error, log: networkLog, "NetworkProvider - interface type discovery failed")
+            systemInterfaces = []
+        }
+        var mediaTypes: [String: NetworkMedium] = [:]
+        for interface in systemInterfaces {
+            guard let name = SCNetworkInterfaceGetBSDName(interface) as String?,
+                  let type = SCNetworkInterfaceGetInterfaceType(interface) as String? else { continue }
+            mediaTypes[name] = type == (kSCNetworkInterfaceTypeEthernet as String) ? .ethernet : .other
+        }
+
+        // Step 4: Combine classification with counters.
         var result: [NetworkInterfaceStats] = []
         for (name, classInfo) in classification {
             let receivedBytes = counterMap[name] ?? 0
             let transmittedBytes = counterMap[name + "_tx"] ?? 0
+            let media = classInfo.isEligible ? negotiatedEthernetLink(name: name) : (link: nil, inactive: false)
             result.append(NetworkInterfaceStats(
                 identifier: name,
                 interfaceType: classInfo.type,
                 isEligible: classInfo.isEligible,
                 exclusionReason: classInfo.exclusionReason,
                 receivedBytes: receivedBytes,
-                transmittedBytes: transmittedBytes
+                transmittedBytes: transmittedBytes,
+                countersAvailable: counterMap[name] != nil && counterMap[name + "_tx"] != nil,
+                link: media.link,
+                mediaInactive: media.inactive,
+                medium: mediaTypes[name] ?? .unknown
             ))
         }
 
@@ -195,6 +325,38 @@ final class NetworkProvider {
                "NetworkProvider.collectInterfaceStats - %d interfaces: %d eligible",
                result.count, result.filter { $0.isEligible }.count)
         return result
+    }
+
+    /// Reads the active Ethernet medium, not the adapter's advertised maximum.
+    private func negotiatedEthernetLink(name: String) -> (link: NetworkLink?, inactive: Bool) {
+        let fd = socket(AF_INET, SOCK_DGRAM, 0)
+        guard fd >= 0 else {
+            os_log(.error, log: networkLog, "NetworkProvider - media socket failed: %d", errno)
+            return (nil, false)
+        }
+        defer { close(fd) }
+        var request = ifmediareq()
+        let bytes = Array(name.utf8)
+        guard bytes.count < MemoryLayout.size(ofValue: request.ifm_name) else { return (nil, false) }
+        withUnsafeMutableBytes(of: &request.ifm_name) { $0.copyBytes(from: bytes) }
+        // Darwin's _IOWR('i', 56, struct ifmediareq), whose macro is not imported by Swift.
+        let command = UInt(0xc0000000 | (MemoryLayout<ifmediareq>.size << 16) | (105 << 8) | 56)
+        guard ioctl(fd, command, &request) == 0, (request.ifm_status & IFM_AVALID) != 0 else {
+            return (nil, false)
+        }
+        guard (request.ifm_status & IFM_ACTIVE) != 0 else { return (nil, true) }
+        guard (request.ifm_active & IFM_NMASK) == IFM_ETHER else { return (nil, false) }
+        let speed: Double
+        switch request.ifm_active & IFM_TMASK {
+        case IFM_10_T: speed = 10_000_000
+        case IFM_100_TX: speed = 100_000_000
+        case IFM_1000_T: speed = 1_000_000_000
+        case IFM_2500_T: speed = 2_500_000_000
+        case IFM_5000_T: speed = 5_000_000_000
+        case IFM_10G_T: speed = 10_000_000_000
+        default: return (nil, false)
+        }
+        return (NetworkLink(bitsPerSecond: speed, fullDuplex: (request.ifm_active & IFM_FDX) != 0), false)
     }
 
     // MARK: - netstat parsing

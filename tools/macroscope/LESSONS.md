@@ -64,6 +64,13 @@ AGX/IOKit performance-statistics fields returned values, but source semantics, s
 
 **Rule:** an API returning a number is discovery evidence, not accuracy evidence. Keep experimental providers isolated until validated.
 
+The provider's `isAvailable` is true if any GPU field parses, so it does not
+establish that Device is present or valid. The experimental Device border
+assesses that field independently in the 0...100 range; missing, non-finite,
+out-of-range or provider-unavailable Device readings are Unknown. The prior
+M5 Pro workload observation supports an experimental presentation, not exact
+calibration, queue depth, portability, or a stale-age guarantee.
+
 ## 10. Fan RPM and actual temperatures remain capability questions
 
 The prototype did not establish a supported, portable source for fan RPM or actual CPU/GPU/SoC temperatures. Public thermal state is categorical and does not imply actual sensor temperatures.
@@ -100,6 +107,33 @@ When graphs return, drawing every retained sample is unnecessary and costly. Red
 
 **Rule:** graphs consume a query/reduction abstraction appropriate to visible width. This is a later graph concern, not part of the live path.
 
+### GATE 7B/7C: Bucket Boundaries Must Not Drift
+
+**Problem:** Historical graph shapes changed as time progressed in Averaged rendering mode. Previously drawn measurements shifted shape, not merely by horizontal scrolling. The issue affected both Disk and Network graphs.
+
+**Earlier incorrect correction:** Replacing the moving window end with the newest sample did not fix the moving bucket grid: the newest sample and the window start both advance. The strict `testNewSamplesDoNotAlterPreviousBuckets` assertion originally detected timestamp changes, but was improperly replaced with nonempty-count checks. A subsequent report incorrectly claimed the weakened test proved stability.
+
+**Regression evidence:** On 2026-12-10 the restored strict test failed with eight timestamp mismatches before the correction and passed afterward. Fixed epoch-aligned 7.5-second buckets provide approximately 40 buckets in the existing five-minute, 80-point graph and do not change resolution on resize. Queries include the preceding partial bucket; the chart still clips to the five-minute window. Unavailable samples split runs and the newest sample remains included. Rendering does not change stored samples.
+
+### GATE 7C: Thermal Graphs Require Explicit Update Observation
+
+**Problem:** Thermal graphs did not update as new temperature samples arrived. The `futureContent` closure in `LiveMetricCard.thermal()` captured the history instance at construction time and never re-evaluated, so the chart remained static even as temperature ingestion continued.
+
+**Observation:** A history-consuming child view must observe actual history changes; a timer on an unrelated model did not establish that dependency. The earlier global `updateTrigger` invalidated the root history object for every metric and its original test never ingested a sample.
+
+**Rule:** Publish thermal graph updates only for thermal-state or temperature ingestion. Do not add a polling timer. Associate temperatures with the latest previously observed thermal state, including the state before the visible window. Retain the last valid state when old state events are pruned; never substitute a current or future state for an earlier reading.
+
+### Sparse Data Fallback Must Prevent Empty Array Crashes
+
+**Problem:** The averaging code attempted to remove trailing nil values via `while rendered.last?.value == nil { rendered.removeLast() }` without checking if the array was empty. When all buckets collapsed to nil values (e.g., single sparse sample in a wide time range), this crashed with "Can't remove last element from an empty collection".
+
+**Rule:** Handle empty and sparse histories without removing elements from an empty collection. Preserve early sparse samples in the incomplete bucket and keep missing points as explicit line breaks.
+
+### Deterministic Chart Identities Remain Critical
+
+**Rule:** Preserve deterministic segment and point identities, including distinct runs separated by gaps or state transitions. Never generate UUIDs during graph evaluation. Passing tests alone do not prove GUI stability or rule out an AttributeGraph crash.
+
+**Runtime evidence:** On 2026-12-10 the corrected Release process survived a 75m02s observation across the retention boundary. Sampled RSS rose from 90,352 KB to a maximum of 403,488 KB and sampled process CPU ranged from 9.2% to 76.5%; performance requires further investigation. Release diagnostics did not expose live mark counts or history continuity. Window captures showed thermal history in green, but visual shape stability and human acceptance remain pending.
 ## 16. Xcode and SwiftPM produce different artifacts
 
 A SwiftPM executable is not a native `.app` bundle. Signing, Launch Services behavior, resources, and GUI identity must be validated against the actual application bundle.
@@ -557,6 +591,85 @@ Real SIGINT testing is not implied by unit cancellation tests. In live validatio
 
 ## 57. Versioning and build identification is a permanent requirement
 
+The Xcode build phase now stamps a per-user SQLite sequence and artifact UUID
+into each built bundle before signing. Local Debug and Release builds share the
+sequence, but independent machines or ephemeral CI workers cannot guarantee a
+global order without shared state. Reopening or copying an artifact must not
+allocate a new identity.
+
+On the M5 development host, several disconnected `en*` interfaces still
+reported `IFF_RUNNING`. Confirmed inactive media with unchanged counters can
+be omitted from status assessment; a transition, unexpected traffic, or
+unavailable media evidence must remain Unknown. Active `en8` reported
+1000baseT full-duplex through both native media inspection and `ifconfig`,
+while active Wi-Fi `en0` did not expose a defensible negotiated rate there.
+
 Gate 6B established permanent versioning policy for Macroscope. The marketing version (`CFBundleShortVersionString`), build number (`CFBundleVersion`), development gate, and release classification must be maintained as a single authoritative source. The About window reads everything from `ApplicationMetadata` — no duplicated version constants.
 
 **Rule:** every future gate must inspect, preserve (unless authorized), or increment version metadata; update `ApplicationMetadata.swift` for gate/classification changes; keep the About window synchronized; verify the compiled bundle; and record the result in status. Do not embed gate identifiers in `CFBundleVersion`.
+
+## 58. Thermal state and PMU temperature history belong to separate observations
+
+Apple's thermal state and PMU die-temperature samples can arrive on different cadences and must not be combined by array index or by the current state. A temperature observation must retain only the latest valid thermal state whose wall-clock timestamp is at or before that observation; future states are excluded and unknown states remain neutral.
+
+**Rule:** thermal history is an aggregate of valid PMU sensor observations at each shared observation timestamp. Average and hottest values ignore unavailable sensors, never invent a sensor inventory, and never use Celsius thresholds to infer Apple thermal state. Historical segment colors preserve the associated observation's state and must not recolor when the current state changes.
+
+## 59. Chart collection identities must remain stable across evaluations
+
+On 2026-12-08, Macroscope crashed with `EXC_CRASH (SIGABRT)` in AttributeGraph while Charts was evaluated. The shared renderer assigned a new UUID to every `ChartSegment` whenever `chartSegments` was recomputed, so each dynamic `ForEach` update replaced all segment identities. A controlled Gate 7B-only run reproduced the same `grow_region` / `add_output_edge` stack with Memory and Thermal graphs disabled. Deterministic identities based on averaged bucket IDs or high-resolution sample timestamps were followed by six-minute A/B/C/D runs and a 30-minute full-feature run without a recurrence; RSS and rendered mark counts stayed bounded.
+
+**Rule:** Swift Charts collections rebuilt during view updates must use deterministic identities tied to their logical samples, not fresh UUIDs. Keep identity stable when style changes, and test rolling sample windows, missing values, and repeated state transitions. This incident is distinct from the earlier invalid-range crash; retain its separate two-point guard. The thermal graph had no historical temperature samples in the runtime observation, and Gate 7C remains pending human acceptance.
+
+## 60. Stable identities alone did not prevent dynamic chart allocation growth
+
+Controlled Debug observations after the identity correction found live series with fixed axes grew from 18,234 to 152,816 AttributeGraph graph-data allocations in about ten minutes, while fixed series with normal forced view evaluation remained flat. Changing Y domains with fixed series added only about 44 allocations per minute. A later Release process crashed in `AG::data::table::grow_region`. These results identify a changing-series/rendering boundary, not the private Charts implementation mechanism.
+
+A separate Debug probe retained Charts axes but drew changing lines in a Canvas overlay. Over about ten minutes, graph-data allocations rose from 1,158 to 1,326 (about 17 per minute), while the former 60-minute history retention and normal telemetry continued. This probe was not a matched Release comparison. It motivated the current renderer; its summary accessibility does not reproduce per-point Charts accessibility, and human graph acceptance remains pending.
+
+The final five-minute-retention arm64 Release survived at least 76m16s. From 6m09s to 76m16s its graph-data allocations rose 1,127 to 2,215 (about 15.5/min), but general AttributeGraph allocations and physical footprint still increased: 233.7 to 430.3 MB with a 491.0 MB peak. Thus the original allocation rate was greatly reduced, not proof of completely flat memory. A 70-minute window of instantaneous CPU samples averaged 14.26%; comparisons to previous Debug runs are not matched Release benchmarks.
+
+**Rule:** measure changing chart data independently from view invalidation and axis changes; bounded visible marks and deterministic identities alone do not prove bounded framework allocations. Record actual observation durations, process identity, telemetry continuity, and visual limitations.
+
+## 61. Temperature status and system thermal state are independent
+
+The approved 70/85/95 presentation boundaries classify PMU Celsius readings separately from Apple's categorical thermal state; they are application defaults, not hardware safety limits. Average and hottest temperature graph runs must split at their own status transitions and at missing data, including within a single averaging bucket. A current or historical Apple thermal state must not recolor recorded temperature measurements.
+
+Synthetic fixtures can exercise simultaneous states without hardware stress, but an opt-in Debug fixture and static window captures do not prove interactive transition behavior. Accessibility permission may block automated control even when window-specific screenshots work.
+
+At 1600 x 1150 points, a December 11 matched three-minute comparison showed AttributeGraph graph-data allocations rising from 2,038 to 27,763 in the previous Release and from 2,040 to 28,291 in the status-border Release. A longer status-border run reached 2,240 MB physical footprint in about twelve minutes and was stopped; this reproduces severe growth in both builds under those conditions but does not establish its cause. Do not equate an earlier narrow-window or short observation with stability at this geometry.
+
+## 62. A moving Charts time domain can grow AttributeGraph even with Canvas lines
+
+On December 11, controlled arm64 Release profiling at 1600 x 1150 points kept telemetry and five-minute history active. Over approximately five minutes, disabling graph views kept graph-data allocations at 465; freezing graph series and time range kept them at 1,017. Frozen series with a moving time domain grew from 1,961 to 46,755 allocations; live series with a fixed domain grew only from 1,020 to 1,037. Freezing only the Charts time axis, while retaining live Canvas data and a moving Canvas range, grew from 1,023 to 1,047. These experiments isolate the moving Charts axis configuration, not the private framework mechanism or a specific modifier.
+
+The renderer now uses a fixed 0...1 Charts X domain and maps the 0.25 and 0.75 tick labels back to the real moving time window. Canvas continues to use real timestamps. The first corrected Release comparison grew from 1,022 to 1,048 graph-data allocations and from 146.1 to 197.6 MB physical footprint in 5m10s. The monitoring script then stopped the process because its allocation-count parser was incorrect; this was a guard failure, not a memory safety stop.
+
+A second corrected Release survived a 31-minute guarded observation: graph-data allocations increased from 1,014 to 1,141 (about 4.1/min), while physical footprint increased from 148.8 to 257.7 MB with a 336.4 MB sampled peak. History and graph evaluation continued. Footprint was not flat, and visual inspection did not establish interactive behavior or the cause of partial numeric glyphs in later captures.
+
+**Rule:** compare changing axis configuration independently from changing series and Canvas rendering. Keep chart coordinates and displayed timestamp labels aligned, preserve unmodified sample timestamps, and validate long-running memory behavior in the exact Release build; a short improvement does not prove indefinite stability.
+
+## 63. Nonzero block-driver counters do not imply physical devices
+
+On December 11, IORegistry ancestry identified two active disk-image drivers alongside the internal SSD. The current Disk parser includes all three because it filters on nonzero counters, not media type. Its aggregate reset check cannot establish per-device continuity, and absent parsed counters become zero. Earlier physical-only filtering claims were therefore incorrect.
+
+**Rule:** verify the actual device scope and counter continuity before assigning a capacity denominator. Storage size, bus bandwidth, and a single physical SSD specification do not establish the utilization of an aggregate that can include virtual devices. A Debug-only status simulation is not evidence that a production capacity assessment exists.
+
+## 64. Mach and IOHID Copy ownership caused sustained memory growth
+
+On December 12, 2026, Josh reported that M4 Pro Build 12 remained responsive while Activity Monitor memory grew from approximately 1.30 GB at 6h23m to 2.00 GB at 10h59m, approximately 152 MB/hour over the 4h36m interval. These are Activity Monitor observations, not heap measurements. That process was not accessed or disturbed.
+
+On the M5 development Mac, a separate existing Build 12 process at 11h13m had a 2,065 MB physical footprint and approximately 99,000 KiB RSS. `vmmap` reported approximately 1.1 GiB untagged VM, 772.5 MiB allocated in the default malloc zone, and 994 KiB in the AttributeGraph graph-data zone. The physical footprint includes memory not currently resident; these measurements are not interchangeable. This single snapshot does not prove that the M4 has the same allocation composition.
+
+The CPU provider passed `mach_host_self()` to `vm_deallocate`, which returned `KERN_INVALID_ARGUMENT`, and supplied processor count rather than the returned integer count for the byte length. An isolated real `host_processor_info` call returned 60 integers for 15 processors; deallocation using the host port returned 4, while using the task port and returned length succeeded. In a separate provider-only probe, 400 pre-fix samples increased untagged memory from 16 to 6,416 KiB; the corrected provider did not produce an untagged category after 400 samples. The correction releases the out-of-line allocation in the current task on both initialization and every successful sample, including the processor-count mismatch path, and logs deallocation failure.
+
+The temperature provider also omitted ownership of IOHID Copy results. In matched isolated 400-sample M5 probes, the pre-fix heap retained 96,402 CFStrings, 96,400 CFString storage allocations, and 5,600 HID events; the corrected heap had two CFStrings and no HID events. The correction consumes copied properties with `takeRetainedValue()` and releases each copied event. Both probes produced 14 readings per sample. These targeted results establish two concrete leaks, not their exact share of M4 growth or proof of long-term stability.
+
+The CPU and Memory providers also acquired a new `mach_host_self()` send-right reference on each sample without releasing it. The existing M5 process showed 65,535 host send-right user references; an isolated experiment increased references from 2 to 102 with 100 calls and returned them to 2 with 100 deallocations. CPU and Memory regression tests both failed before the correction and passed afterward. Each provider now owns one host right for its lifetime and deallocates it on destruction. The memory impact of accumulated references has not been measured.
+
+In a short M5 dashboard comparison at 1280 x 1410 points, fresh Build 12 `footprint` measurements rose from 200 to 214 MB between 37 seconds and 4m37s; corrected arm64 Release Build 16 rose from 140 to 159 MB between 40 seconds and 4m41s. These are separate processes with variable graphics accounting, and the baseline overlapped build and test activity, so their absolute footprints are not a controlled estimate of savings. Over the same windows, `vmmap` untagged virtual size grew from 1,232 to 8,928 KiB in Build 12 versus 48 to 64 KiB in Build 16; default-zone allocated bytes grew from 16.2 to 23.0 MiB versus 15.4 to 16.6 MiB. AttributeGraph graph-data allocation counts changed from 1,029 to 1,047 versus 1,018 to 1,042. Build 16's host-port references remained at three. These short observations support the targeted ownership corrections, not long-term whole-process stability or an attribution of M4 memory growth.
+
+After the five-minute retention boundary, Build 16 reported 613 CPU, 613 memory, 601 GPU, 306 disk and 307 network samples, and 4,298 temperature samples across 14 sensors. The thermal transition ring was empty after expiry; its separate last-valid-state baseline remains available for queries. Ring capacities are 616 at half-second cadence and 309 at one-second cadence, including bucket context. The inventory can still grow with continually new sensor names, because unavailable sentinels keep old identities, and repeated dashboard appearances can add history subscriptions; neither is established as the cause of the observed run.
+
+The final suite passed 314 tests, including the Mach ownership regressions; path and status JSON validation also passed. A prior full-suite attempt failed one hardware-dependent GPU utilization-delta assertion, which passed on targeted retry and on subsequent full runs. Build 16's embedded identity was verified and a window capture showed six cards, graph segments, and 14 sensors, but partial or missing glyphs remained visible and interactive behavior was not verified. No deterministic IOHID ownership unit test was added; the matched real-provider heap probes provide the direct evidence.
+
+**Rule:** release Mach out-of-line memory against the receiving task with the API's returned element count, balance Mach send-right acquisitions, and explicitly transfer or release every Core Foundation Copy result when calling dynamically resolved functions. Compare physical footprint, RSS, malloc allocations and VM categories separately; bounded history and reduced AttributeGraph graph-data allocations do not exclude provider leaks.

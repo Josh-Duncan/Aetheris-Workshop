@@ -8,7 +8,9 @@
     "Sources/Macroscope/Temperature/TemperatureModel.swift",
     "Sources/Macroscope/Temperature/TemperatureProvider.swift"
   ],
-  "validation": {},
+  "validation": {
+    "memoryOwnership20261212": "Matched M5 provider-only probes each completed 400 samples with 14 readings: pre-fix heap retained 96402 CFStrings, 96400 CFString storage allocations and 5600 HID events; corrected heap retained 2 CFStrings and no HID events. Copied properties now transfer ownership to ARC and copied events are released. Provider tests passed. This does not establish M4 allocation composition or long-term dashboard stability."
+  },
   "workItems": {},
   "knownIssues": [],
   "observations": []

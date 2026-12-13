@@ -69,17 +69,18 @@ validate_bundle() {
     fi
 
     # Check bundle metadata.
-    local version build_id deploy_target
+    local version build_id deploy_target gate
     version=$(defaults read "${APP_BUNDLE}/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo "")
     build_id=$(defaults read "${APP_BUNDLE}/Contents/Info.plist" CFBundleVersion 2>/dev/null || echo "")
     deploy_target=$(defaults read "${APP_BUNDLE}/Contents/Info.plist" LSMinimumSystemVersion 2>/dev/null || echo "")
+    gate=$(/usr/libexec/PlistBuddy -c 'Print :MacroscopeDevelopmentGate' "${APP_BUNDLE}/Contents/Info.plist")
 
     if [ "${version}" != "${MARKETING_VERSION}" ]; then
         echo "ERROR: Bundle version ${version} does not match project ${MARKETING_VERSION}"
         errors=$((errors + 1))
     fi
-    if [ "${build_id}" != "${CURRENT_PROJECT_VERSION}" ]; then
-        echo "ERROR: Bundle build ${build_id} does not match project ${CURRENT_PROJECT_VERSION}"
+    if ! [[ "${build_id}" =~ ^[0-9]+$ ]] || [ "${build_id}" -le "${CURRENT_PROJECT_VERSION}" ]; then
+        echo "ERROR: Bundle build ${build_id} is not a stamped development build"
         errors=$((errors + 1))
     fi
     if [ "${deploy_target}" != "27.0" ]; then
@@ -96,6 +97,8 @@ validate_bundle() {
     echo "    Build:   ${build_id}"
     echo "    Bundle:  ${BUNDLE_IDENTIFIER}"
     echo "    Deploy:  ${deploy_target}"
+    BUILD_NUMBER="${build_id}"
+    BUILD_GATE="${gate// /}"
     echo "==> Bundle validation PASSED"
     return 0
 }
@@ -103,7 +106,7 @@ validate_bundle() {
 # Create the distribution archive.
 create_archive() {
     local output_dir="$1"
-    local archive_name="Macroscope-${MARKETING_VERSION}-build${CURRENT_PROJECT_VERSION}-Gate6B-arm64.zip"
+    local archive_name="Macroscope-${MARKETING_VERSION}-build${BUILD_NUMBER}-${BUILD_GATE}-arm64.zip"
     local archive_path="${output_dir}/${archive_name}"
 
     mkdir -p "${output_dir}"
@@ -135,7 +138,7 @@ create_archive() {
     echo "    Size:     $(du -h "${archive_path}" | cut -f1)"
     echo "    SHA-256:  ${checksum}"
     echo "    Arch:     arm64"
-    echo "    Gate:     6B"
+    echo "    Gate:     ${BUILD_GATE}"
     echo "    Class:    Experimental"
     echo "==> Archive created successfully"
 }
@@ -160,6 +163,9 @@ echo "    Bundle ID:         ${BUNDLE_IDENTIFIER}"
 echo "    Deploy target:     ${DEPLOYMENT_TARGET}"
 echo ""
 
+xcodebuild build -project "${XCODE_PROJECT}" -scheme Macroscope -configuration Debug \
+    -destination 'platform=macOS' -derivedDataPath "${BUILD_DIR}"
+
 echo "==> Validating bundle..."
 if ! validate_bundle; then
     echo "ERROR: Bundle validation failed."
@@ -173,5 +179,5 @@ create_archive "${local_output_dir}"
 echo ""
 
 echo "==> DONE"
-echo "    Output: ${local_output_dir}/Macroscope-${MARKETING_VERSION}-build${CURRENT_PROJECT_VERSION}-Gate6B-arm64.zip"
+echo "    Output: ${local_output_dir}/Macroscope-${MARKETING_VERSION}-build${BUILD_NUMBER}-${BUILD_GATE}-arm64.zip"
 exit 0

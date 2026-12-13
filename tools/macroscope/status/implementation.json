@@ -41,6 +41,10 @@
       "statusFile": "status/components/network-telemetry.json",
       "implementationKey": "networkLive"
     },
+    "performance-status": {
+      "statusFile": "status/components/performance-status.json",
+      "implementationKey": "performanceStatusAssessment"
+    },
     "history": {
       "statusFile": "status/components/history.json",
       "implementationKey": "history"

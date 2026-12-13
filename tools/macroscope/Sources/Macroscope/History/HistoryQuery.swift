@@ -17,6 +17,11 @@ struct TimeRange: Sendable {
     static func last(_ duration: TimeInterval) -> TimeRange {
         return TimeRange(start: Date().addingTimeInterval(-duration), end: Date())
     }
+
+    /// Includes the leading partial bucket while the chart clips to its visible window.
+    static func graphHistory(duration: TimeInterval = defaultGraphWindow) -> TimeRange {
+        return .last(duration + graphBucketInterval)
+    }
 }
 
 /// Read-only query interface for bounded in-memory telemetry history.
@@ -26,6 +31,9 @@ struct TimeRange: Sendable {
 /// method returns a new array — internal buffers are never exposed.
 @MainActor
 protocol HistoryQueryProtocol: Sendable {
+    /// Duration shared by graph display and history retention.
+    var historyDuration: TimeInterval { get }
+
     /// Returns CPU samples within the given time range, chronological.
     func queryCPU(timeRange: TimeRange) -> [CPUSample]
 
@@ -34,6 +42,9 @@ protocol HistoryQueryProtocol: Sendable {
 
     /// Returns thermal samples within the given time range, chronological.
     func queryThermal(timeRange: TimeRange) -> [ThermalSample]
+
+    /// Latest available thermal-state observation at or before the timestamp.
+    func queryThermalState(atOrBefore timestamp: Date) -> ThermalSample?
 
     /// Returns GPU samples within the given time range, chronological.
     func queryGPU(timeRange: TimeRange) -> [GPUSample]
@@ -52,4 +63,13 @@ protocol HistoryQueryProtocol: Sendable {
 
     /// Total sample count across all metric types.
     var totalSampleCount: Int { get }
+}
+
+extension HistoryQueryProtocol {
+    var historyDuration: TimeInterval { HistoryConfig().durationSeconds }
+
+    func queryThermalState(atOrBefore timestamp: Date) -> ThermalSample? {
+        queryThermal(timeRange: TimeRange(start: .distantPast, end: timestamp))
+            .filter(\.isAvailable).max { $0.historyWallTime < $1.historyWallTime }
+    }
 }
