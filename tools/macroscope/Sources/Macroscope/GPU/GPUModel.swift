@@ -33,7 +33,11 @@ final class GPUModel: ObservableObject {
 
     init() {
         os_log(.debug, log: modelLog, "GPUModel.init - starting sampling")
-        startSampling()
+        if ProcessInfo.processInfo.environment["MACROSCOPE_GPU_DISABLED"] != "1" {
+            startSampling()
+        } else {
+            os_log(.debug, log: modelLog, "GPUModel.init - GPU sampling disabled by MACROSCOPE_GPU_DISABLED=1")
+        }
     }
 
     deinit {

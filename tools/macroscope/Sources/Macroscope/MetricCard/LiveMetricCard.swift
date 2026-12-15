@@ -75,12 +75,19 @@ extension EnvironmentValues {
     }
 }
 
-private func graphDiagnosticEnabled(_ name: String) -> Bool {
+func graphDiagnosticEnabled(_ name: String) -> Bool {
     #if DEBUG
     return ProcessInfo.processInfo.environment[name] != "0"
     #else
     return true
     #endif
+}
+
+/// Returns true when all historical graph rendering is suppressed via
+/// the MACROSCOPE_GRAPHS_DISABLED environment variable.
+/// Used by Gate 7C CPU-isolation experiments.
+private func graphsDisabled() -> Bool {
+    return ProcessInfo.processInfo.environment["MACROSCOPE_GRAPHS_DISABLED"] == "1"
 }
 
 /// The availability state of a metric card.
@@ -235,8 +242,9 @@ extension LiveMetricCard {
     /// - Parameters:
     ///   - model: The live CPU model providing the current value.
     ///   - history: The history query interface providing sample data.
+    ///   - graphSeries: Pre-computed graph series; when non-nil, history is not queried.
     static func cpu(_ model: CPUModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
-                    readingOverride: CPUReading? = nil) -> LiveMetricCard {
+                    readingOverride: CPUReading? = nil, graphSeries: [GraphSeries]? = nil) -> LiveMetricCard {
         let reading = readingOverride ?? model.reading
         let isAvailable = reading.isAvailable
         let value: String
@@ -247,22 +255,18 @@ extension LiveMetricCard {
         }
 
         let futureContent: (() -> AnyView)?
-        if isAvailable {
-            let samples = history.queryCPU(timeRange: .graphHistory(duration: history.historyDuration))
-            let points = graphPoints(from: samples)
-            let series = GraphSeries(
-                id: "cpu",
-                displayName: "CPU",
-                samples: points,
-                unit: "%",
-                yAxisMin: 0,
-                yAxisMax: 100,
-                color: palette.cpuGraph
-            )
+        if isAvailable && !graphsDisabled() {
+            let series = graphSeries ?? {
+                let samples = history.queryCPU(timeRange: .graphHistory(duration: history.historyDuration))
+                return [GraphSeries(
+                    id: "cpu", displayName: "CPU", samples: graphPoints(from: samples),
+                    unit: "%", yAxisMin: 0, yAxisMax: 100, color: palette.cpuGraph
+                )]
+            }()
             futureContent = {
                 AnyView(
                     GraphToggleableGraph(
-                        series: [series],
+                        series: series,
                         timeRange: .last(history.historyDuration),
                         height: 80,
                         tileId: "cpu"
@@ -292,7 +296,7 @@ extension LiveMetricCard {
     /// Primary value: utilization percentage.
     /// Secondary detail: used / total in decimal GB (SI units, 1 GB = 10^9 bytes).
     static func memory(_ model: MemoryModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
-                       readingOverride: MemoryReading? = nil) -> LiveMetricCard {
+                       readingOverride: MemoryReading? = nil, graphSeries: [GraphSeries]? = nil) -> LiveMetricCard {
         let reading = readingOverride ?? model.reading
         let isAvailable = reading.isAvailable
         let value: String
@@ -310,20 +314,16 @@ extension LiveMetricCard {
             secondaryDetail = nil
         }
         let futureContent: (() -> AnyView)?
-        if isAvailable && graphDiagnosticEnabled("MACROSCOPE_GRAPH_MEMORY") {
-            let samples = history.queryMemory(timeRange: .graphHistory(duration: history.historyDuration))
-            let series = GraphSeries(
-                id: "memory",
-                displayName: "Memory",
-                samples: graphPoints(from: samples),
-                unit: "%",
-                yAxisMin: 0,
-                yAxisMax: 100,
-                color: palette.memoryGraph
-            )
+        if isAvailable && !graphsDisabled() && graphDiagnosticEnabled("MACROSCOPE_GRAPH_MEMORY") {
+            let series = graphSeries ?? [GraphSeries(
+                id: "memory", displayName: "Memory", samples: graphPoints(from: history.queryMemory(
+                    timeRange: .graphHistory(duration: history.historyDuration)
+                )),
+                unit: "%", yAxisMin: 0, yAxisMax: 100, color: palette.memoryGraph
+            )]
             futureContent = {
                 AnyView(GraphToggleableGraph(
-                    series: [series],
+                    series: series,
                     timeRange: .last(history.historyDuration),
                     height: 80,
                     tileId: "memory"
@@ -374,7 +374,7 @@ extension LiveMetricCard {
             value = "N/A"
             accentColor = GraphStateColorPalette.color(for: .unknown)
         }
-        let futureContent: (() -> AnyView)? = graphDiagnosticEnabled("MACROSCOPE_GRAPH_THERMAL") ? {
+        let futureContent: (() -> AnyView)? = !graphsDisabled() && graphDiagnosticEnabled("MACROSCOPE_GRAPH_THERMAL") ? {
             // Use ThermalGraphView to properly observe history updates instead of
             // capturing history once in a closure. This ensures the graph re-renders
             // whenever new samples arrive.
@@ -402,7 +402,7 @@ extension LiveMetricCard {
     /// Secondary detail shows all available utilization fields when present.
     /// The card title includes "Experimental" to indicate the undocumented source.
     static func gpu(_ model: GPUModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
-                    readingOverride: GPUReading? = nil) -> LiveMetricCard {
+                    readingOverride: GPUReading? = nil, graphSeries: [GraphSeries]? = nil) -> LiveMetricCard {
         let reading = readingOverride ?? model.reading
         let isAvailable = reading.isAvailable
         let status = PerformanceThresholds.default.utilization(reading.deviceUtilization, capacity: 100,
@@ -428,9 +428,11 @@ extension LiveMetricCard {
         }
 
         let futureContent: (() -> AnyView)?
-        if isAvailable {
-            let samples = history.queryGPU(timeRange: .graphHistory(duration: history.historyDuration))
-            let series = gpuGraphSeries(from: samples, palette: palette)
+        if isAvailable && !graphsDisabled() {
+            let series = graphSeries ?? gpuGraphSeries(
+                from: history.queryGPU(timeRange: .graphHistory(duration: history.historyDuration)),
+                palette: palette
+            )
             futureContent = {
                 AnyView(GraphToggleableGraph(
                     series: series,
@@ -489,7 +491,7 @@ extension LiveMetricCard {
     /// Primary value: total throughput = Read + Write (decimal SI, auto-scaled).
     /// Secondary detail shows separate Read and Write rates.
     static func disk(_ model: DiskModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
-                     readingOverride: DiskReading? = nil) -> LiveMetricCard {
+                     readingOverride: DiskReading? = nil, graphSeries: [GraphSeries]? = nil) -> LiveMetricCard {
         let reading = readingOverride ?? model.reading
         let isAvailable = reading.isAvailable
         let readRate: String
@@ -522,9 +524,11 @@ extension LiveMetricCard {
         }
 
         let futureContent: (() -> AnyView)?
-        if isAvailable {
-            let samples = history.queryDisk(timeRange: .graphHistory(duration: history.historyDuration))
-            let series = diskGraphSeries(from: samples, palette: palette)
+        if isAvailable && !graphsDisabled() {
+            let series = graphSeries ?? diskGraphSeries(
+                from: history.queryDisk(timeRange: .graphHistory(duration: history.historyDuration)),
+                palette: palette
+            )
             futureContent = {
                 AnyView(GraphToggleableGraph(
                     series: series,
@@ -572,7 +576,7 @@ extension LiveMetricCard {
     /// Primary value: total throughput = Receive + Transmit (decimal SI, auto-scaled).
     /// Secondary detail shows separate Receive and Transmit rates.
     static func network(_ model: NetworkModel, history: HistoryQueryProtocol, palette: MetricPalette = .default,
-                        readingOverride: NetworkReading? = nil) -> LiveMetricCard {
+                        readingOverride: NetworkReading? = nil, graphSeries: [GraphSeries]? = nil) -> LiveMetricCard {
         let reading = readingOverride ?? model.reading
         let isAvailable = reading.isAvailable
         let receiveRate: String
@@ -606,9 +610,11 @@ extension LiveMetricCard {
         }
 
         let futureContent: (() -> AnyView)?
-        if isAvailable {
-            let samples = history.queryNetwork(timeRange: .graphHistory(duration: history.historyDuration))
-            let series = networkGraphSeries(from: samples, palette: palette)
+        if isAvailable && !graphsDisabled() {
+            let series = graphSeries ?? networkGraphSeries(
+                from: history.queryNetwork(timeRange: .graphHistory(duration: history.historyDuration)),
+                palette: palette
+            )
             futureContent = {
                 AnyView(GraphToggleableGraph(
                     series: series,

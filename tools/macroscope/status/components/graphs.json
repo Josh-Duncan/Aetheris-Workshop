@@ -8,6 +8,23 @@
   "files": [],
   "validation": {
     "gate": "7C",
+    "segmentCacheRemoval20261215": {
+      "change": "Removed the uncommitted Build 32 HistoricalGraph segment fingerprint cache and its state mutations from the Canvas drawing path; restored direct segment preparation. The separate GraphSeriesCache, telemetry sampling, Charts axes, Canvas and graph modes were not changed.",
+      "tests": "swift test --package-path tools/macroscope --filter 'SegmentPreparationTests|HistoricalGraphSegmentTests|AveragingBucketStabilityTests|GraphSeriesCacheTests|GraphIntegrationTests|GraphPlotProjectionTests|Gate7CGraphTests|GraphAxisDiagnosticTests': 80 tests passed. Cache-specific tests were removed; relevant segment preparation tests were retained.",
+      "gui": "An isolated native arm64 Debug bundle was launched as PID 37709. Window captures at 1800x1150 points showed six graph cards and changing readings; CPU switched from Avg to HiRes while other graphs remained Avg. At 600x900 the graphs hid, and after returning to 1800x1150 the CPU HiRes selection and graph lines were visible. These captures do not establish human acceptance or long-term stability; partial numeric glyphs appeared in one capture, as previously observed.",
+      "build": "xcodebuild build -quiet -project tools/macroscope/Macroscope.xcodeproj -scheme Macroscope -configuration Debug -derivedDataPath /Users/joshduncan/.copilot/session-state/53fac73b-76c4-4efc-b954-8f03e1bdbe17/files/segment-cache-gui-build returned 0 and produced the launched app. Xcode reported CoreDevice/CoreSimulator compatibility warnings and an anomalous SwiftCompile diagnostic despite its zero exit status. The signed local Debug bundle reports build 1, not source Info.plist build 32; it is not a distributable or proof of Build 32 identity.",
+      "executable": "/Users/joshduncan/.copilot/session-state/53fac73b-76c4-4efc-b954-8f03e1bdbe17/files/segment-cache-gui-build/Build/Products/Debug/Macroscope.app/Contents/MacOS/Macroscope",
+      "debugDylibSHA256": "472fb78729035f3cb0e7ca1d5b07643a166417092f45cf1c41872dc793a19230",
+      "limitations": "No controlled CPU comparison was performed; performance effect is unknown. A full history window, long-duration behavior, and human GUI acceptance remain unverified."
+    },
+    "segmentCacheRemovalReleaseBuild33": {
+      "identity": "Version 0.1.0, Build 33, Experimental Gate 7C, Release, branch macroscope, revision 0fbfc59e6eab with uncommitted changes, timestamp 2026-12-15T07:41:35-0800, UUID F78C0F91-64DA-4B62-BCC5-F510BF8D9E86.",
+      "build": "xcodebuild build -project tools/macroscope/Macroscope.xcodeproj -scheme Macroscope -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath tools/macroscope/.build/gui-build-33 CURRENT_PROJECT_VERSION=32 succeeded. The existing identity script stamped the built plist after the build; the app was re-signed locally with its entitlements, requirements and flags preserved, and codesign --verify --deep --strict succeeded.",
+      "executable": "/Users/joshduncan/GitHub/Aetheris-Workshop/tools/macroscope/.build/gui-build-33/Build/Products/Release/Macroscope.app/Contents/MacOS/Macroscope",
+      "executableSHA256": "6ce14f556069bf31333cad7646f2cd226c83ed388b5a541927bcdc2cf22edac0",
+      "gui": "PID 40525 was verified against the exact executable. The actual About window displayed Build 33 and all identity fields; a dashboard capture showed six graphs and 14 sensors. These checks do not establish human acceptance or long-term stability.",
+      "limitations": "This build was stamped and re-signed manually; the pre-existing Xcode build-phase automation issue remains unresolved. No CPU improvement is claimed."
+    },
     "graphColorCorrection20261211": {
       "implementation": "CPU, Memory and GPU Device graph colors derive from their corresponding injectable metric identity colors; GPU Renderer and Tiler remain independent series. Directional read/receive and write/transmit colors are unchanged. The earlier design.md statement that Memory and GPU graph colors remain unchanged describes the superseded behavior; the explicit December 11 color-correction request overrides it.",
       "thermal": "Average remains solid and Hottest dashed. Colors use each recorded temperature's 70/85/95 thresholds, independently of Apple Thermal State; unavailable points remain gaps. A Debug-only existing synthetic fixture visibly shows separated solid and dashed lines and temperature color transitions.",

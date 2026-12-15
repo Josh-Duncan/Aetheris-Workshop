@@ -19,11 +19,23 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
-	<key>LSMinimumSystemVersion</key>
-	<string>27.0</string>
+	<string>33</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>27.0</string>
+	<key>MacroscopeBuildConfiguration</key>
+	<string>Release</string>
+	<key>MacroscopeBuildIdentity</key>
+	<string>F78C0F91-64DA-4B62-BCC5-F510BF8D9E86</string>
+	<key>MacroscopeBuildTimestamp</key>
+	<string>2026-12-15T07:41:35-0800</string>
+	<key>MacroscopeDevelopmentGate</key>
+	<string>Gate 7C</string>
+	<key>MacroscopeGitBranch</key>
+	<string>macroscope</string>
+	<key>MacroscopeGitRevision</key>
+	<string>0fbfc59e6eab</string>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
 	<key>NSPrincipalClass</key>

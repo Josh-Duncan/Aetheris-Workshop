@@ -57,55 +57,93 @@ final class HistoryIngestor: ObservableObject, HistoryQueryProtocol {
 
     /// Returns CPU samples within the given time range.
     func queryCPU(timeRange: TimeRange) -> [CPUSample] {
-        return cpuBuffer.snapshot().filter {
+        let start = HistoryDiagnostics.shared.recordQueryStart(.cpu)
+        let snapshot = cpuBuffer.snapshot()
+        HistoryDiagnostics.shared.recordSnapshot(.cpu, elements: snapshot.count)
+        let result = snapshot.filter {
             $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end
         }
+        HistoryDiagnostics.shared.recordQueryEnd(.cpu, startTime: start)
+        return result
     }
 
     /// Returns memory samples within the given time range.
     func queryMemory(timeRange: TimeRange) -> [MemorySample] {
-        return memoryBuffer.snapshot().filter {
+        let start = HistoryDiagnostics.shared.recordQueryStart(.memory)
+        let snapshot = memoryBuffer.snapshot()
+        HistoryDiagnostics.shared.recordSnapshot(.memory, elements: snapshot.count)
+        let result = snapshot.filter {
             $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end
         }
+        HistoryDiagnostics.shared.recordQueryEnd(.memory, startTime: start)
+        return result
     }
 
     /// Returns thermal samples within the given time range.
     func queryThermal(timeRange: TimeRange) -> [ThermalSample] {
-        return thermalBuffer.snapshot().filter {
+        let start = HistoryDiagnostics.shared.recordQueryStart(.thermal)
+        let snapshot = thermalBuffer.snapshot()
+        HistoryDiagnostics.shared.recordSnapshot(.thermal, elements: snapshot.count)
+        let result = snapshot.filter {
             $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end
         }
+        HistoryDiagnostics.shared.recordQueryEnd(.thermal, startTime: start)
+        return result
     }
 
     func queryThermalState(atOrBefore timestamp: Date) -> ThermalSample? {
-        let candidates = thermalBuffer.snapshot() + [thermalStateBeforeRetention].compactMap { $0 }
-        return candidates.filter { $0.isAvailable && $0.historyWallTime <= timestamp }
+        let start = HistoryDiagnostics.shared.recordQueryStart(.thermal)
+        let snapshot = thermalBuffer.snapshot()
+        HistoryDiagnostics.shared.recordSnapshot(.thermal, elements: snapshot.count)
+        let candidates = snapshot + [thermalStateBeforeRetention].compactMap { $0 }
+        let result = candidates.filter { $0.isAvailable && $0.historyWallTime <= timestamp }
             .max { $0.historyWallTime < $1.historyWallTime }
+        HistoryDiagnostics.shared.recordQueryEnd(.thermal, startTime: start)
+        return result
     }
 
     /// Returns GPU samples within the given time range.
     func queryGPU(timeRange: TimeRange) -> [GPUSample] {
-        return gpuBuffer.snapshot().filter {
+        let start = HistoryDiagnostics.shared.recordQueryStart(.gpu)
+        let snapshot = gpuBuffer.snapshot()
+        HistoryDiagnostics.shared.recordSnapshot(.gpu, elements: snapshot.count)
+        let result = snapshot.filter {
             $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end
         }
+        HistoryDiagnostics.shared.recordQueryEnd(.gpu, startTime: start)
+        return result
     }
 
     /// Returns disk I/O samples within the given time range.
     func queryDisk(timeRange: TimeRange) -> [DiskSample] {
-        return diskBuffer.snapshot().filter {
+        let start = HistoryDiagnostics.shared.recordQueryStart(.disk)
+        let snapshot = diskBuffer.snapshot()
+        HistoryDiagnostics.shared.recordSnapshot(.disk, elements: snapshot.count)
+        let result = snapshot.filter {
             $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end
         }
+        HistoryDiagnostics.shared.recordQueryEnd(.disk, startTime: start)
+        return result
     }
 
     /// Returns network I/O samples within the given time range.
     func queryNetwork(timeRange: TimeRange) -> [NetworkSample] {
-        return networkBuffer.snapshot().filter {
+        let start = HistoryDiagnostics.shared.recordQueryStart(.network)
+        let snapshot = networkBuffer.snapshot()
+        HistoryDiagnostics.shared.recordSnapshot(.network, elements: snapshot.count)
+        let result = snapshot.filter {
             $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end
         }
+        HistoryDiagnostics.shared.recordQueryEnd(.network, startTime: start)
+        return result
     }
 
     /// Returns temperature samples for a sensor within the given time range.
     func queryTemperature(sensorName: String, timeRange: TimeRange) -> [TemperatureSample] {
-        return temperatureHistory.query(sensorName: sensorName, timeRange: timeRange)
+        let start = HistoryDiagnostics.shared.recordQueryStart(.temperature)
+        let result = temperatureHistory.query(sensorName: sensorName, timeRange: timeRange)
+        HistoryDiagnostics.shared.recordQueryEnd(.temperature, startTime: start)
+        return result
     }
 
     /// Returns the names of all temperature sensors with history.

@@ -519,6 +519,17 @@
         "Sources/Macroscope/MetricCard/LiveMetricCard.swift"
       ],
       "utilities": []
+    },
+    {
+      "id": "graph-rendering-preparation-tests",
+      "purpose": "Tests direct segment preparation for repeatable results, missing values, empty and single-point histories, and averaged versus high-resolution rendering.",
+      "sourcePath": "Tests/MacroscopeTests/History/HistoricalGraphRenderingTests.swift",
+      "testPath": null,
+      "dependencies": [
+        "Sources/Macroscope/History/HistoricalGraph.swift",
+        "Sources/Macroscope/History/GraphSeries.swift"
+      ],
+      "utilities": []
     }
   ]
 }

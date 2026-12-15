@@ -53,17 +53,12 @@
       "build-phases": [
         "compile-sources",
         "frameworks",
-        "resources",
-        {
-          "kind": "script",
-          "shell": "/bin/bash",
-          "script": "/bin/bash \"${SRCROOT}/scripts/stamp-build-identity.sh\""
-        }
+        "resources"
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "33",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_CFBundleDisplayName": "Macroscope",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.utilities",

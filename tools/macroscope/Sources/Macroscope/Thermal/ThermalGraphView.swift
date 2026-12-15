@@ -20,6 +20,9 @@ struct ThermalGraphView: View {
     }
     
     private var thermalGraphContent: some View {
+        if ThermalGraphDiagnostics.isEnabled {
+            ThermalGraphDiagnostics.shared.beginInvoking(atRevision: -1)
+        }
         let series = thermalGraphSeries(
             history: history,
             timeRange: .graphHistory(duration: history.historyDuration)
@@ -57,12 +60,15 @@ private struct ThermalGraphObservedContent: View {
     let history: HistoryQueryProtocol
     @ObservedObject var updates: ThermalHistoryUpdates
     let enableStateColoring: Bool
-    
+
     var body: some View {
         let _ = updates.revision
+        if ThermalGraphDiagnostics.isEnabled {
+            ThermalGraphDiagnostics.shared.beginInvoking(atRevision: updates.revision)
+        }
         return thermalGraphContent
     }
-    
+
     private var thermalGraphContent: some View {
         let series = thermalGraphSeries(
             history: history,

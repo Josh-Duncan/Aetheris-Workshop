@@ -243,12 +243,86 @@ func effectiveGraphYMaximum(for series: GraphSeries, timeRange: TimeRange? = nil
     return ceil((dataMax * (1.0 + headroom)) / magnitude) * magnitude
 }
 
+// MARK: - Thermal graph diagnostics
+
+/// Low-overhead diagnostic collector for thermal graph aggregation instrumentation.
+///
+/// Enabled by setting `MACROSCOPE_THERMAL_GRAPH_DIAGNOSTICS=1` in the process
+/// environment. When enabled, collects invocation counts, execution durations,
+/// input/output sample counts, and redundant evaluation counts. Emits a summary
+/// every 30 seconds via NSLog.
+@MainActor
+final class ThermalGraphDiagnostics {
+    struct Stats {
+        var invocationCount: Int = 0
+        var accumulatedDurationNanoseconds: UInt64 = 0
+        var maxDurationNanoseconds: UInt64 = 0
+        var inputSampleCount: Int = 0
+        var outputPointCount: Int = 0
+        var redundantEvaluationCount: Int = 0
+    }
+
+    private var stats = Stats()
+    private var lastReportTime: Date = Date()
+    private var lastRevision: Int = -1
+
+    static var isEnabled: Bool {
+        ProcessInfo.processInfo.environment["MACROSCOPE_THERMAL_GRAPH_DIAGNOSTICS"] == "1"
+    }
+
+    static let shared = ThermalGraphDiagnostics()
+
+    func beginInvoking(atRevision revision: Int) {
+        guard Self.isEnabled else { return }
+        stats.invocationCount += 1
+        // Redundant when the revision is known (>= 0) and matches the
+        // previous completed evaluation's revision. Unknown revisions
+        // (-1) are never counted as redundant.
+        if revision >= 0 && revision == lastRevision {
+            stats.redundantEvaluationCount += 1
+        }
+        lastRevision = revision
+    }
+
+    func endInvoking(inputSamples: Int, outputPoints: Int, startTime: UInt64) {
+        guard Self.isEnabled else { return }
+        let duration = monotonicNowNanoseconds() - startTime
+        stats.accumulatedDurationNanoseconds += duration
+        stats.maxDurationNanoseconds = max(stats.maxDurationNanoseconds, duration)
+        stats.inputSampleCount += inputSamples
+        stats.outputPointCount += outputPoints
+        maybeEmitSummary()
+    }
+
+    private func maybeEmitSummary() {
+        let now = Date()
+        guard now.timeIntervalSince(lastReportTime) >= 30 else { return }
+        lastReportTime = now
+        guard stats.invocationCount > 0 else { return }
+        let avgUs = Double(stats.accumulatedDurationNanoseconds) / Double(stats.invocationCount) / 1000.0
+        let maxUs = Double(stats.maxDurationNanoseconds) / 1000.0
+        let totMs = Double(stats.accumulatedDurationNanoseconds) / 1_000_000.0
+        NSLog(
+            "THERMAL_GRAPH_DIAGNOSTIC time=\(now.timeIntervalSince1970)"
+            + " inv=\(stats.invocationCount)"
+            + " tot=\(String(format: "%.2f", totMs))ms"
+            + " max=\(String(format: "%.2f", maxUs))us"
+            + " avg=\(String(format: "%.2f", avgUs))us"
+            + " in=\(stats.inputSampleCount)"
+            + " out=\(stats.outputPointCount)"
+            + " red=\(stats.redundantEvaluationCount)"
+        )
+        stats = Stats()
+    }
+}
+
 /// Builds average and hottest PMU die-temperature series from existing temperature and thermal history.
 @MainActor
 func thermalGraphSeries(
     history: HistoryQueryProtocol,
     timeRange: TimeRange
 ) -> [GraphSeries] {
+    let diagnosticStartTime = ThermalGraphDiagnostics.isEnabled ? monotonicNowNanoseconds() : UInt64(0)
     let stateSamples = [history.queryThermalState(atOrBefore: timeRange.start)].compactMap { $0 }
         + history.queryThermal(timeRange: timeRange)
     let sensorNames = history.temperatureSensorNames
@@ -309,6 +383,19 @@ func thermalGraphSeries(
         lineStyle: .dashed,
         yAxisAllowsExpansion: true
     )
+
+    if ThermalGraphDiagnostics.isEnabled {
+        // inputSamples is an approximation: it counts state samples and
+        // sensor names, not the total individual temperature samples.
+        let inputSamples = stateSamples.count + sensorNames.count
+        let outputPoints = averagePoints.count + hottestPoints.count
+        ThermalGraphDiagnostics.shared.endInvoking(
+            inputSamples: inputSamples,
+            outputPoints: outputPoints,
+            startTime: diagnosticStartTime
+        )
+    }
+
     return [average, hottest]
 }
 

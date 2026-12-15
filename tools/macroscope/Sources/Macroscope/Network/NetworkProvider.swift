@@ -172,7 +172,7 @@ func assessNetworkInterfaces(previous: [NetworkInterfaceStats], current: [Networ
 ///
 /// **Total = Receive bytes/sec + Transmit bytes/sec**, calculated from unrounded
 /// numeric values and formatted only after the sum.
-final class NetworkProvider {
+final class NetworkProvider: @unchecked Sendable {
     private var previousSnapshot: [NetworkInterfaceStats]?
     private var previousMonotonicTime: UInt64?
 
