@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-11T11:50:20-08:00",
+  "recordedAt": "2026-12-15T21:26:50-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "release-0.1.0-gate-7b-7c-historical-graph-correctness",
-  "overallState": "gate_7b_7c_corrections_tested_performance_and_human_acceptance_pending",
+  "phase": "release-0.1.0-gate-7c-graph-presentation-isolation-build37",
+  "overallState": "graph_presentation_isolation_tested_single_comparison_complete_human_acceptance_pending",
   "statusPointers": {
     "projectStatusFile": "status/project.json",
     "provenanceFile": "status/provenance.json",
@@ -60,11 +60,11 @@
     }
   },
   "nextCheckpoint": {
-    "name": "gate_7b_7c_human_acceptance_and_performance_review",
+    "name": "build37_graph_presentation_human_review_and_long_term_monitoring",
     "status": "pending",
     "requiredEvidence": [
-      "Human validation of historical shapes, independent rendering modes, thermal series and recorded-temperature status colors",
-      "Investigate elevated sampled CPU and growing RSS; verify live mark counts and history continuity across retention"
+      "Josh's review of Build 37 graph appearance and behavior; this audit's UI inspection was agent-only and is not human acceptance",
+      "Long-duration Release CPU, memory and history-continuity observation; the single matched comparison is not a long-term stability result"
     ],
     "previousCheckpoint": {
       "name": "gate_7c_memory_thermal_graph_development",
@@ -124,6 +124,15 @@
         "performanceConcern": "RSS rose substantially and CPU was frequently elevated; a five-second process sample included temperature-history queries and SwiftUI/Charts work, but does not establish a cause",
         "limitations": "Release diagnostics did not expose live mark counts or history continuity; thermal updates were visually observed early, not across the retention boundary"
       }
+    },
+    "graphPresentationIsolationBuild37": {
+      "result": "Per-metric graph snapshot isolation was implemented and tested. A single controlled Build 36/37 comparison observed a 35.1% lower mean process CPU in the treatment condition.",
+      "tests": "Focused GraphPresentationCoordinatorTests: 5 passed. Full SwiftPM suite: 355 passed, 0 failed on the final tree. xcodebuild test remains unavailable because the existing test target has no Macroscope product/module dependency configuration.",
+      "build": "Native arm64 Release, version 0.1.0, Build 37, UUID BC66979F-B352-49B9-A9D5-27D3DD6AA6FE, branch macroscope, revision 984189d934d1, timestamp 2026-12-15T21:13:45-0800; executable SHA-256 de82fa1efe4a8c179fd2bb4a66a50b99b35be5b20b2889cdda060a851b9a7ee1.",
+      "artifact": "tools/macroscope/.build/canonical-build-37/Build/Products/Release/Macroscope.app",
+      "comparison": "Build 36: 8.547% CPU mean (sample SD 1.472%), Build 37: 5.543% (1.294%); difference -3.004 percentage points (-35.1%). Each condition used 60 one-second top samples with the first 30 discarded. top MEM means were 187.2 MB and 183.2 MB, respectively. See status/components/graphs.json for process identities, ranges, and limitations.",
+      "preservation": "/Users/joshduncan/.copilot/session-state/43dc4506-3ed0-48ba-a81f-1c8a51ef26aa/files/macroscope-build36-preservation-20261215T2058PST; all SHA256SUMS entries verified.",
+      "humanAcceptance": "pending"
     },
     "build": "native_arm64_Release_build_succeeded_at_/Users/joshduncan/.copilot/session-state/1587e284-a6dc-44b6-9b53-f4a9f60926fa/files/macroscope-history-final-build/Build/Products/Release",
     "tests": "276_passed_0_failed; historical_267_passed_included_weakened_stability_test",

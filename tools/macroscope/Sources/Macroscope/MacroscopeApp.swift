@@ -46,10 +46,10 @@ struct ContentView: View {
         ProcessInfo.processInfo.environment["MACROSCOPE_SIMULATE_STATUS"] != nil
     }
     #endif
-    // Per-metric graph series cache. Unrelated telemetry updates do not
-    // rebuild graphs for unchanged metrics because the cache is only
-    // invalidated by the publishing model's own $reading subscription.
-    @StateObject private var graphCache = GraphSeriesCache()
+    // Graph presentation coordinator. Telemetry publications mark metrics
+    // dirty; a 1 Hz timer rebuilds and publishes snapshots independently
+    // of telemetry sampling cadence.
+    @StateObject private var graphCoordinator = GraphPresentationCoordinator()
     @State private var graphSubscriptions = Set<AnyCancellable>()
 
     var body: some View {
@@ -106,8 +106,10 @@ struct ContentView: View {
             .scrollContentBackground(.hidden)
             .background(Color.clear)
             .environmentObject(graphModes)
+            .environmentObject(graphCoordinator)
             .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity)
             .onAppear {
+                guard graphSubscriptions.isEmpty else { return }
                 // Begin ingesting samples from live models after all @StateObject
                 // properties are initialized. This avoids the SwiftUI restriction
                 // that @StateObject properties cannot be referenced during init.
@@ -116,14 +118,31 @@ struct ContentView: View {
                     gpu: gpuModel, disk: diskModel, network: networkModel,
                     temperature: tempModel
                 )
-                // Invalidate each metric's cached graph series when its model
-                // publishes a new reading. Unrelated model updates do not
-                // touch other metrics' cache entries.
-                cpuModel.$reading.map { _ in graphCache.invalidate(.cpu) }.sink(receiveValue: {}).store(in: &graphSubscriptions)
-                memoryModel.$reading.map { _ in graphCache.invalidate(.memory) }.sink(receiveValue: {}).store(in: &graphSubscriptions)
-                gpuModel.$reading.map { _ in graphCache.invalidate(.gpu) }.sink(receiveValue: {}).store(in: &graphSubscriptions)
-                diskModel.$reading.map { _ in graphCache.invalidate(.disk) }.sink(receiveValue: {}).store(in: &graphSubscriptions)
-                networkModel.$reading.map { _ in graphCache.invalidate(.network) }.sink(receiveValue: {}).store(in: &graphSubscriptions)
+                // Start the 1 Hz presentation coordinator.
+                graphCoordinator.start(history: history, palette: palette)
+                // Mark each metric dirty when its model publishes a new reading.
+                // The coordinator rebuilds snapshots at the next 1 Hz tick,
+                // not at telemetry cadence.
+                cpuModel.$reading.sink {
+                    graphCoordinator.markDirty(.cpu)
+                    graphCoordinator.updateAvailability(for: .cpu, isAvailable: $0.isAvailable)
+                }.store(in: &graphSubscriptions)
+                memoryModel.$reading.sink {
+                    graphCoordinator.markDirty(.memory)
+                    graphCoordinator.updateAvailability(for: .memory, isAvailable: $0.isAvailable)
+                }.store(in: &graphSubscriptions)
+                gpuModel.$reading.sink {
+                    graphCoordinator.markDirty(.gpu)
+                    graphCoordinator.updateAvailability(for: .gpu, isAvailable: $0.isAvailable)
+                }.store(in: &graphSubscriptions)
+                diskModel.$reading.sink {
+                    graphCoordinator.markDirty(.disk)
+                    graphCoordinator.updateAvailability(for: .disk, isAvailable: $0.isAvailable)
+                }.store(in: &graphSubscriptions)
+                networkModel.$reading.sink {
+                    graphCoordinator.markDirty(.network)
+                    graphCoordinator.updateAvailability(for: .network, isAvailable: $0.isAvailable)
+                }.store(in: &graphSubscriptions)
             }
         }
     }
@@ -153,27 +172,32 @@ struct ContentView: View {
     private func liveMetricCard(_ metric: DashboardMetric) -> LiveMetricCard {
         switch metric {
         case .cpu:
-            let cpuSeries = graphCache.series(for: .cpu, history: history, palette: palette)
-            return LiveMetricCard.cpu(cpuModel, history: history, palette: palette, graphSeries: cpuSeries)
+            return LiveMetricCard.cpu(
+                cpuModel, history: history, palette: palette,
+                graphSnapshot: graphCoordinator.snapshot(for: .cpu)
+            )
         case .memory:
-            let memorySeries: [GraphSeries]?
-            if graphDiagnosticEnabled("MACROSCOPE_GRAPH_MEMORY") {
-                memorySeries = graphCache.series(for: .memory, history: history, palette: palette)
-            } else {
-                memorySeries = nil
-            }
-            return LiveMetricCard.memory(memoryModel, history: history, palette: palette, graphSeries: memorySeries)
+            return LiveMetricCard.memory(
+                memoryModel, history: history, palette: palette,
+                graphSnapshot: graphCoordinator.snapshot(for: .memory)
+            )
         case .thermal:
             return LiveMetricCard.thermal(thermalModel, history: history)
         case .gpu:
-            let gpuSeries = graphCache.series(for: .gpu, history: history, palette: palette)
-            return LiveMetricCard.gpu(gpuModel, history: history, palette: palette, graphSeries: gpuSeries)
+            return LiveMetricCard.gpu(
+                gpuModel, history: history, palette: palette,
+                graphSnapshot: graphCoordinator.snapshot(for: .gpu)
+            )
         case .disk:
-            let diskSeries = graphCache.series(for: .disk, history: history, palette: palette)
-            return LiveMetricCard.disk(diskModel, history: history, palette: palette, graphSeries: diskSeries)
+            return LiveMetricCard.disk(
+                diskModel, history: history, palette: palette,
+                graphSnapshot: graphCoordinator.snapshot(for: .disk)
+            )
         case .network:
-            let networkSeries = graphCache.series(for: .network, history: history, palette: palette)
-            return LiveMetricCard.network(networkModel, history: history, palette: palette, graphSeries: networkSeries)
+            return LiveMetricCard.network(
+                networkModel, history: history, palette: palette,
+                graphSnapshot: graphCoordinator.snapshot(for: .network)
+            )
         }
     }
 

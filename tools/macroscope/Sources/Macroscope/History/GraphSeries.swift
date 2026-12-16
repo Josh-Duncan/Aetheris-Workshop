@@ -39,13 +39,13 @@ enum GraphState: String, Sendable {
 }
 
 /// Reusable graph line-style choices.
-enum GraphLineStyle: Sendable {
+enum GraphLineStyle: Equatable, Sendable {
     case solid
     case dashed
 }
 
 /// Reusable color strategy for a graph series.
-enum GraphColorStrategy: Sendable {
+enum GraphColorStrategy: Equatable, Sendable {
     case series
     case stateDerived
     case temperature

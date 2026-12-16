@@ -3,10 +3,83 @@
   "component": "graphs",
   "implementationKey": "graphs",
   "state": "implemented",
-  "implementationState": "gate-7b-7c-integrity-corrections-pending-human-acceptance",
+  "implementationState": "graph-presentation-isolation-build-37-tested-human-acceptance-pending",
   "workItemReferences": [],
-  "files": [],
+  "files": [
+    "Info.plist",
+    "Macroscope.xcodeproj/project.xcproj",
+    "Sources/Macroscope/History/GraphPresentationCoordinator.swift",
+    "Sources/Macroscope/History/GraphSeries.swift",
+    "Sources/Macroscope/MacroscopeApp.swift",
+    "Sources/Macroscope/MetricCard/LiveMetricCard.swift",
+    "Tests/MacroscopeTests/History/GraphTests.swift"
+  ],
   "validation": {
+    "abandonedRendererCleanupBuild38": {
+      "change": "Removed the Build 35 retained renderer, its feature-flag branches and renderer-only tests. The Build 37 per-metric snapshot observation and Charts/Canvas graph remain in place.",
+      "tests": "Focused graph/coordinator SwiftPM tests: 19 passed. Full SwiftPM suite: 350 passed. Indexed paths validated.",
+      "build": "Release arm64, version 0.1.0, Build 38, UUID 96F5A9B0-755D-44C7-B559-D093B4B53464, branch macroscope, revision 984189d934d1, timestamp 2026-12-16T08:21:53-0800. Executable SHA-256 1778545544604da8d8670548b60c3fbfde78e82c69a928cb7c1ccfb72216e63f. Ad-hoc signature verified.",
+      "bundle": "tools/macroscope/.build/canonical-build-38/Build/Products/Release/Macroscope.app",
+      "limitations": "No GUI validation or performance profiling was performed for Build 38; human acceptance is not claimed."
+    },
+    "graphPresentationIsolationBuild37": {
+      "sourceFinding": "The shared ContentView read a coordinator-published snapshots dictionary. A publication for one metric could therefore invalidate the shared dashboard. Source inspection established this invalidation path; no direct SwiftUI body or Canvas draw counters were collected.",
+      "correction": "Five non-Thermal metrics now publish through stable per-metric observable snapshot objects observed by their own graph subviews. Snapshot equality checks complete series/sample content, with count and endpoint fast paths; availability recovery refreshes immediately. Thermal observation, telemetry cadence, raw history samples, Charts axes, Canvas rendering and graph semantics are unchanged.",
+      "tests": {
+        "focused": "swift test --package-path tools/macroscope --filter GraphPresentationCoordinatorTests: 5 passed, 0 failed.",
+        "full": "swift test --package-path tools/macroscope: 355 passed, 0 failed in 117.851 seconds.",
+        "coverage": "The focused suite verifies per-metric observation isolation, equal-count/equal-endpoint interior sample correction, and immediate refresh after availability recovery.",
+        "xcodebuild": "xcodebuild test remains unavailable because the existing Xcode test target lacks the Macroscope module/product dependency configuration; SwiftPM is the working test path."
+      },
+      "releaseBuild": {
+        "bundle": "/Users/joshduncan/GitHub/Aetheris-Workshop/tools/macroscope/.build/canonical-build-37/Build/Products/Release/Macroscope.app",
+        "identity": "Version 0.1.0, Build 37, UUID BC66979F-B352-49B9-A9D5-27D3DD6AA6FE, Release, arm64, branch macroscope, revision 984189d934d1, timestamp 2026-12-15T21:13:45-0800.",
+        "executableSHA256": "de82fa1efe4a8c179fd2bb4a66a50b99b35be5b20b2889cdda060a851b9a7ee1",
+        "signature": "codesign --verify --deep --strict succeeded."
+      },
+      "comparison": {
+        "conditions": "Fresh processes, visible graphs, Avg mode, 1201x1074-point window, one-second sampling. 60 top samples per condition; first 30 discarded and last 30 analyzed. Baseline ran 21:15:35-21:16:40 PST; treatment ran 21:17:41-21:18:47 PST.",
+        "baselineBuild36": {
+          "pid": 5814,
+          "uuid": "291FF481-188A-4705-8C9E-2670D5D061E5",
+          "executableSHA256": "6b1c26ce917bef5323f334a08c7b2819f2eb711b310345652fedca77ca42ecc3",
+          "cpuMeanPercent": 8.547,
+          "cpuSampleSDPercent": 1.472,
+          "cpuRangePercent": [6.7, 13.0],
+          "topMemMeanMB": 187.2,
+          "topMemSampleSDMB": 13.842,
+          "topMemRangeMB": [133, 197]
+        },
+        "treatmentBuild37": {
+          "pid": 6854,
+          "uuid": "BC66979F-B352-49B9-A9D5-27D3DD6AA6FE",
+          "executableSHA256": "de82fa1efe4a8c179fd2bb4a66a50b99b35be5b20b2889cdda060a851b9a7ee1",
+          "cpuMeanPercent": 5.543,
+          "cpuSampleSDPercent": 1.294,
+          "cpuRangePercent": [4.2, 9.8],
+          "topMemMeanMB": 183.233,
+          "topMemSampleSDMB": 13.082,
+          "topMemRangeMB": [134, 190]
+        },
+        "cpuDifferencePercentagePoints": -3.004,
+        "cpuReductionPercent": 35.1,
+        "limitations": "One sequential comparison, not replicated across runs; report top MEM as captured rather than an independently sampled ps RSS series. No direct body/draw counts or long-duration memory result; observed CPU change is not proof of causality or long-term stability."
+      },
+      "gui": {
+        "observed": "Six metric cards, axes/gridlines, colors and status borders, Thermal Average/Hottest legend, and 14 temperature cards. Avg/HiRes switching and restoration were checked; resize to 600x900 produced a two-column layout; wheel scrolling moved through lower cards/sensors.",
+        "userConfirmation": "Josh confirmed the wheel event scrolls the dashboard; this does not imply broader graph or release acceptance.",
+        "humanAcceptance": "pending; these were agent-observed checks, not Josh's acceptance. Normal-to-Fair Thermal transition was not re-tested."
+      },
+      "preservation": {
+        "path": "/Users/joshduncan/.copilot/session-state/43dc4506-3ed0-48ba-a81f-1c8a51ef26aa/files/macroscope-build36-preservation-20261215T2058PST",
+        "integrity": "All SHA256SUMS entries for the original worktree, exact index, patches, and preserved Build 36 app passed."
+      },
+      "rawSamples": [
+        "/Users/joshduncan/.copilot/session-state/43dc4506-3ed0-48ba-a81f-1c8a51ef26aa/files/macroscope-build36-cpu-top.txt",
+        "/Users/joshduncan/.copilot/session-state/43dc4506-3ed0-48ba-a81f-1c8a51ef26aa/files/macroscope-build37-cpu-top.txt"
+      ],
+      "recommendation": "GO for this tested correction, based on the observed CPU decrease exceeding the within-condition sample variation; retain the repeatability and long-duration stability caveats above."
+    },
     "gate": "7C",
     "segmentCacheRemoval20261215": {
       "change": "Removed the uncommitted Build 32 HistoricalGraph segment fingerprint cache and its state mutations from the Canvas drawing path; restored direct segment preparation. The separate GraphSeriesCache, telemetry sampling, Charts axes, Canvas and graph modes were not changed.",
@@ -71,7 +144,7 @@
       "implementationState": "implemented; average and hottest lines use their own recorded temperature values and approved status defaults",
       "rendererChanged": "Canvas retained; averaged runs split at temperature-status transitions"
     },
-    "tests": "273-total-pass; the earlier 258-test result preceded the graph-integrity corrections",
+    "tests": "355-total-pass on the final graph-presentation-isolation tree; earlier historical counts remain recorded in validation entries",
     "crashFix": "guarded-two-point-line-segment-construction",
     "thermalHistoryFix": {
       "rootCause": "HistoricalGraph.averageSeries collapsed sparse temperature data (3 samples in 300s window) into 1 available point via fixed 40-bucket averaging. buildSegments requires 2 consecutive available points to create line segments, so 1 point produced 0 segments.",

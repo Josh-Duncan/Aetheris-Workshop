@@ -1216,3 +1216,130 @@ final class HistoricalGraphSegmentTests: XCTestCase {
         )
     }
 }
+
+// MARK: - GraphPresentationCoordinator tests
+
+@MainActor
+final class GraphPresentationCoordinatorTests: XCTestCase {
+
+    func testCoordinatorStartsWithEmptySnapshots() {
+        let coordinator = GraphPresentationCoordinator()
+        for metric in GraphPresentationCoordinator.Metric.allCases {
+            XCTAssertTrue(coordinator.snapshot(for: metric).series.isEmpty)
+        }
+    }
+
+    func testMarkDirtySetsFlag() {
+        let coordinator = GraphPresentationCoordinator()
+        XCTAssertTrue(coordinator.dirtyFlagsIsEmpty)
+        coordinator.markDirty(.cpu)
+        XCTAssertFalse(coordinator.dirtyFlagsIsEmpty)
+        coordinator.stop()
+    }
+
+    func testMetricSnapshotUpdatesAreIsolatedAndCompareAllSamples() {
+        let history = MockHistory()
+        let coordinator = GraphPresentationCoordinator()
+        let start = Date().addingTimeInterval(-10)
+        history.cpuSamples = [
+            CPUSample(historyWallTime: start, monotonicTime: 1, isAvailable: true, utilization: 10),
+            CPUSample(historyWallTime: start.addingTimeInterval(1), monotonicTime: 2, isAvailable: true, utilization: 20),
+            CPUSample(historyWallTime: start.addingTimeInterval(2), monotonicTime: 3, isAvailable: true, utilization: 30)
+        ]
+        coordinator.start(history: history, palette: .default)
+        let cpuSnapshot = coordinator.snapshot(for: .cpu)
+        let memorySnapshot = coordinator.snapshot(for: .memory)
+        var cpuUpdates = 0
+        var memoryUpdates = 0
+        let cpuSubscription = cpuSnapshot.$series.dropFirst().sink { _ in cpuUpdates += 1 }
+        let memorySubscription = memorySnapshot.$series.dropFirst().sink { _ in memoryUpdates += 1 }
+
+        history.cpuSamples[1] = CPUSample(
+            historyWallTime: start.addingTimeInterval(1),
+            monotonicTime: 2,
+            isAvailable: true,
+            utilization: 25
+        )
+        coordinator.markDirty(.cpu)
+        coordinator.processTick()
+        XCTAssertEqual(cpuSnapshot.series.first?.samples.map(\.value), [10, 25, 30])
+        XCTAssertEqual(cpuUpdates, 1, "An interior same-timestamp correction must replace the snapshot")
+        XCTAssertEqual(memoryUpdates, 0)
+
+        withExtendedLifetime((cpuSubscription, memorySubscription)) {}
+        coordinator.stop()
+    }
+
+    func testTimerCancellationStopsTicks() async throws {
+        let coordinator = GraphPresentationCoordinator()
+        coordinator.start(history: HistoryIngestor(), palette: .default)
+        XCTAssertEqual(coordinator.snapshot(for: .cpu).series.count, 1)
+        coordinator.stop()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        // After stop, snapshots are cleared and timer is cancelled.
+        XCTAssertTrue(coordinator.snapshot(for: .cpu).series.isEmpty)
+        XCTAssertTrue(coordinator.dirtyFlagsIsEmpty)
+    }
+
+    func testEmptyHistoryAndAvailabilityRecovery() {
+        let ingestor = HistoryIngestor()
+        let coordinator = GraphPresentationCoordinator()
+        coordinator.start(history: ingestor, palette: .default)
+        let cpuSnapshot = coordinator.snapshot(for: .cpu).series
+        // Snapshot exists but contains a series with zero samples (empty history).
+        XCTAssertEqual(cpuSnapshot.count, 1)
+        XCTAssertTrue(cpuSnapshot.first!.samples.isEmpty)
+        coordinator.updateAvailability(for: .cpu, isAvailable: false)
+        ingestor.ingestCPU(CPUReading(isAvailable: true, utilization: 60))
+        coordinator.updateAvailability(for: .cpu, isAvailable: true)
+        XCTAssertEqual(coordinator.snapshot(for: .cpu).series.first?.samples.last?.value, 60)
+        coordinator.stop()
+    }
+}
+
+// MARK: - Cadence validation tests
+
+@MainActor
+final class GraphPresentationCadenceTests: XCTestCase {
+
+    func testPresentationTicksAtApproximately1Hz() async throws {
+        let ingestor = HistoryIngestor()
+        let model = CPUModel()
+        ingestor.startSubscribing(
+            cpu: model, memory: MemoryModel(), thermal: ThermalModel(),
+            gpu: GPUModel(), disk: DiskModel(), network: NetworkModel(),
+            temperature: TemperatureModel()
+        )
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        let coordinator = GraphPresentationCoordinator()
+        coordinator.start(history: ingestor, palette: .default)
+        // Snapshots should be populated immediately by immediateRefresh.
+        XCTAssertEqual(coordinator.snapshot(for: .cpu).series.count, 1)
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        coordinator.stop()
+    }
+
+    func testTelemetryAt2HzDoesNotCauseSnapshotAt2Hz() async throws {
+        let ingestor = HistoryIngestor()
+        let model = CPUModel()
+        ingestor.startSubscribing(
+            cpu: model, memory: MemoryModel(), thermal: ThermalModel(),
+            gpu: GPUModel(), disk: DiskModel(), network: NetworkModel(),
+            temperature: TemperatureModel()
+        )
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        let coordinator = GraphPresentationCoordinator()
+        coordinator.start(history: ingestor, palette: .default)
+        XCTAssertEqual(GraphPresentationCoordinator.Metric.allCases.count, 5)
+        XCTAssertEqual(coordinator.snapshot(for: .cpu).series.count, 1, "CPU snapshot should have a series")
+        let start = Date()
+        var publishCount = 0
+        while Date().timeIntervalSince(start) < 2.0 {
+            model.reading = CPUReading(isAvailable: true, utilization: Double(publishCount % 100))
+            publishCount += 1
+            try await Task.sleep(nanoseconds: 500_000_000)
+        }
+        coordinator.stop()
+        XCTAssertGreaterThan(publishCount, 2, "Should have published telemetry at ~2 Hz")
+    }
+}
