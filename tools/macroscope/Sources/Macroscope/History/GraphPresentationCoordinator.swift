@@ -145,7 +145,13 @@ final class GraphPresentationCoordinator: ObservableObject {
     }
 
     /// Applies pending metric refreshes at the presentation cadence.
+    ///
+    /// A no-op when the coordinator is not started. The timer's presence is
+    /// the single source of truth for the running state, so a stopped
+    /// coordinator never produces tick-driven snapshot publications even if
+    /// a tick is delivered directly.
     func processTick() {
+        guard timer != nil else { return }
         guard !dirtyFlags.isEmpty else { return }
         let toRefresh = dirtyFlags
         for metric in toRefresh {

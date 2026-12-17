@@ -1299,47 +1299,189 @@ final class GraphPresentationCoordinatorTests: XCTestCase {
 
 // MARK: - Cadence validation tests
 
+/// Deterministic tests of the graph presentation cadence.
+///
+/// Each test drives the coordinator's tick entry point directly over a
+/// controlled history fixture and observes the actual snapshot publishers,
+/// so publication behavior is verified without real-time waiting.
 @MainActor
 final class GraphPresentationCadenceTests: XCTestCase {
 
-    func testPresentationTicksAtApproximately1Hz() async throws {
-        let ingestor = HistoryIngestor()
-        let model = CPUModel()
-        ingestor.startSubscribing(
-            cpu: model, memory: MemoryModel(), thermal: ThermalModel(),
-            gpu: GPUModel(), disk: DiskModel(), network: NetworkModel(),
-            temperature: TemperatureModel()
-        )
-        try await Task.sleep(nanoseconds: 2_500_000_000)
+    /// Controlled history fixture exposing mutable per-metric sample arrays.
+    ///
+    /// Tests simulate telemetry updates by mutating these arrays and marking
+    /// the metric dirty, mirroring the production wiring from model
+    /// publication to coordinator, then advance the presentation cadence by
+    /// calling `processTick()` directly instead of waiting on a real timer.
+    private final class CadenceFixtureHistory: HistoryQueryProtocol {
+        var cpuSamples: [CPUSample] = []
+        var memorySamples: [MemorySample] = []
+        var gpuSamples: [GPUSample] = []
+        var diskSamples: [DiskSample] = []
+        var networkSamples: [NetworkSample] = []
+
+        func queryCPU(timeRange: TimeRange) -> [CPUSample] {
+            cpuSamples.filter { $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end }
+        }
+
+        func queryMemory(timeRange: TimeRange) -> [MemorySample] {
+            memorySamples.filter { $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end }
+        }
+
+        func queryThermal(timeRange: TimeRange) -> [ThermalSample] { [] }
+
+        func queryGPU(timeRange: TimeRange) -> [GPUSample] {
+            gpuSamples.filter { $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end }
+        }
+
+        func queryDisk(timeRange: TimeRange) -> [DiskSample] {
+            diskSamples.filter { $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end }
+        }
+
+        func queryNetwork(timeRange: TimeRange) -> [NetworkSample] {
+            networkSamples.filter { $0.historyWallTime >= timeRange.start && $0.historyWallTime <= timeRange.end }
+        }
+
+        func queryTemperature(sensorName: String, timeRange: TimeRange) -> [TemperatureSample] { [] }
+
+        var temperatureSensorNames: [String] { [] }
+
+        var totalSampleCount: Int {
+            cpuSamples.count + memorySamples.count + gpuSamples.count
+                + diskSamples.count + networkSamples.count
+        }
+    }
+
+    /// Multiple telemetry updates arriving between ticks must produce no
+    /// intermediate snapshot publications; all pending updates are coalesced
+    /// into exactly one publication at the next tick, carrying the latest
+    /// values and timestamps.
+    func testMultipleTelemetryUpdatesBetweenTicksPublishOneCoalescedSnapshot() {
+        let history = CadenceFixtureHistory()
+        let anchor = Date()
         let coordinator = GraphPresentationCoordinator()
-        coordinator.start(history: ingestor, palette: .default)
-        // Snapshots should be populated immediately by immediateRefresh.
-        XCTAssertEqual(coordinator.snapshot(for: .cpu).series.count, 1)
-        try await Task.sleep(nanoseconds: 2_500_000_000)
+        coordinator.start(history: history, palette: .default)
+        let cpuSnapshot = coordinator.snapshot(for: .cpu)
+        // Subscribe after the initial refresh so only subsequent
+        // publications are counted.
+        var cpuPublications = 0
+        let subscription = cpuSnapshot.$series.dropFirst().sink { _ in cpuPublications += 1 }
+
+        // Three telemetry updates arrive faster than the presentation
+        // cadence. Each update replaces a pending sample and marks the
+        // metric dirty, but no tick has occurred yet.
+        var timestamps: [Date] = []
+        for offset in 0..<3 {
+            // Keep every timestamp at or below the fixture anchor so the
+            // history range filter, anchored on the query moment, never
+            // excludes a simulated update.
+            let timestamp = anchor.addingTimeInterval(Double(offset) - 3)
+            timestamps.append(timestamp)
+            history.cpuSamples.append(
+                CPUSample(historyWallTime: timestamp, monotonicTime: UInt64(offset),
+                           isAvailable: true, utilization: Double(20 * (offset + 1)))
+            )
+            coordinator.markDirty(.cpu)
+        }
+        XCTAssertEqual(cpuPublications, 0, "Telemetry updates between ticks must not publish snapshots")
+        XCTAssertTrue(
+            cpuSnapshot.series.first?.samples.isEmpty ?? true,
+            "The published snapshot must remain unchanged between ticks"
+        )
+
+        // A single tick coalesces all pending updates into one publication.
+        coordinator.processTick()
+        XCTAssertEqual(cpuPublications, 1, "One tick must publish exactly one coalesced snapshot")
+        XCTAssertEqual(cpuSnapshot.series.count, 1)
+        XCTAssertEqual(cpuSnapshot.series.first?.samples.map(\.timestamp), timestamps)
+        XCTAssertEqual(cpuSnapshot.series.first?.samples.map(\.value), [20, 40, 60])
+
+        withExtendedLifetime((subscription,)) {}
         coordinator.stop()
     }
 
-    func testTelemetryAt2HzDoesNotCauseSnapshotAt2Hz() async throws {
-        let ingestor = HistoryIngestor()
-        let model = CPUModel()
-        ingestor.startSubscribing(
-            cpu: model, memory: MemoryModel(), thermal: ThermalModel(),
-            gpu: GPUModel(), disk: DiskModel(), network: NetworkModel(),
-            temperature: TemperatureModel()
-        )
-        try await Task.sleep(nanoseconds: 2_500_000_000)
+    /// A telemetry update for one metric must not publish any other metric's
+    /// snapshot, either between ticks or at a tick: only the dirty metric is
+    /// rebuilt, and untouched snapshots keep their previously published data.
+    func testUpdatingCpuDoesNotPublishUnrelatedMetricSnapshots() {
+        let history = CadenceFixtureHistory()
+        let anchor = Date()
+        // Seed both CPU and memory history so each snapshot carries distinct
+        // data and an unrelated publication would be detectable.
+        history.cpuSamples = [
+            CPUSample(historyWallTime: anchor.addingTimeInterval(-2), monotonicTime: 1,
+                      isAvailable: true, utilization: 10)
+        ]
+        history.memorySamples = [
+            MemorySample(historyWallTime: anchor.addingTimeInterval(-2), monotonicTime: 1,
+                         isAvailable: true, utilizationPercent: 63,
+                         usedBytes: 63_000, totalBytes: 100_000)
+        ]
         let coordinator = GraphPresentationCoordinator()
-        coordinator.start(history: ingestor, palette: .default)
-        XCTAssertEqual(GraphPresentationCoordinator.Metric.allCases.count, 5)
-        XCTAssertEqual(coordinator.snapshot(for: .cpu).series.count, 1, "CPU snapshot should have a series")
-        let start = Date()
-        var publishCount = 0
-        while Date().timeIntervalSince(start) < 2.0 {
-            model.reading = CPUReading(isAvailable: true, utilization: Double(publishCount % 100))
-            publishCount += 1
-            try await Task.sleep(nanoseconds: 500_000_000)
-        }
+        coordinator.start(history: history, palette: .default)
+        let cpuSnapshot = coordinator.snapshot(for: .cpu)
+        let memorySnapshot = coordinator.snapshot(for: .memory)
+        var cpuPublications = 0
+        var memoryPublications = 0
+        let subscriptions = [
+            cpuSnapshot.$series.dropFirst().sink { _ in cpuPublications += 1 },
+            memorySnapshot.$series.dropFirst().sink { _ in memoryPublications += 1 }
+        ]
+
+        // A CPU telemetry update marks only CPU dirty.
+        history.cpuSamples.append(
+            CPUSample(historyWallTime: anchor.addingTimeInterval(-1), monotonicTime: 2,
+                      isAvailable: true, utilization: 7)
+        )
+        coordinator.markDirty(.cpu)
+        XCTAssertEqual(cpuPublications, 0, "Telemetry updates between ticks must not publish snapshots")
+        XCTAssertEqual(memoryPublications, 0, "Telemetry updates must not publish unrelated snapshots")
+
+        // The tick rebuilds only the dirty CPU snapshot; the memory snapshot
+        // keeps its previously published data.
+        coordinator.processTick()
+        XCTAssertEqual(cpuPublications, 1)
+        XCTAssertEqual(memoryPublications, 0, "A CPU tick must not publish a memory snapshot")
+        XCTAssertEqual(cpuSnapshot.series.first?.samples.map(\.value), [10, 7])
+        XCTAssertEqual(memorySnapshot.series.first?.samples.map(\.value), [63])
+
+        withExtendedLifetime((subscriptions,)) {}
         coordinator.stop()
-        XCTAssertGreaterThan(publishCount, 2, "Should have published telemetry at ~2 Hz")
+    }
+
+    /// Stopping the coordinator clears all snapshots exactly once. Afterward,
+    /// even when further telemetry arrives and a tick is delivered, a stopped
+    /// coordinator must not publish.
+    func testStoppedCoordinatorProducesNoFurtherSnapshotPublications() {
+        let history = CadenceFixtureHistory()
+        let anchor = Date()
+        history.cpuSamples = [
+            CPUSample(historyWallTime: anchor.addingTimeInterval(-1), monotonicTime: 1,
+                      isAvailable: true, utilization: 10)
+        ]
+        let coordinator = GraphPresentationCoordinator()
+        coordinator.start(history: history, palette: .default)
+        let cpuSnapshot = coordinator.snapshot(for: .cpu)
+        var publications = 0
+        let subscription = cpuSnapshot.$series.dropFirst().sink { _ in publications += 1 }
+
+        // Stopping clears all snapshots; that is the final publication.
+        coordinator.stop()
+        XCTAssertEqual(publications, 1, "Stopping must clear the published snapshots exactly once")
+        XCTAssertTrue(cpuSnapshot.series.isEmpty)
+        XCTAssertTrue(coordinator.dirtyFlagsIsEmpty)
+
+        // Further telemetry arrives and a tick is delivered, but a stopped
+        // coordinator must not publish.
+        history.cpuSamples.append(
+            CPUSample(historyWallTime: anchor, monotonicTime: 2,
+                      isAvailable: true, utilization: 99)
+        )
+        coordinator.markDirty(.cpu)
+        coordinator.processTick()
+        XCTAssertEqual(publications, 1, "A stopped coordinator must not publish tick-driven snapshots")
+        XCTAssertTrue(cpuSnapshot.series.isEmpty, "A stopped coordinator must keep snapshots cleared")
+
+        withExtendedLifetime((subscription,)) {}
     }
 }
