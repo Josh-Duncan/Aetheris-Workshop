@@ -21,8 +21,13 @@ struct GPUReading: Sendable {
 /// Uses read-only subprocess access to `ioreg` to inspect the IORegistry.
 /// Discovers the GPU registry service at runtime by matching IOClass = AGXAccelerator*.
 /// Parses `PerformanceStatistics` defensively. Never fabricates values.
+///
+/// The provider holds no mutable state: every `sample()` call is self-contained,
+/// so the type is unconditionally `Sendable` and safe to invoke from the
+/// model's dedicated sampling queue.
+///
 /// **Experimental:** undocumented source, not validated across generations.
-final class GPUProvider {
+final class GPUProvider: Sendable {
 
     private func findPerformanceStatistics() -> [String: Any]? {
         let process = Process()

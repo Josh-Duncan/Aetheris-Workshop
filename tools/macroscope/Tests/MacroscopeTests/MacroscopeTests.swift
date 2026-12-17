@@ -737,6 +737,208 @@ final class GPUModelTests: XCTestCase {
     }
 }
 
+// MARK: - GPUModel concurrency test fixtures
+
+/// Deterministic sampling fixture for GPU concurrency tests.
+///
+/// Records each sampling invocation, including the thread it executed on, and
+/// can hold the sampling queue with a gate to simulate a slow provider. All
+/// mutable state is confined behind `lock`, so the unchecked Sendable
+/// conformance reflects real lock-protected state rather than an unchecked
+/// assumption.
+private final class GPUSamplingFixture: @unchecked Sendable {
+    private let lock = NSLock()
+    private var callCount = 0
+    private var mainThreadCallCount = 0
+    private var gate: DispatchSemaphore?
+
+    /// Installs a gate that blocks subsequent sampling calls until released.
+    func installGate() {
+        lock.lock()
+        gate = DispatchSemaphore(value: 0)
+        lock.unlock()
+    }
+
+    /// Releases and removes the gate, allowing blocked sampling to proceed.
+    func releaseGate() {
+        lock.lock()
+        let pending = gate
+        gate = nil
+        lock.unlock()
+        pending?.signal()
+    }
+
+    /// Records a sampling invocation and returns the fixture's deterministic
+    /// reading. If a gate is installed, the invocation blocks on it first,
+    /// simulating a slow provider.
+    func recordCall() -> GPUReading {
+        lock.lock()
+        callCount += 1
+        if Thread.isMainThread {
+            mainThreadCallCount += 1
+        }
+        let pending = gate
+        lock.unlock()
+        pending?.wait()
+        return GPUReading(isAvailable: true, deviceUtilization: 50.0, rendererUtilization: 40.0, tilerUtilization: 30.0)
+    }
+
+    var recordedCallCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return callCount
+    }
+
+    var recordedMainThreadCallCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return mainThreadCallCount
+    }
+}
+
+/// Lock-protected recorder for publisher events observed by tests.
+private final class GPUPublishRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var eventCount = 0
+    private var mainThreadEventCount = 0
+
+    func record(onMain: Bool) {
+        lock.lock()
+        eventCount += 1
+        if onMain {
+            mainThreadEventCount += 1
+        }
+        lock.unlock()
+    }
+
+    var recordedEventCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return eventCount
+    }
+
+    var recordedMainThreadEventCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return mainThreadEventCount
+    }
+}
+
+// MARK: - GPUModel concurrency tests
+
+/// Concurrency tests for GPUModel sampling: verifies that sampling executes
+/// off the main thread, that completed readings publish on the main thread,
+/// that timer ticks never start overlapping samples, that slow sampling
+/// cannot accumulate a backlog of queued work, and that the GPU-disabled
+/// environment variable still suppresses all sampling.
+@MainActor
+final class GPUModelConcurrencyTests: XCTestCase {
+
+    /// Spins the main runloop until `condition` is met or the deadline
+    /// expires, mirroring the deadline pattern used by the card tests.
+    /// This waits for real timer ticks without arbitrary fixed sleeps.
+    private func spinMainRunloop(until timeout: TimeInterval, _ condition: () -> Bool) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() && Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+    }
+
+    /// Verifies GPU sampling never executes on the main thread: every
+    /// recorded sampler invocation ran on a background thread.
+    func testSamplingDoesNotRunOnMainThread() {
+        let fixture = GPUSamplingFixture()
+        let model = GPUModel(sampler: fixture.recordCall)
+        spinMainRunloop(until: 3.0) { fixture.recordedCallCount >= 2 }
+        XCTAssertGreaterThanOrEqual(fixture.recordedCallCount, 2, "Expected at least two sampling ticks")
+        XCTAssertEqual(fixture.recordedMainThreadCallCount, 0, "GPU sampling must never execute on the main thread")
+        XCTAssertTrue(model.reading.isAvailable, "Published reading should come from the fixture")
+        XCTAssertEqual(model.reading.deviceUtilization, 50.0)
+    }
+
+    /// Verifies completed readings publish on the main thread: every
+    /// observation of the published value ran on the main thread.
+    func testCompletedReadingsPublishOnMainThread() {
+        let fixture = GPUSamplingFixture()
+        let model = GPUModel(sampler: fixture.recordCall)
+        let recorder = GPUPublishRecorder()
+        let subscription = model.$reading.dropFirst().sink { _ in
+            recorder.record(onMain: Thread.isMainThread)
+        }
+        spinMainRunloop(until: 3.0) { recorder.recordedEventCount >= 2 }
+        subscription.cancel()
+        XCTAssertGreaterThanOrEqual(recorder.recordedEventCount, 2, "Expected at least two published readings")
+        XCTAssertEqual(recorder.recordedMainThreadEventCount, recorder.recordedEventCount,
+                       "Every published reading must be observed on the main thread")
+    }
+
+    /// Verifies a second timer tick never starts overlapping sampling: while
+    /// a sample is in flight, additional ticks are skipped and the in-flight
+    /// sample count stays at one.
+    func testSecondTickDoesNotStartOverlappingSampling() {
+        let fixture = GPUSamplingFixture()
+        fixture.installGate()
+        let model = GPUModel(sampler: fixture.recordCall)
+        // Three tick periods elapse while the first sample is blocked on the
+        // gate; ticks two and three must be skipped.
+        spinMainRunloop(until: 1.6) { false }
+        XCTAssertEqual(fixture.recordedCallCount, 1,
+                       "Only the first tick may start a sample; later ticks must skip while a sample is in flight")
+        fixture.releaseGate()
+        spinMainRunloop(until: 1.0) { model.reading.isAvailable }
+        XCTAssertTrue(model.reading.isAvailable, "The in-flight sample must publish after the gate releases")
+        XCTAssertEqual(model.reading.deviceUtilization, 50.0)
+        XCTAssertEqual(fixture.recordedCallCount, 1, "Releasing the gate must not start a new sample by itself")
+    }
+
+    /// Verifies slow sampling cannot accumulate queued work: while a sample
+    /// is blocked, additional ticks are skipped rather than queued, so the
+    /// total started samples stays at one no matter how many ticks elapse.
+    func testSlowSamplingDoesNotAccumulateQueuedWork() {
+        let fixture = GPUSamplingFixture()
+        fixture.installGate()
+        let model = GPUModel(sampler: fixture.recordCall)
+        // Four tick periods elapse while the first sample is blocked; none of
+        // the later ticks may start or queue additional samples.
+        spinMainRunloop(until: 2.2) { false }
+        XCTAssertEqual(fixture.recordedCallCount, 1,
+                       "Slow sampling must not accumulate queued samples; ticks while in flight are skipped")
+        fixture.releaseGate()
+        spinMainRunloop(until: 1.0) { model.reading.isAvailable }
+        XCTAssertTrue(model.reading.isAvailable)
+        XCTAssertEqual(fixture.recordedCallCount, 1)
+    }
+
+    /// Verifies the GPU-disabled environment variable still suppresses all
+    /// sampling: no sampler invocation occurs and the published reading
+    /// remains the initial unavailable state.
+    func testGPUDisabledEnvironmentVariablePreventsSampling() {
+        setenv("MACROSCOPE_GPU_DISABLED", "1", 1)
+        defer { unsetenv("MACROSCOPE_GPU_DISABLED") }
+        let fixture = GPUSamplingFixture()
+        let model = GPUModel(sampler: fixture.recordCall)
+        // One full tick period elapses; no sample may start.
+        spinMainRunloop(until: 0.7) { false }
+        XCTAssertEqual(fixture.recordedCallCount, 0, "MACROSCOPE_GPU_DISABLED=1 must prevent all sampling")
+        XCTAssertFalse(model.reading.isAvailable, "Disabled model must keep the initial unavailable reading")
+    }
+
+    /// Verifies reading and availability semantics are unchanged: the model
+    /// publishes exactly the reading its sampler returned, with no
+    /// transformation, and starts in the unavailable state.
+    func testReadingAndAvailabilitySemanticsUnchanged() {
+        let fixture = GPUSamplingFixture()
+        let model = GPUModel(sampler: fixture.recordCall)
+        XCTAssertFalse(model.reading.isAvailable, "Initial reading must be unavailable before any sample completes")
+        XCTAssertNil(model.reading.deviceUtilization)
+        spinMainRunloop(until: 1.2) { model.reading.isAvailable }
+        XCTAssertTrue(model.reading.isAvailable, "Fixture reading must publish as available")
+        XCTAssertEqual(model.reading.deviceUtilization, 50.0, "Device utilization must pass through unchanged")
+        XCTAssertEqual(model.reading.rendererUtilization, 40.0, "Renderer utilization must pass through unchanged")
+        XCTAssertEqual(model.reading.tilerUtilization, 30.0, "Tiler utilization must pass through unchanged")
+    }
+}
+
 // MARK: - GPU card configuration tests
 
 /// Tests for the GPU card factory and experimental designation.
