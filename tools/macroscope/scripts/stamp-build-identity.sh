@@ -1,12 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-plist="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
 source_file="${SRCROOT}/Sources/Macroscope/ApplicationMetadata.swift"
 sequence_dir="${HOME}/Library/Application Support/Macroscope"
 sequence_db="${sequence_dir}/development-build-sequence.sqlite3"
 
-test -f "$plist" || { echo "error: Missing built Info.plist: $plist" >&2; exit 1; }
 case "${CURRENT_PROJECT_VERSION:-}" in
     ''|*[!0-9]*) echo "error: CURRENT_PROJECT_VERSION must be a nonnegative integer" >&2; exit 1 ;;
 esac
@@ -22,18 +20,32 @@ identity=$(/usr/bin/uuidgen)
 gate=$(/usr/bin/sed -n 's/^[[:space:]]*private static let defaultDevelopmentGate = "\(.*\)"$/\1/p' "$source_file")
 test -n "$gate" || { echo "error: Could not identify the development gate" >&2; exit 1; }
 
-set_string() {
-    if /usr/libexec/PlistBuddy -c "Print :$1" "$plist" >/dev/null 2>&1; then
-        /usr/libexec/PlistBuddy -c "Set :$1 $2" "$plist"
-    else
-        /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$plist"
-    fi
-}
-set_string CFBundleVersion "$number"
-set_string MacroscopeGitRevision "$revision"
-set_string MacroscopeGitBranch "$branch"
-set_string MacroscopeBuildConfiguration "$CONFIGURATION"
-set_string MacroscopeBuildTimestamp "$timestamp"
-set_string MacroscopeBuildIdentity "$identity"
-set_string MacroscopeDevelopmentGate "$gate"
+# Write stamped metadata inside the .app bundle so copying the app
+# preserves its identity. Xcode's ProcessInfoPlist only touches
+# Info.plist, so a sibling file inside Contents/ survives reordering.
+stamped_file="${TARGET_BUILD_DIR}/Macroscope.app/Contents/MacroscopeBuildIdentity.plist"
+mkdir -p "$(dirname "$stamped_file")"
+cat > "$stamped_file" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleVersion</key>
+    <string>${number}</string>
+    <key>MacroscopeGitRevision</key>
+    <string>${revision}</string>
+    <key>MacroscopeGitBranch</key>
+    <string>${branch}</string>
+    <key>MacroscopeBuildConfiguration</key>
+    <string>${CONFIGURATION}</string>
+    <key>MacroscopeBuildTimestamp</key>
+    <string>${timestamp}</string>
+    <key>MacroscopeBuildIdentity</key>
+    <string>${identity}</string>
+    <key>MacroscopeDevelopmentGate</key>
+    <string>${gate}</string>
+</dict>
+</plist>
+PLIST
+
 echo "Macroscope build $number ($identity), $revision $branch $CONFIGURATION $timestamp"

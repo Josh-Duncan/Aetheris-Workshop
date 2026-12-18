@@ -1431,6 +1431,193 @@ final class DiskModelTests: XCTestCase {
     }
 }
 
+// MARK: - DiskModel concurrency test fixtures
+
+/// Deterministic sampling fixture for disk concurrency tests.
+///
+/// Records each sampling invocation, including the thread it executed on, and
+/// can hold the sampling queue with a gate to simulate a slow provider. All
+/// mutable state is confined behind `lock`, so the unchecked Sendable
+/// conformance reflects real lock-protected state rather than an unchecked
+/// assumption.
+private final class DiskSamplingFixture: @unchecked Sendable {
+    private let lock = NSLock()
+    private var callCount = 0
+    private var mainThreadCallCount = 0
+    private var gate: DispatchSemaphore?
+
+    /// Installs a gate that blocks subsequent sampling calls until released.
+    func installGate() {
+        lock.lock()
+        gate = DispatchSemaphore(value: 0)
+        lock.unlock()
+    }
+
+    /// Releases and removes the gate, allowing blocked sampling to proceed.
+    func releaseGate() {
+        lock.lock()
+        let pending = gate
+        gate = nil
+        lock.unlock()
+        pending?.signal()
+    }
+
+    /// Records a sampling invocation and returns the fixture's deterministic
+    /// reading. If a gate is installed, the invocation blocks on it first,
+    /// simulating a slow provider.
+    func recordCall() -> DiskReading {
+        lock.lock()
+        callCount += 1
+        if Thread.isMainThread {
+            mainThreadCallCount += 1
+        }
+        let pending = gate
+        lock.unlock()
+        pending?.wait()
+        return DiskReading(isAvailable: true, readBytesPerSecond: 50.0, writeBytesPerSecond: 30.0, devices: nil)
+    }
+
+    var recordedCallCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return callCount
+    }
+
+    var recordedMainThreadCallCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return mainThreadCallCount
+    }
+}
+
+/// Lock-protected recorder for publisher events observed by tests.
+private final class DiskPublishRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var eventCount = 0
+    private var mainThreadEventCount = 0
+
+    func record(onMain: Bool) {
+        lock.lock()
+        eventCount += 1
+        if onMain {
+            mainThreadEventCount += 1
+        }
+        lock.unlock()
+    }
+
+    var recordedEventCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return eventCount
+    }
+
+    var recordedMainThreadEventCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return mainThreadEventCount
+    }
+}
+
+// MARK: - DiskModel concurrency tests
+
+/// Concurrency tests for DiskModel sampling: verifies that sampling executes
+/// off the main thread, that completed readings publish on the main thread,
+/// that timer ticks never start overlapping samples, that slow sampling
+/// cannot accumulate a backlog of queued work, and that published readings
+/// pass through unchanged.
+@MainActor
+final class DiskModelConcurrencyTests: XCTestCase {
+
+    /// Spins the main runloop until `condition` is met or the deadline
+    /// expires, mirroring the deadline pattern used by the card tests.
+    /// This waits for real timer ticks without arbitrary fixed sleeps.
+    private func spinMainRunloop(until timeout: TimeInterval, _ condition: () -> Bool) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() && Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+    }
+
+    /// Verifies disk sampling never executes on the main thread: every
+    /// recorded sampler invocation ran on a background thread.
+    func testSamplingDoesNotRunOnMainThread() {
+        let fixture = DiskSamplingFixture()
+        let model = DiskModel(sampler: fixture.recordCall)
+        spinMainRunloop(until: 3.0) { fixture.recordedCallCount >= 2 }
+        XCTAssertGreaterThanOrEqual(fixture.recordedCallCount, 2, "Expected at least two sampling ticks")
+        XCTAssertEqual(fixture.recordedMainThreadCallCount, 0, "Disk sampling must never execute on the main thread")
+        XCTAssertTrue(model.reading.isAvailable, "Published reading should come from the fixture")
+        XCTAssertEqual(model.reading.readBytesPerSecond, 50.0)
+    }
+
+    /// Verifies completed readings publish on the main thread: every
+    /// observation of the published value ran on the main thread.
+    func testCompletedReadingsPublishOnMainThread() {
+        let fixture = DiskSamplingFixture()
+        let model = DiskModel(sampler: fixture.recordCall)
+        let recorder = DiskPublishRecorder()
+        let subscription = model.$reading.dropFirst().sink { _ in
+            recorder.record(onMain: Thread.isMainThread)
+        }
+        spinMainRunloop(until: 3.0) { recorder.recordedEventCount >= 2 }
+        subscription.cancel()
+        XCTAssertGreaterThanOrEqual(recorder.recordedEventCount, 2, "Expected at least two published readings")
+        XCTAssertEqual(recorder.recordedMainThreadEventCount, recorder.recordedEventCount,
+                       "Every published reading must be observed on the main thread")
+    }
+
+    /// Verifies a second timer tick never starts overlapping sampling: while
+    /// a sample is in flight, additional ticks are skipped and the in-flight
+    /// sample count stays at one.
+    func testSecondTickDoesNotStartOverlappingSampling() {
+        let fixture = DiskSamplingFixture()
+        fixture.installGate()
+        let model = DiskModel(sampler: fixture.recordCall)
+        // Three tick periods elapse while the first sample is blocked on the
+        // gate; ticks two and three must be skipped.
+        spinMainRunloop(until: 3.2) { false }
+        XCTAssertEqual(fixture.recordedCallCount, 1,
+                       "Only the first tick may start a sample; later ticks must skip while a sample is in flight")
+        fixture.releaseGate()
+        spinMainRunloop(until: 2.0) { model.reading.isAvailable }
+        XCTAssertTrue(model.reading.isAvailable, "The in-flight sample must publish after the gate releases")
+        XCTAssertEqual(model.reading.readBytesPerSecond, 50.0)
+        XCTAssertEqual(fixture.recordedCallCount, 1, "Releasing the gate must not start a new sample by itself")
+    }
+
+    /// Verifies slow sampling cannot accumulate queued work: while a sample
+    /// is blocked, additional ticks are skipped rather than queued, so the
+    /// total started samples stays at one no matter how many ticks elapse.
+    func testSlowSamplingDoesNotAccumulateQueuedWork() {
+        let fixture = DiskSamplingFixture()
+        fixture.installGate()
+        let model = DiskModel(sampler: fixture.recordCall)
+        // Four tick periods elapse while the first sample is blocked; none of
+        // the later ticks may start or queue additional samples.
+        spinMainRunloop(until: 4.2) { false }
+        XCTAssertEqual(fixture.recordedCallCount, 1,
+                       "Slow sampling must not accumulate queued samples; ticks while in flight are skipped")
+        fixture.releaseGate()
+        spinMainRunloop(until: 2.0) { model.reading.isAvailable }
+        XCTAssertTrue(model.reading.isAvailable)
+        XCTAssertEqual(fixture.recordedCallCount, 1)
+    }
+
+    /// Verifies reading and availability semantics are unchanged: the model
+    /// publishes exactly the reading its sampler returned, with no
+    /// transformation, and starts in the unavailable state.
+    func testReadingAndAvailabilitySemanticsUnchanged() {
+        let fixture = DiskSamplingFixture()
+        let model = DiskModel(sampler: fixture.recordCall)
+        XCTAssertFalse(model.reading.isAvailable, "Initial reading must be unavailable before any sample completes")
+        XCTAssertNil(model.reading.readBytesPerSecond)
+        spinMainRunloop(until: 2.0) { model.reading.isAvailable }
+        XCTAssertTrue(model.reading.isAvailable, "Fixture reading must publish as available")
+        XCTAssertEqual(model.reading.readBytesPerSecond, 50.0, "Read rate must pass through unchanged")
+        XCTAssertEqual(model.reading.writeBytesPerSecond, 30.0, "Write rate must pass through unchanged")
+    }
+}
+
 // MARK: - Disk card configuration tests
 
 @MainActor

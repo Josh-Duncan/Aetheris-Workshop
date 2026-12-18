@@ -31,7 +31,12 @@ struct DiskReading: Sendable {
 
 /// Reads cumulative block-driver I/O counters via read-only /usr/sbin/ioreg.
 /// Includes drivers with nonzero counters, without distinguishing physical and virtual media.
-final class DiskProvider {
+///
+/// The provider's counter-delta state is accessed exclusively from the owning
+/// model's dedicated serial sampling queue, so the unchecked Sendable
+/// conformance reflects real confinement to that queue rather than an
+/// unchecked assumption.
+final class DiskProvider: @unchecked Sendable {
     private var previousSnapshot: [DiskDeviceStats]?
     private var previousMonotonicTime: UInt64?
 

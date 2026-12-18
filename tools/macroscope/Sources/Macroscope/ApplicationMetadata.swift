@@ -55,12 +55,42 @@ struct ApplicationMetadata {
         macroscopeBundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
     }
 
+    // MARK: - Build identity resolution
+
+    /// Resolves build-identity metadata, preferring the stamped identity
+    /// file embedded inside the app bundle over the bundle Info.plist.
+    ///
+    /// The stamp-build-identity script writes this file unconditionally
+    /// into Macroscope.app/Contents/ during every build. In incremental
+    /// builds Xcode may re-run ProcessInfoPlist after the stamp phase and
+    /// overwrite Info.plist; the sibling stamped file survives that
+    /// reordering because ProcessInfoPlist only touches Info.plist.
+    private static var buildIdentityDictionary: [String: Any]? {
+        // Primary: read the stamped identity file embedded inside the bundle.
+        let bundleURL = URL(fileURLWithPath: macroscopeBundle.bundlePath)
+        let stampedURL = bundleURL
+            .appendingPathComponent("Contents")
+            .appendingPathComponent("MacroscopeBuildIdentity.plist")
+        if let data = try? Data(contentsOf: stampedURL),
+           let dict = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] {
+            return dict
+        }
+        // Fallback: metadata is already in the bundle Info.plist.
+        if let info = macroscopeBundle.infoDictionary,
+           info["MacroscopeBuildIdentity"] != nil {
+            return info
+        }
+        return nil
+    }
+
     // MARK: - Build number
 
-    /// The current build number, read from the bundle.
+    /// The current build number, read from the bundle or stamped identity file.
     /// Must increase for each new distributable build.
     static var buildNumber: String {
-        macroscopeBundle.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+        buildIdentityDictionary?["CFBundleVersion"] as? String
+            ?? macroscopeBundle.infoDictionary?["CFBundleVersion"] as? String
+            ?? "0"
     }
 
     // MARK: - Development gate
@@ -69,27 +99,39 @@ struct ApplicationMetadata {
     /// Updated when a new gate is human-accepted.
     private static let defaultDevelopmentGate = "Gate 7C"
     static var developmentGate: String {
-        macroscopeBundle.infoDictionary?["MacroscopeDevelopmentGate"] as? String ?? defaultDevelopmentGate
+        buildIdentityDictionary?["MacroscopeDevelopmentGate"] as? String
+            ?? macroscopeBundle.infoDictionary?["MacroscopeDevelopmentGate"] as? String
+            ?? defaultDevelopmentGate
     }
 
     static var gitRevision: String {
-        macroscopeBundle.infoDictionary?["MacroscopeGitRevision"] as? String ?? "unknown"
+        buildIdentityDictionary?["MacroscopeGitRevision"] as? String
+            ?? macroscopeBundle.infoDictionary?["MacroscopeGitRevision"] as? String
+            ?? "unknown"
     }
 
     static var gitBranch: String {
-        macroscopeBundle.infoDictionary?["MacroscopeGitBranch"] as? String ?? "unknown"
+        buildIdentityDictionary?["MacroscopeGitBranch"] as? String
+            ?? macroscopeBundle.infoDictionary?["MacroscopeGitBranch"] as? String
+            ?? "unknown"
     }
 
     static var buildConfiguration: String {
-        macroscopeBundle.infoDictionary?["MacroscopeBuildConfiguration"] as? String ?? "unknown"
+        buildIdentityDictionary?["MacroscopeBuildConfiguration"] as? String
+            ?? macroscopeBundle.infoDictionary?["MacroscopeBuildConfiguration"] as? String
+            ?? "unknown"
     }
 
     static var buildTimestamp: String {
-        macroscopeBundle.infoDictionary?["MacroscopeBuildTimestamp"] as? String ?? "unknown"
+        buildIdentityDictionary?["MacroscopeBuildTimestamp"] as? String
+            ?? macroscopeBundle.infoDictionary?["MacroscopeBuildTimestamp"] as? String
+            ?? "unknown"
     }
 
     static var buildIdentity: String {
-        macroscopeBundle.infoDictionary?["MacroscopeBuildIdentity"] as? String ?? "unknown"
+        buildIdentityDictionary?["MacroscopeBuildIdentity"] as? String
+            ?? macroscopeBundle.infoDictionary?["MacroscopeBuildIdentity"] as? String
+            ?? "unknown"
     }
 
     // MARK: - Release classification
