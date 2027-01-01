@@ -37,14 +37,14 @@
       "limitations": "Accessibility permission was previously denied; these are initial-size captures, not interactive resizing. Scrolling, selection retention and history continuity across an actual resize remain unverified in the GUI. Human acceptance of the new dashboard and Gate 7B/7C remains pending."
     },
     "metricColorRefinement": {
-      "state": "proposed_pending_human_visual_acceptance",
+      "state": "revision_5_lightened_palette_human_accepted_committed_1b05a9a",
       "palette": "CPU #99C6CB; Memory #A1B4D7; GPU #D8A5B9; Disk #C2B0D4; Network #AEB5D3. Read/Receive is #99C6CB and Write/Transmit is #B6A8CB. GPU Tiler is #B6A8CB independently of Network identity. Thermal status colors are unchanged.",
       "previousPalette": "The previous approved Disk #38BDF8 and Network #A78BFA identity defaults are preserved as historical design evidence in design.md.",
       "tests": "swift test --filter 'DashboardPaletteTests|ThermalProviderTests|ThermalGraph|GraphColorPaletteTests|ResponsiveCardTests': 38 passed; after adding one assertion, swift test --filter DashboardPaletteTests: 3 passed.",
       "build": "Native arm64 Release, version 0.1.0 build 1, Gate 7C. xcodebuild -project Macroscope.xcodeproj -scheme Macroscope -configuration Release -arch arm64 -derivedDataPath /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-color-refinement-build build",
       "bundle": "/Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-color-refinement-build/Build/Products/Release/Macroscope.app",
       "executable": "/Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-color-refinement-build/Build/Products/Release/Macroscope.app/Contents/MacOS/Macroscope",
-      "visual": "Exact running build captured at 1200 x 1150 pt. CPU cyan versus Disk blue and Memory violet versus Network pink are distinguishable; GPU periwinkle is distinct. Disk blue text is darker and borders are subtle because the existing border opacity is unchanged. Read/Receive cyan and Write/Transmit purple match; fourteen PMU values and Thermal show green Nominal, consistent with independent ProcessInfo state 0. Other thermal states were exercised by tests, not visually observed.",
+      "visual": "The Revision 5 lightened palette was human-accepted in the 2027-01-01 review of build 81. The lightened teal, periwinkle, rose, lavender and blue-gray identity hues remain distinguishable from one another at unchanged border opacity, and the Read/Receive and Write/Transmit/Tiler identity colors match the metric hues. Fourteen PMU values and Thermal show green Nominal, consistent with independent ProcessInfo state 0. Other thermal states were exercised by tests, not visually observed.",
       "runtime": "PID 24448 survived four ps samples from 11:29:06 to 11:29:36 PST: CPU 10.4-19.7%, RSS 131056-182064 KB. RSS grew during this short observation; long-term stability and cause remain unestablished.",
       "limitations": "Screenshot evidence is one instant on the current display; border and text contrast need Josh's visual acceptance. No interactive resize or other thermal-state transition was observed."
     },
