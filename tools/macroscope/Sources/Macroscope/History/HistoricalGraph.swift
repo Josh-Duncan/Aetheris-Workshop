@@ -310,7 +310,6 @@ struct HistoricalGraph: View {
                 .chartLegend(.hidden)
                 .frame(height: height)
                 .padding(.horizontal, 4)
-                .padding(.leading, presentationMode == .minimal ? 0 : 48)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Historical graph")
                 .accessibilityValue(series.map { item in
@@ -543,11 +542,35 @@ final class GraphModeStore: ObservableObject {
     }
 }
 
-/// A graph view with a per-tile rendering-mode toggle.
+/// A small button that toggles a tile's rendering mode and shows the current mode.
 ///
-/// Wraps `HistoricalGraph` and adds a small button that cycles between
-/// averaged and high-resolution rendering. Selections belong to the dashboard,
-/// rather than the transient graph view.
+/// Selections belong to the dashboard (GraphModeStore) rather than the
+/// transient graph view, so the choice survives card reflow and re-creation.
+struct GraphModeToggle: View {
+    let tileId: String
+
+    @EnvironmentObject private var modes: GraphModeStore
+
+    var body: some View {
+        Button(action: {
+            modes.toggle(for: tileId)
+        }) {
+            Text(modes.mode(for: tileId) == .averaged ? "Avg" : "HiRes")
+                .font(.system(size: 9, weight: .regular, design: .monospaced))
+                .foregroundColor(.secondary)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 1)
+                .background(Color.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 3))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// A graph view that renders a per-tile rendering mode.
+///
+/// Wraps `HistoricalGraph`; the Avg/HiRes selection lives in the card header
+/// (GraphModeToggle) so the graph itself owns no controls. Selections belong
+/// to the dashboard, rather than the transient graph view.
 struct GraphToggleableGraph: View {
     let series: [GraphSeries]
     let timeRange: TimeRange
@@ -556,27 +579,11 @@ struct GraphToggleableGraph: View {
 
     @EnvironmentObject private var modes: GraphModeStore
     var body: some View {
-        VStack(spacing: 2) {
-            HistoricalGraph(
-                series: series,
-                timeRange: timeRange,
-                height: height,
-                renderingMode: modes.mode(for: tileId)
-            )
-            HStack {
-                Spacer()
-                Button(action: {
-                    modes.toggle(for: tileId)
-                }) {
-                    Text(modes.mode(for: tileId) == .averaged ? "Avg" : "HiRes")
-                        .font(.system(size: 9, weight: .regular, design: .monospaced))
-                        .foregroundColor(.secondary)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 1)
-                        .background(Color.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 3))
-                }
-                .buttonStyle(.plain)
-            }
-        }
+        HistoricalGraph(
+            series: series,
+            timeRange: timeRange,
+            height: height,
+            renderingMode: modes.mode(for: tileId)
+        )
     }
 }

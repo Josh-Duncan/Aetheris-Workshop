@@ -138,13 +138,13 @@
     "thermalHistory": "existing average solid/hottest dashed series use historical Apple-state-derived colors; target temperature-threshold coloring is not implemented and Canvas renderer remains untouched",
     "identityPalette": {
       "currentlyImplemented": {
-        "CPU": "#22D3EE",
-        "Memory": "#C084FC",
-        "GPU": "#818CF8",
-        "Disk": "#2563EB",
-        "Network": "#EC4899",
-        "Disk Read / Network Receive": "#22D3EE",
-        "Disk Write / Network Transmit": "#A78BFA"
+        "CPU": "#99C6CB",
+        "Memory": "#A1B4D7",
+        "GPU": "#D8A5B9",
+        "Disk": "#C2B0D4",
+        "Network": "#AEB5D3",
+        "Disk Read / Network Receive": "#99C6CB",
+        "Disk Write / Network Transmit": "#B6A8CB"
       },
       "latestUserProposalNotImplemented": {
         "CPU": "#22D3EE",

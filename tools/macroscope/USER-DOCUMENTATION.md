@@ -60,7 +60,7 @@ Choose **Macroscope > About Macroscope** from the menu to see the application na
 
 **Card title:** CPU  
 **Unit:** %  
-**Accent color:** Cyan
+**Accent color:** Teal
 
 Shows the aggregate host CPU utilization as a percentage. This is the percentage of total CPU time across all logical processors that was non-idle during the sampling interval.
 
@@ -85,7 +85,7 @@ When available, a graph below the value shows CPU utilization over the last five
 
 **Card title:** Memory  
 **Unit:** %  
-**Accent color:** Purple
+**Accent color:** Blue
 
 Shows physical memory utilization as a percentage, with used and total memory displayed as a secondary detail in decimal gigabytes (GB, where 1 GB = 10⁹ bytes).
 
@@ -184,7 +184,7 @@ The following sensor types are intentionally excluded:
 
 **Card title:** GPU — Experimental  
 **Unit:** %  
-**Accent color:** Orange
+**Accent color:** Pink
 
 Shows GPU utilization readings from an undocumented macOS interface. The "Experimental" label in the title indicates that these values are discovery evidence, not authoritative measurements.
 
@@ -226,7 +226,7 @@ When available, the graph shows three toggleable series: Device, Renderer, and T
 
 **Card title:** Disk I/O  
 **Unit:** (none — auto-scaled)  
-**Accent color:** Orange
+**Accent color:** Purple
 
 Shows host-wide physical disk I/O throughput as a total (Read + Write), with separate Read and Write rates shown as secondary detail.
 

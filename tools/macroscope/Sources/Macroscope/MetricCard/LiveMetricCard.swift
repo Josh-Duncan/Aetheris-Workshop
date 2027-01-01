@@ -2,17 +2,17 @@ import SwiftUI
 
 /// Non-thermal colors can be overridden together through the view environment.
 struct MetricPalette {
-    var cpu = Color(red: 34 / 255, green: 211 / 255, blue: 238 / 255)
-    var memory = Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255)
-    var gpu = Color(red: 236 / 255, green: 72 / 255, blue: 153 / 255)
-    var disk = Color(red: 192 / 255, green: 132 / 255, blue: 252 / 255)
-    var network = Color(red: 129 / 255, green: 140 / 255, blue: 248 / 255)
+    var cpu = Color(red: 153 / 255, green: 198 / 255, blue: 203 / 255)
+    var memory = Color(red: 161 / 255, green: 180 / 255, blue: 215 / 255)
+    var gpu = Color(red: 216 / 255, green: 165 / 255, blue: 185 / 255)
+    var disk = Color(red: 194 / 255, green: 176 / 255, blue: 212 / 255)
+    var network = Color(red: 174 / 255, green: 181 / 255, blue: 211 / 255)
     var cpuGraph: Color { cpu }
     var memoryGraph: Color { memory }
     var gpuGraph: Color { gpu }
-    var incoming = Color(red: 34 / 255, green: 211 / 255, blue: 238 / 255)
-    var outgoing = Color(red: 167 / 255, green: 139 / 255, blue: 250 / 255)
-    var gpuTiler = Color(red: 167 / 255, green: 139 / 255, blue: 250 / 255)
+    var incoming = Color(red: 153 / 255, green: 198 / 255, blue: 203 / 255)
+    var outgoing = Color(red: 182 / 255, green: 168 / 255, blue: 203 / 255)
+    var gpuTiler = Color(red: 182 / 255, green: 168 / 255, blue: 203 / 255)
 
     static let `default` = MetricPalette()
 }
@@ -112,6 +112,9 @@ struct LiveMetricCardConfiguration {
     let secondaryDetail: String?
     let secondaryDetails: [MetricSecondaryDetail]
     let futureContent: (() -> AnyView)?
+    /// Identifies the tile whose Avg/HiRes rendering mode the header control
+    /// toggles. Nil when the card has no graph (no mode control to show).
+    let graphTileId: String?
 
 
 
@@ -124,7 +127,8 @@ struct LiveMetricCardConfiguration {
         state: MetricState = .active,
         secondaryDetail: String? = nil,
         secondaryDetails: [MetricSecondaryDetail] = [],
-        futureContent: (() -> AnyView)? = nil
+        futureContent: (() -> AnyView)? = nil,
+        graphTileId: String? = nil
     ) {
         self.title = title
         self.value = value
@@ -135,6 +139,7 @@ struct LiveMetricCardConfiguration {
         self.secondaryDetail = secondaryDetail ?? (secondaryDetails.isEmpty ? nil : secondaryDetails.map(\.text).joined(separator: "\n"))
         self.secondaryDetails = secondaryDetails
         self.futureContent = futureContent
+        self.graphTileId = graphTileId
     }
 }
 
@@ -156,30 +161,37 @@ struct LiveMetricCard: View {
     var body: some View {
         VStack(spacing: 4) {
             titleView
-            Spacer(minLength: 6)
             valueRow
-            Spacer(minLength: 4)
+                .padding(.top, 10)
             if !config.secondaryDetails.isEmpty {
-                ForEach(Array(config.secondaryDetails.enumerated()), id: \.offset) { _, detail in
-                    Text(detail.text)
-                        .font(.system(size: 10, weight: .regular, design: .monospaced))
-                        .foregroundColor(detail.color)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .multilineTextAlignment(.center)
+                VStack(spacing: 4) {
+                    ForEach(Array(config.secondaryDetails.enumerated()), id: \.offset) { _, detail in
+                        Text(detail.text)
+                            .font(.system(size: 10, weight: .regular, design: .monospaced))
+                            .foregroundColor(detail.color)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .multilineTextAlignment(.center)
+                    }
                 }
+                .padding(.top, 8)
             } else if let detail = config.secondaryDetail {
                 Text(detail)
                     .font(.system(size: 10, weight: .regular, design: .monospaced))
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
+                    .padding(.top, 8)
             }
             if MetricCardLayout.presentation(width: cardWidth) != .minimal,
                let content = config.futureContent {
-                Spacer(minLength: 6)
                 content()
                     .environment(\.cardPresentation, MetricCardLayout.presentation(width: cardWidth))
+                    .padding(.top, 10)
             }
+            // Section spacing above is fixed, so any extra row height is
+            // absorbed here at the bottom. Every card therefore shows the
+            // title, value, detail, and graph at identical offsets.
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, MetricCardLayout.horizontalPadding)
         .padding(.vertical, 12)
@@ -197,11 +209,16 @@ struct LiveMetricCard: View {
     }
 
     private var titleView: some View {
-        Text(config.title)
-            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-            .foregroundColor(.secondary)
-            .tracking(0.08)
-            .frame(maxWidth: .infinity, alignment: .center)
+        HStack(spacing: 4) {
+            Text(config.title)
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .foregroundColor(.secondary)
+                .tracking(0.08)
+            Spacer(minLength: 4)
+            if let tileId = config.graphTileId {
+                GraphModeToggle(tileId: tileId)
+            }
+        }
     }
 
     private var valueRow: some View {
@@ -310,7 +327,8 @@ extension LiveMetricCard {
                 borderColor: PerformanceThresholds.default.utilization(reading.utilization, capacity: 100, available: isAvailable).color,
                 state: isAvailable ? .active : .unavailable,
                 secondaryDetail: "aggregate host",
-                futureContent: futureContent
+                futureContent: futureContent,
+                graphTileId: "cpu"
             )
         )
     }
@@ -380,7 +398,8 @@ extension LiveMetricCard {
                 ).color,
                 state: isAvailable ? .active : .unavailable,
                 secondaryDetail: secondaryDetail,
-                futureContent: futureContent
+                futureContent: futureContent,
+                graphTileId: "memory"
             )
         )
     }
@@ -426,7 +445,8 @@ extension LiveMetricCard {
                 accentColor: accentColor,
                 borderColor: accentColor,
                 state: isAvailable ? .active : .unavailable,
-                futureContent: futureContent
+                futureContent: futureContent,
+                graphTileId: "thermal"
             )
         )
     }
@@ -501,7 +521,8 @@ extension LiveMetricCard {
                 borderColor: status.color,
                 state: status == .unknown ? .unavailable : .active,
                 secondaryDetail: secondaryDetail,
-                futureContent: futureContent
+                futureContent: futureContent,
+                graphTileId: "gpu"
             )
         )
     }
@@ -606,7 +627,8 @@ extension LiveMetricCard {
                 accentColor: palette.disk,
                 state: isAvailable ? .active : .unavailable,
                 secondaryDetails: secondaryDetails,
-                futureContent: futureContent
+                futureContent: futureContent,
+                graphTileId: "disk"
             )
         )
     }
@@ -704,7 +726,8 @@ extension LiveMetricCard {
                 borderColor: reading.status.color,
                 state: isAvailable ? .active : .unavailable,
                 secondaryDetails: secondaryDetails,
-                futureContent: futureContent
+                futureContent: futureContent,
+                graphTileId: "network"
             )
         )
     }

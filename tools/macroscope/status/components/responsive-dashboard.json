@@ -38,7 +38,7 @@
     },
     "metricColorRefinement": {
       "state": "proposed_pending_human_visual_acceptance",
-      "palette": "CPU #22D3EE; Memory #C084FC; GPU #818CF8; Disk #2563EB; Network #EC4899. Read/Receive remain #22D3EE and Write/Transmit remain #A78BFA. GPU Tiler retains its previous #A78BFA independently of Network identity. Thermal status colors are unchanged.",
+      "palette": "CPU #99C6CB; Memory #A1B4D7; GPU #D8A5B9; Disk #C2B0D4; Network #AEB5D3. Read/Receive is #99C6CB and Write/Transmit is #B6A8CB. GPU Tiler is #B6A8CB independently of Network identity. Thermal status colors are unchanged.",
       "previousPalette": "The previous approved Disk #38BDF8 and Network #A78BFA identity defaults are preserved as historical design evidence in design.md.",
       "tests": "swift test --filter 'DashboardPaletteTests|ThermalProviderTests|ThermalGraph|GraphColorPaletteTests|ResponsiveCardTests': 38 passed; after adding one assertion, swift test --filter DashboardPaletteTests: 3 passed.",
       "build": "Native arm64 Release, version 0.1.0 build 1, Gate 7C. xcodebuild -project Macroscope.xcodeproj -scheme Macroscope -configuration Release -arch arm64 -derivedDataPath /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/macroscope-color-refinement-build build",

@@ -197,7 +197,7 @@ final class PerformanceStatusTests: XCTestCase {
                                      rendererUtilization: 100, tilerUtilization: 0)
             let card = LiveMetricCard.gpu(model, history: history, readingOverride: reading)
             XCTAssertEqual(card.config.borderColor, expected)
-            XCTAssertEqual(card.config.accentColor, Color(red: 236 / 255, green: 72 / 255, blue: 153 / 255))
+            XCTAssertEqual(card.config.accentColor, Color(red: 216 / 255, green: 165 / 255, blue: 185 / 255))
             XCTAssertEqual(card.config.state, .active)
         }
         let deviceOnly = GPUReading(isAvailable: true, deviceUtilization: 85,

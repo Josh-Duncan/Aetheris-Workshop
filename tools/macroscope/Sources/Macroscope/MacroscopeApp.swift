@@ -60,12 +60,6 @@ struct ContentView: View {
         GeometryReader { geo in
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 20) {
-                    // Application title — small, non-intrusive.
-                    Text("Macroscope")
-                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                        .foregroundColor(.secondary)
-                        .tracking(0.1)
-
                     #if DEBUG
                     if simulationEnabled {
                         HStack {
@@ -99,8 +93,10 @@ struct ContentView: View {
 
                     Spacer(minLength: 16)
                 }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Macroscope")
                 .padding(.horizontal, DashboardLayout.horizontalPadding)
-                .padding(.top, 28)
+                .padding(.top, 12)
                 .padding(.bottom, 20)
             }
             .scrollContentBackground(.hidden)

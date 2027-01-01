@@ -102,17 +102,17 @@ final class DashboardPaletteTests: XCTestCase {
         func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
             Color(red: red / 255, green: green / 255, blue: blue / 255)
         }
-        XCTAssertEqual(palette.cpu, rgb(34, 211, 238))
-        XCTAssertEqual(palette.memory, rgb(37, 99, 235))
-        XCTAssertEqual(palette.gpu, rgb(236, 72, 153))
-        XCTAssertEqual(palette.disk, rgb(192, 132, 252))
-        XCTAssertEqual(palette.network, rgb(129, 140, 248))
+        XCTAssertEqual(palette.cpu, rgb(153, 198, 203))
+        XCTAssertEqual(palette.memory, rgb(161, 180, 215))
+        XCTAssertEqual(palette.gpu, rgb(216, 165, 185))
+        XCTAssertEqual(palette.disk, rgb(194, 176, 212))
+        XCTAssertEqual(palette.network, rgb(174, 181, 211))
         XCTAssertEqual(palette.cpuGraph, palette.cpu)
         XCTAssertEqual(palette.memoryGraph, palette.memory)
         XCTAssertEqual(palette.gpuGraph, palette.gpu)
-        XCTAssertEqual(palette.incoming, rgb(34, 211, 238))
-        XCTAssertEqual(palette.outgoing, rgb(167, 139, 250))
-        XCTAssertEqual(palette.gpuTiler, rgb(167, 139, 250))
+        XCTAssertEqual(palette.incoming, rgb(153, 198, 203))
+        XCTAssertEqual(palette.outgoing, rgb(182, 168, 203))
+        XCTAssertEqual(palette.gpuTiler, rgb(182, 168, 203))
     }
 
     func testPaletteOverridesReachCardsAndBothDirectionalDetails() {
