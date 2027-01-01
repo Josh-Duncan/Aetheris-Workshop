@@ -61,15 +61,17 @@ struct ApplicationMetadata {
     /// file embedded inside the app bundle over the bundle Info.plist.
     ///
     /// The stamp-build-identity script writes this file unconditionally
-    /// into Macroscope.app/Contents/ during every build. In incremental
-    /// builds Xcode may re-run ProcessInfoPlist after the stamp phase and
-    /// overwrite Info.plist; the sibling stamped file survives that
-    /// reordering because ProcessInfoPlist only touches Info.plist.
+    /// into Macroscope.app/Contents/Resources/ during every build. In
+    /// incremental builds Xcode may re-run ProcessInfoPlist after the stamp
+    /// phase and overwrite Info.plist; the stamped file under Resources/
+    /// survives that reordering because ProcessInfoPlist only touches
+    /// Info.plist.
     private static var buildIdentityDictionary: [String: Any]? {
         // Primary: read the stamped identity file embedded inside the bundle.
         let bundleURL = URL(fileURLWithPath: macroscopeBundle.bundlePath)
         let stampedURL = bundleURL
             .appendingPathComponent("Contents")
+            .appendingPathComponent("Resources")
             .appendingPathComponent("MacroscopeBuildIdentity.plist")
         if let data = try? Data(contentsOf: stampedURL),
            let dict = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] {

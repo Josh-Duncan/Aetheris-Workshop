@@ -26,6 +26,30 @@ XCODE_PROJECT="${PROJECT_ROOT}/Macroscope.xcodeproj"
 BUILD_DIR="/tmp/macroscope-xcode-build"
 APP_BUNDLE="${BUILD_DIR}/Build/Products/Debug/Macroscope.app"
 
+# Read a single value from a plist. PlistBuddy reports a missing key or a
+# missing plist through a non-zero exit; treat any failure as an empty value
+# so the caller can reject it explicitly.
+plist_value() {
+    local plist="$1" key="$2" value
+    if ! value=$(/usr/libexec/PlistBuddy -c "Print :${key}" "${plist}" 2>/dev/null); then
+        value=""
+    fi
+    printf '%s' "${value}"
+}
+
+# Unique staging directory for this invocation. STAGING_ROOT only ever holds a
+# directory mktemp created for this process, and the EXIT trap guarantees it is
+# removed on every exit path, including failures.
+STAGING_ROOT=""
+cleanup_staging() {
+    if [ -n "${STAGING_ROOT}" ] && [ -d "${STAGING_ROOT}" ]; then
+        rm -rf "${STAGING_ROOT}"
+    fi
+}
+trap cleanup_staging EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 # Read version metadata from the Xcode project build settings.
 read_project_metadata() {
     XCODE_OUTPUT=$(xcodebuild build \
@@ -68,12 +92,55 @@ validate_bundle() {
         fi
     fi
 
-    # Check bundle metadata.
-    local version build_id deploy_target gate
-    version=$(defaults read "${APP_BUNDLE}/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo "")
-    build_id=$(defaults read "${APP_BUNDLE}/Contents/Info.plist" CFBundleVersion 2>/dev/null || echo "")
-    deploy_target=$(defaults read "${APP_BUNDLE}/Contents/Info.plist" LSMinimumSystemVersion 2>/dev/null || echo "")
-    gate=$(/usr/libexec/PlistBuddy -c 'Print :MacroscopeDevelopmentGate' "${APP_BUNDLE}/Contents/Info.plist")
+    # Check bundle metadata. The authoritative build identity lives in the
+    # stamped identity file written by stamp-build-identity.sh; the Info.plist
+    # must carry the same values.
+    local info_plist="${APP_BUNDLE}/Contents/Info.plist"
+    local identity_plist="${APP_BUNDLE}/Contents/Resources/MacroscopeBuildIdentity.plist"
+    if [ ! -f "${identity_plist}" ]; then
+        echo "ERROR: Stamped identity file not found: ${identity_plist}"
+        return 1
+    fi
+
+    # Every identity field must appear in both plists with the same value. A
+    # missing or blank value, or a difference between the two files, means the
+    # identity mechanisms diverged; name the failed field in each message.
+    local identity_keys=(
+        CFBundleVersion
+        MacroscopeGitRevision
+        MacroscopeGitBranch
+        MacroscopeBuildConfiguration
+        MacroscopeBuildTimestamp
+        MacroscopeBuildIdentity
+        MacroscopeDevelopmentGate
+    )
+    local key info_value identity_value
+    for key in "${identity_keys[@]}"; do
+        info_value=$(plist_value "${info_plist}" "${key}")
+        identity_value=$(plist_value "${identity_plist}" "${key}")
+        if [ -z "${info_value}" ] || [ -z "${identity_value}" ]; then
+            echo "ERROR: identity field '${key}' is missing or empty (Info.plist='${info_value}', identity file='${identity_value}')"
+            errors=$((errors + 1))
+        elif [ "${info_value}" != "${identity_value}" ]; then
+            echo "ERROR: identity field '${key}' differs: Info.plist='${info_value}' != identity file='${identity_value}'"
+            errors=$((errors + 1))
+        fi
+    done
+
+    # The stamped configuration must match the configuration being packaged;
+    # this script always builds Debug.
+    local build_configuration
+    build_configuration=$(plist_value "${identity_plist}" MacroscopeBuildConfiguration)
+    if [ "${build_configuration}" != "Debug" ]; then
+        echo "ERROR: Stamped build configuration '${build_configuration}' does not match the packaged configuration 'Debug'"
+        errors=$((errors + 1))
+    fi
+
+    local version deploy_target build_id gate
+    version=$(defaults read "${info_plist}" CFBundleShortVersionString 2>/dev/null || echo "")
+    deploy_target=$(defaults read "${info_plist}" LSMinimumSystemVersion 2>/dev/null || echo "")
+    build_id=$(plist_value "${identity_plist}" CFBundleVersion)
+    gate=$(plist_value "${identity_plist}" MacroscopeDevelopmentGate)
 
     if [ "${version}" != "${MARKETING_VERSION}" ]; then
         echo "ERROR: Bundle version ${version} does not match project ${MARKETING_VERSION}"
@@ -107,9 +174,13 @@ validate_bundle() {
 create_archive() {
     local output_dir="$1"
     local archive_name="Macroscope-${MARKETING_VERSION}-build${BUILD_NUMBER}-${BUILD_GATE}-arm64.zip"
-    local archive_path="${output_dir}/${archive_name}"
+    local archive_path
 
     mkdir -p "${output_dir}"
+    # Resolve the output directory to a physical absolute path before any cd,
+    # so the archive location cannot shift if the working directory changes.
+    output_dir=$(cd "${output_dir}" && pwd -P)
+    archive_path="${output_dir}/${archive_name}"
 
     if [ -f "${archive_path}" ]; then
         echo "ERROR: Archive already exists: ${archive_path}"
@@ -118,9 +189,13 @@ create_archive() {
 
     echo "==> Creating archive: ${archive_path}"
 
-    local staging="${output_dir}/.staging"
-    rm -rf "${staging}"
-    mkdir -p "${staging}"
+    # Stage the bundle in a unique directory created for this invocation, so
+    # cleanup can never touch unrelated files and concurrent runs cannot
+    # collide. The EXIT trap removes it on every exit path, including failures.
+    local staging
+    staging=$(mktemp -d "${TMPDIR:-/tmp}/macroscope-release.XXXXXX")
+    STAGING_ROOT="${staging}"
+
     cp -Rp "${APP_BUNDLE}" "${staging}/"
 
     chmod +x "${staging}/Macroscope.app/Contents/MacOS/Macroscope"
@@ -130,6 +205,7 @@ create_archive() {
     cd "${PROJECT_ROOT}"
 
     rm -rf "${staging}"
+    STAGING_ROOT=""
 
     local checksum
     checksum=$(shasum -a 256 "${archive_path}" | awk '{print $1}')

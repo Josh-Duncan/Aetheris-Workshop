@@ -20,10 +20,42 @@ identity=$(/usr/bin/uuidgen)
 gate=$(/usr/bin/sed -n 's/^[[:space:]]*private static let defaultDevelopmentGate = "\(.*\)"$/\1/p' "$source_file")
 test -n "$gate" || { echo "error: Could not identify the development gate" >&2; exit 1; }
 
-# Write stamped metadata inside the .app bundle so copying the app
-# preserves its identity. Xcode's ProcessInfoPlist only touches
-# Info.plist, so a sibling file inside Contents/ survives reordering.
-stamped_file="${TARGET_BUILD_DIR}/Macroscope.app/Contents/MacroscopeBuildIdentity.plist"
+# The built Info.plist and the authoritative identity file both live inside the
+# app bundle. Xcode's ProcessInfoPlist writes the template values into
+# Info.plist; this phase runs after it and overwrites them with the stamped
+# identity, so the bundle metadata and the identity file always carry the same
+# values and copying the app preserves its identity.
+#
+# The identity file is placed under Contents/Resources/ rather than directly
+# under Contents/. The code-signing tool treats a file sitting at the top level
+# of Contents/ (other than the recognized Info.plist and PkgInfo) as a code
+# object that must itself be signed; a .plist is not a signable code object, so
+# signing the bundle fails with "code object is not signed at all". Under
+# Contents/Resources/ the file is treated as a sealed resource, which is the
+# correct home for bundle metadata.
+app_contents="${TARGET_BUILD_DIR}/Macroscope.app/Contents"
+info_plist="${app_contents}/Info.plist"
+test -f "$info_plist" || { echo "error: Missing built Info.plist: $info_plist" >&2; exit 1; }
+
+set_string() {
+    if /usr/libexec/PlistBuddy -c "Print :$1" "$info_plist" >/dev/null 2>&1; then
+        /usr/libexec/PlistBuddy -c "Set :$1 $2" "$info_plist"
+    else
+        /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$info_plist"
+    fi
+}
+set_string CFBundleVersion "$number"
+set_string MacroscopeGitRevision "$revision"
+set_string MacroscopeGitBranch "$branch"
+set_string MacroscopeBuildConfiguration "$CONFIGURATION"
+set_string MacroscopeBuildTimestamp "$timestamp"
+set_string MacroscopeBuildIdentity "$identity"
+set_string MacroscopeDevelopmentGate "$gate"
+
+# A file inside Contents/Resources/ survives any ProcessInfoPlist reordering
+# because ProcessInfoPlist only touches Info.plist. ApplicationMetadata reads
+# this file first, so it is the authoritative record of the build identity.
+stamped_file="${app_contents}/Resources/MacroscopeBuildIdentity.plist"
 mkdir -p "$(dirname "$stamped_file")"
 cat > "$stamped_file" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
