@@ -18,24 +18,21 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>0.1.0</string>
+	<!-- Build identity (CFBundleVersion, git revision, UUID, timestamp,
+	     configuration) is stamped into the built bundle by
+	     scripts/stamp-build-identity.sh and read at runtime from
+	     Contents/Resources/MacroscopeBuildIdentity.plist. Do not hardcode a
+	     build snapshot here; the placeholder below is overwritten per build. -->
 	<key>CFBundleVersion</key>
-	<string>38</string>
+	<string>0</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>27.0</string>
-	<key>MacroscopeBuildConfiguration</key>
-	<string>Release</string>
-	<key>MacroscopeBuildIdentity</key>
-	<string>96F5A9B0-755D-44C7-B559-D093B4B53464</string>
-	<key>MacroscopeBuildTimestamp</key>
-	<string>2026-12-16T08:21:53-0800</string>
 	<key>MacroscopeDevelopmentGate</key>
 	<string>Gate 7C</string>
 	<key>MacroscopeGitBranch</key>
 	<string>macroscope</string>
-	<key>MacroscopeGitRevision</key>
-	<string>984189d934d1</string>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
 	<key>NSPrincipalClass</key>
