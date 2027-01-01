@@ -532,13 +532,27 @@ struct HistoricalGraph: View {
 @MainActor
 final class GraphModeStore: ObservableObject {
     @Published private var modes: [String: GraphRenderingMode] = [:]
+    private let settings: SettingsStore
+
+    init(settings: SettingsStore = .shared) {
+        self.settings = settings
+        var loaded: [String: GraphRenderingMode] = [:]
+        for (tile, rawValue) in settings.graphModes() {
+            if let mode = GraphRenderingMode(rawValue: rawValue) {
+                loaded[tile] = mode
+            }
+        }
+        self.modes = loaded
+    }
 
     func mode(for tile: String) -> GraphRenderingMode {
         modes[tile] ?? .averaged
     }
 
     func toggle(for tile: String) {
-        modes[tile] = mode(for: tile) == .averaged ? .highResolution : .averaged
+        let newMode: GraphRenderingMode = mode(for: tile) == .averaged ? .highResolution : .averaged
+        modes[tile] = newMode
+        settings.setGraphMode(newMode.rawValue, forTile: tile)
     }
 }
 
