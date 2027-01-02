@@ -24,7 +24,7 @@
     "remaining": "Long-term corrected-build behavior and exact M4 allocation composition remain unverified. Repeated ContentView onAppear can add history subscriptions, and sensor identities are retained while unavailable sentinels continue; neither is established as the cause of the reported run. Do not equate history sample caps or graph-data counts with whole-process memory bounds."
   },
   "documentation": {
-    "historyGraphRecovery": "Shared five-minute display and retention configuration and Charts-axis/Canvas-line rendering recorded; Settings and persistence deferred; Gate 7B/7C human acceptance pending.",
+    "historyGraphRecovery": "Shared five-minute display and retention configuration and Charts-axis/Canvas-line rendering recorded; Settings and persistence deferred. Gate 7B (shared graph framework) and Gate 7C (thermal history — Average/Hottest lines) accepted. Gate 7C accepted via sustained real-world operation: ~1 week continuous running on the Aetheris local AI node (Build 33–38 range) as of 2027-01-02. Code committed at HEAD 4d70c180.",
     "agents": "versioning_policy_added_for_future_gate_and_build_updates",
     "bootstrap": "gate_5g_checkpoint_pointer_updated",
     "design": "reset_contract_prepared",
@@ -91,38 +91,9 @@
       "Signing and notarization remain unresolved"
     ],
     "nextDevelopmentGate": {
-      "gate": "7B",
-      "objective": "Reusable native SwiftUI historical graph component with dynamic multi-series support, automatic colors, and CPU card integration",
-      "graphsDeferredUntil": "history_model_validation_complete",
-      "status": "human-accepted",
-      "testCount": 173,
-      "testFailures": 0,
-      "memoryOverheadMB": 12,
-      "cpuOverheadPercent": 2.0,
-      "regressionFixed": "Moved @StateObject models back to ContentView; used .onAppear to start history subscriptions",
-      "rootCause": "ContentView was plain struct View without @ObservedObject, so SwiftUI did not re-render when models published",
-      "liveIngestionConfirmed": true,
-      "timestampFidelityConfirmed": true,
-      "subscriptionLifecycleConfirmed": true,
-      "boundedStorageConfirmed": true,
-      "crashFixed": true,
-      "crashRootCause": "RingBuffer.pruneOlderThan: insertIndex = prunedCount without modulo caused EXC_BREAKPOINT when prunedCount == capacity",
-      "humanAccepted": {
-        "machine": "M5 Pro MacBook Pro",
-        "date": "2026-12-08",
-        "elapsed": "2 hours, 45 minutes",
-        "results": [
-          "Application remained running and responsive",
-          "All seven telemetry families displayed live values",
-          "All 14 PMU temperature sensors remained available",
-          "No recurrence of the ring-buffer crash",
-          "Disk and Network totals displayed coherently"
-        ]
-      },
-      "unresolved": [
-        "Long-term memory efficiency over 24+ hours",
-        "Resource stability under sustained 60-minute retention boundary"
-      ]
+      "gate": "Settings & Saved Layout v1",
+      "objective": "Implement layout.schema.json (v1 subset): first Codable saved-layout document (schemaVersion 1, safe fallback) persisting per-tile order/visible/weight for the 6 existing tiles; first Settings surface (SwiftUI Settings scene + Cmd-comma + menu) driving tile visibility then order; reset-to-default; fold window full-screen flag into monitorMode.restoreFullScreen. Defers ane/cooling/health domains, selectedMetrics, and persisted timeRange UI to later gates.",
+      "status": "scoping"
     }
   }
 }

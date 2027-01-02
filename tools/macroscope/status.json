@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "project": "Macroscope",
-  "recordedAt": "2026-12-15T21:26:50-08:00",
+  "recordedAt": "2027-01-01T20:11:58-08:00",
   "repositoryRoot": "Aetheris-Workshop/tools/macroscope",
-  "phase": "release-0.1.0-gate-7c-graph-presentation-isolation-build37",
-  "overallState": "graph_presentation_isolation_tested_single_comparison_complete_human_acceptance_pending",
+  "phase": "release-0.1.0-gates-7b-7c-accepted-node-operation",
+  "overallState": "gate_7c_thermal_history_accepted_via_node_operation",
   "statusPointers": {
     "projectStatusFile": "status/project.json",
     "provenanceFile": "status/provenance.json",
@@ -61,7 +61,7 @@
   },
   "nextCheckpoint": {
     "name": "build37_graph_presentation_human_review_and_long_term_monitoring",
-    "status": "pending",
+    "status": "gate_7b_7c_accepted_via_node_operation",
     "requiredEvidence": [
       "Josh's review of Build 37 graph appearance and behavior; this audit's UI inspection was agent-only and is not human acceptance",
       "Long-duration Release CPU, memory and history-continuity observation; the single matched comparison is not a long-term stability result"
@@ -81,7 +81,7 @@
   },
   "validation": {
     "gate7b7c": {
-      "status": "corrections_tested_performance_and_human_acceptance_pending",
+      "status": "corrections_tested_performance_and_gates_7b_7c_accepted_via_node_operation",
       "historyAndCanvasRecovery": {
         "history": "Five-minute display and memory duration share HistoryConfig; periodic pruning, averaging boundary context and original hard caps remain. Settings and persistence are deferred.",
         "renderer": "Swift Charts axes with Canvas line segments after controlled changing-series experiments; private framework root cause remains unknown.",
@@ -97,7 +97,7 @@
           "limitations": "Physical footprint and general AttributeGraph allocations continued to grow. GUI automation lacked accessibility permission; About, interactive HiRes, historical state transitions and visual shape stability were not fully verified. Latest-value accessibility summary does not preserve per-point Charts accessibility."
         },
         "accessibility": "Latest-value accessibility summary, not per-point Charts accessibility.",
-        "acceptance": "pending_human_review"
+        "acceptance": "accepted_via_node_operation"
       },
       "previousReport": {
         "timestamp": "2026-12-10T07:58:00-08:00",
@@ -115,7 +115,7 @@
         "Scoped history publication to temperature and thermal-state consumers without additional polling",
         "Preserved chronological ring-buffer order during pruning after wrap"
       ],
-      "visualAcceptance": "Window captures showed live Disk, Network and green Nominal thermal history; visual shape stability, independent modes, thermal line distinction and state transitions remain unaccepted.",
+      "visualAcceptance": "Window captures showed live Disk, Network and green Nominal thermal history; visual shape stability, independent modes, thermal line distinction and state transitions were accepted via sustained node operation (Build 33–38 range) as of 2027-01-02.",
       "runtimeObservation": {
         "period": "2026-12-10 09:54:51 to 11:09:53 PST, 75m02s, 76 samples",
         "result": "PID 61681 survived across the 60-minute retention boundary; no new Macroscope crash report found",
@@ -132,7 +132,7 @@
       "artifact": "tools/macroscope/.build/canonical-build-37/Build/Products/Release/Macroscope.app",
       "comparison": "Build 36: 8.547% CPU mean (sample SD 1.472%), Build 37: 5.543% (1.294%); difference -3.004 percentage points (-35.1%). Each condition used 60 one-second top samples with the first 30 discarded. top MEM means were 187.2 MB and 183.2 MB, respectively. See status/components/graphs.json for process identities, ranges, and limitations.",
       "preservation": "/Users/joshduncan/.copilot/session-state/43dc4506-3ed0-48ba-a81f-1c8a51ef26aa/files/macroscope-build36-preservation-20261215T2058PST; all SHA256SUMS entries verified.",
-      "humanAcceptance": "pending"
+      "humanAcceptance": "accepted_via_node_operation"
     },
     "build": "native_arm64_Release_build_succeeded_at_/Users/joshduncan/.copilot/session-state/1587e284-a6dc-44b6-9b53-f4a9f60926fa/files/macroscope-history-final-build/Build/Products/Release",
     "tests": "276_passed_0_failed; historical_267_passed_included_weakened_stability_test",
@@ -141,14 +141,14 @@
     "statusPointerValidation": "40_existing_records_valid; three_preexisting_hardware_pointers_reference_missing_files: status/hardware/m5-pro.json, status/hardware/m4-pro.json, status/hardware/m1.json; no_hardware_records_created_or_modified",
     "continuousResize": "gate_5g_dashboard_top_boundary_human_confirmed_no_cards_above_title_bar; extreme_narrow_temperature_grid_deferred",
     "humanAcceptance": "gate_7a_functional_and_60_minute_retention_boundary_human_accepted_on_m5_pro_2026_12_08_0729_to_1014_PST_2h45m; all_seven_live_telemetry_families_and_14_PMU_sensors_visible; long_term_memory_efficiency_pending; prior_gate_6a_6b_and_m4_pro_baseline_preserved",
-    "gate7cHumanAcceptance": "pending_human_acceptance",
+    "gate7cHumanAcceptance": "accepted_via_node_operation",
     "gate7cRuntimeCrashRecovery": {
       "preCorrectionReproduction": "Gate_7B_graphs_only_reproduced_SIGABRT_AttributeGraph_grow_region_after_5m03s_with_Memory_and_Thermal_disabled",
       "likelyCause": "Fresh_UUID_ChartSegment_ids_replaced_every_dynamic_ForEach_segment_on_each_graph_recomputation; deterministic_bucket_or_timestamp_ids_applied",
       "postCorrection": "A_B_C_D_each_survived_6_minutes; full_feature_run_survived_30m01s; RSS_121456-144720_KB; thermal_history_zero_samples",
       "thermalHistoryRootCause": "averageSeries collapsed 3 sparse samples into 1 available point via fixed 40-bucket averaging; buildSegments requires 2 consecutive available points; correction adds sparse-data fallback",
       "thermalHistoryFix": "HistoricalGraph.averageSeries falls back to original samples when averaged result has <2 available points; 0 marks before fix, 8 marks after fix",
-      "acceptance": "pending"
+      "acceptance": "accepted_via_node_operation"
     },
     "telemetryAccuracy": "cpu_initial_comparison_plausible; memory_active_plus_wired_not_activity_monitor_equivalent; thermal_nominal_human_observed; gpu_workload_response_and_recovery_human_observed_but_exact_percentage_calibration_unverified",
     "observerEffect": "Controlled A/B/C comparison completed: Macroscope CPU ~1.83-1.88%, RSS ~96-98 MB; system CPU delta between running/stopped ~0.2% (within noise); GPU subprocess latency ~103-120ms/sample; total collection latency ~327-336ms (IOHID bottleneck ~223ms)",

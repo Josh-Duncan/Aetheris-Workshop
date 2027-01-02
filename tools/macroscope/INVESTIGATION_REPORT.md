@@ -241,5 +241,5 @@ Then specific visual evidence (window captures at same tile width) would help id
 
 - Code is diagnostic-only (no changes made)
 - All existing tests pass (276 total)
-- Gate 7B/7C work remains uncommitted and preserved
+- Gate 7B/7C work is committed at HEAD 4d70c180. Gate 7B (shared graph framework) and Gate 7C (thermal history — Average/Hottest lines) accepted. Gate 7C accepted via sustained real-world operation: ~1 week continuous running on the Aetheris local AI node (Build 33–38 range) as of 2027-01-02.
 - No production code modifications

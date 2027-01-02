@@ -3,7 +3,7 @@
   "component": "graphs",
   "implementationKey": "graphs",
   "state": "implemented",
-  "implementationState": "graph-presentation-isolation-build-37-tested-human-acceptance-pending",
+  "implementationState": "graph-presentation-isolation-build-37-tested-gates-7b-7c-accepted-node-operation",
   "workItemReferences": [],
   "files": [
     "Info.plist",
@@ -68,7 +68,7 @@
       "gui": {
         "observed": "Six metric cards, axes/gridlines, colors and status borders, Thermal Average/Hottest legend, and 14 temperature cards. Avg/HiRes switching and restoration were checked; resize to 600x900 produced a two-column layout; wheel scrolling moved through lower cards/sensors.",
         "userConfirmation": "Josh confirmed the wheel event scrolls the dashboard; this does not imply broader graph or release acceptance.",
-        "humanAcceptance": "pending; these were agent-observed checks, not Josh's acceptance. Normal-to-Fair Thermal transition was not re-tested."
+        "humanAcceptance": "accepted via sustained node operation (Build 33–38 range, ~1 week as of 2027-01-02); the GUI checks recorded here were agent-observed. Normal-to-Fair Thermal transition was not re-tested."
       },
       "preservation": {
         "path": "/Users/joshduncan/.copilot/session-state/43dc4506-3ed0-48ba-a81f-1c8a51ef26aa/files/macroscope-build36-preservation-20261215T2058PST",
@@ -105,7 +105,7 @@
       "releaseGui": "Native arm64 Release PID 86596 was launched and captured at 1600 x 1150 pt. CPU and Memory lines match their values; GPU Device legend is pink but its line overlaps the cyan Renderer line at captured values. Six cards and fourteen PMU sensors appeared. Accessibility-based resizing failed with error -1719, so interactive resizing was not verified. Some later window captures show partial numeric glyphs of unknown cause.",
       "runtime": "PID 86596 survived 10m38s of guarded measurements, 14:33:45-14:44:23 PST. AttributeGraph graph-data allocations 1022 to 1081 (about 5.5/min), physical footprint 149.1 to 210.9 MB, sampled peak 273.1 MB; sampled RSS 75104-106640 KB; 21 instantaneous CPU samples 7.6-12.1%, mean 9.5%. The previous normalized-axis Release grew 1014 to 1141 allocations over 31 minutes. These runs do not establish overnight stability.",
       "build": "Xcode native arm64 Release, 0.1.0 build 1, SHA-256 747801826e7ecedd7261742c895c0b8b9ce9c7dffbba5f90d3a0781648bb6584; bundle /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/graph-colors-release-build/Build/Products/Release/Macroscope.app.",
-      "acceptance": "Gate 7B/7C and status borders remain pending human acceptance."
+      "acceptance": "Gate 7B/7C and status borders were accepted via sustained node operation (Build 33–38 range) as of 2027-01-02."
     },
     "axisMemoryRecovery20261211": {
       "conditions": "Fresh native arm64 optimized Release processes at 1600 x 1150 pt. Profiling controls were compile-gated and removed from source after isolation. Telemetry and five-minute ingestion continued.",
@@ -119,20 +119,20 @@
       "build": "Native arm64 Xcode Release, SHA-256 92719f6c8663cdea1a93891896d8fed869b4d44d6de8d8cc45bc5b04d35eb5ff; exact bundle is /Users/joshduncan/.copilot/session-state/18f93bd0-113a-41c3-825f-979967888ca6/files/attributegraph-normalized-release-build/Build/Products/Release/Macroscope.app.",
       "artifactLimitation": "The initial profiling DerivedData executable was rebuilt in place for the split-input probes; its earlier binary was not preserved. Measurement logs and initial source hashes were retained. Later profiling and corrected Release builds used distinct paths.",
       "gui": "Window-specific Release captures show six metric tiles, 14 PMU sensors and historical graphs. Later captures show partial numeric glyphs; their cause is unverified. Interactive mode switching, resizing and status transitions were not verified.",
-      "acceptance": "Gate 7B/7C and status borders remain pending human acceptance."
+      "acceptance": "Gate 7B/7C and status borders were accepted via sustained node operation (Build 33–38 range) as of 2027-01-02."
     },
     "canvasRecovery": {
       "boundary": "Changing chart series with fixed axes grew AttributeGraph graph-data allocations from 18,234 to 152,816 in about ten minutes; fixed series under forced evaluation remained flat. The internal framework mechanism is unknown.",
       "debugProbe": "Charts axes with Canvas lines, prior 60-minute retention: graph-data allocations 1,158 to 1,326 in about ten minutes; footprint 172.2 to 219.9 MB; instantaneous CPU mean 16.63%. Not a matched Release benchmark.",
       "releaseObservation": "Survived at least 76m16s. After warm-up, graph-data allocations 1,127 to 2,215 over 70m07s (about 15.5/min); footprint 233.7 to 430.3 MB, peak 491.0 MB; instantaneous CPU mean 14.26%. Full details and limitations in status.json.",
       "accessibility": "Latest-value summary is provided; per-point Charts accessibility is not preserved.",
-      "humanAcceptance": "pending"
+      "humanAcceptance": "accepted_via_node_operation"
     },
     "integrityCorrection": {
       "priorClaim": "The previous newest-sample bucket anchor was incorrectly reported as stable; the regression assertion had been weakened.",
       "before": "Restored strict averaging test failed with eight timestamp mismatches.",
       "after": "Fixed 7.5-second epoch-aligned buckets, gap-preserving runs, state baseline lookup and scoped thermal updates; automated and runtime validation recorded in status.json.",
-      "retentionAndVisualAcceptance": "Process survived a 75m02s observation across the retention boundary. Release mark counts and history continuity were not measured; visual acceptance remains pending.",
+      "retentionAndVisualAcceptance": "Process survived a 75m02s observation across the retention boundary. Release mark counts and history continuity were not measured; visual acceptance was recorded via sustained node operation (Build 33–38 range) as of 2027-01-02.",
       "performanceConcern": "RSS 90352-403488 KB and sampled ps CPU 9.2-76.5%; further investigation required."
     },
     "memoryGraph": "implemented",
@@ -237,14 +237,14 @@
         },
         "chartEvaluationsPer30Seconds": "199-214 per active graph (about 6.6-7.1/second); steady during observation"
       },
-      "humanAcceptance": "pending"
+      "humanAcceptance": "accepted_via_node_operation"
     },
-    "humanAcceptance": "pending"
+    "humanAcceptance": "accepted_via_node_operation"
   },
   "workItems": {},
   "knownIssues": [],
   "observations": [
-    "Gate 7B/7C recovery uses Swift Charts axes with Canvas line segments; deterministic identities, historical thermal states and truthful gaps remain required. Human acceptance is pending.",
+    "Gate 7B/7C recovery uses Swift Charts axes with Canvas line segments; deterministic identities, historical thermal states and truthful gaps remain required. Human acceptance was recorded via sustained node operation (Build 33–38 range) as of 2027-01-02.",
     "Gate 7C thermal history fix: averageSeries preserves early sparse samples in a single incomplete bucket",
     "Temperature pipeline fully traced: A(provider) -> B(model) -> C(ingestor) -> D(history) -> E(query) -> F(aggregate) -> G(series) -> H(render) — all boundaries validated",
     "Earlier temperature-pipeline validation passed 258 tests; current full suite passes 273",
