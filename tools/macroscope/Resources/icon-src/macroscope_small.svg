@@ -1,0 +1,24 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="g2" cx="50%" cy="44%" r="75%">
+      <stop offset="0%" stop-color="#0B1F45"/><stop offset="100%" stop-color="#010615"/>
+    </radialGradient>
+    <linearGradient id="s2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCFCFC"/><stop offset="100%" stop-color="#8A8F9B"/>
+    </linearGradient>
+    <linearGradient id="t2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F62D8"/><stop offset="100%" stop-color="#A2E2F9"/>
+    </linearGradient>
+    <clipPath id="l2"><circle cx="512" cy="512" r="300"/></clipPath>
+  </defs>
+  <rect x="92" y="92" width="840" height="840" rx="196" fill="url(#g2)"/>
+  <polygon points="512,150 820,330 820,690 512,870 204,690 204,330"
+           fill="none" stroke="url(#s2)" stroke-width="30"/>
+  <circle cx="512" cy="512" r="300" fill="#04122E" stroke="url(#s2)" stroke-width="30"/>
+  <g clip-path="url(#l2)">
+    <path d="M232 512 L330 512 L392 372 L454 640 L512 512 L574 360 L648 620 L694 512 L792 512"
+          fill="none" stroke="#0F62D8" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+    <path d="M232 512 L330 512 L392 372 L454 640 L512 512 L574 360 L648 620 L694 512 L792 512"
+          fill="none" stroke="url(#t2)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
