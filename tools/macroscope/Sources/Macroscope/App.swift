@@ -27,6 +27,7 @@ func dashboardWindowContent() -> some View {
                 DashboardWindowDiagnostics()
             }
         }
+        .background(WindowStateBridge())
         .frame(minWidth: DashboardLayout.minimumWindowWidth)
 }
 

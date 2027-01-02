@@ -23,7 +23,7 @@ final class SettingsStore: ObservableObject {
     /// Exposed as a static constant so future migrations have an anchor.
     static let currentSchemaVersion: Int = 1
 
-    private let defaults: UserDefaults = .standard
+    private let defaults: UserDefaults
 
     /// Key under which the schema version is stored.
     private static let schemaVersionKey = "settingsVersion"
@@ -31,10 +31,16 @@ final class SettingsStore: ObservableObject {
     /// Key under which the graph-mode dictionary is stored.
     private static let graphModesKey = "graphModes"
 
+    /// Key under which the window full-screen flag is stored.
+    private static let windowFullScreenKey = "windowFullScreen"
+
     /// Creates a settings store and ensures the schema version key exists.
     ///
     /// If the schema version key is absent, the current version is written.
-    init() {
+    /// - Parameter defaults: The user defaults domain to persist into.
+    ///   Defaults to `.standard` for production use.
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         if defaults.object(forKey: Self.schemaVersionKey) == nil {
             defaults.set(Self.currentSchemaVersion, forKey: Self.schemaVersionKey)
         }
@@ -56,5 +62,20 @@ final class SettingsStore: ObservableObject {
         var modes = graphModes()
         modes[tile] = rawValue
         defaults.set(modes, forKey: Self.graphModesKey)
+    }
+
+    /// Reads the persisted window full-screen flag.
+    ///
+    /// Returns false when the key has never been written, matching the
+    /// store-raw-values, default-at-read-time discipline.
+    func windowIsFullScreen() -> Bool {
+        defaults.bool(forKey: Self.windowFullScreenKey)
+    }
+
+    /// Persists the window full-screen flag.
+    ///
+    /// - Parameter value: Whether the main window should be restored full screen.
+    func setWindowIsFullScreen(_ value: Bool) {
+        defaults.set(value, forKey: Self.windowFullScreenKey)
     }
 }

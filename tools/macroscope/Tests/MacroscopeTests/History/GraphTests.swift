@@ -73,7 +73,15 @@ final class ResponsiveCardTests: XCTestCase {
     }
 
     func testGraphModesRemainIndependentAcrossVisibilityChanges() {
-        let modes = GraphModeStore()
+        // An isolated, uniquely named suite keeps this test's mode persistence
+        // away from the real application defaults, and the deferred cleanup
+        // removes the domain so no state leaks into later runs.
+        let suiteName = "MacroscopeTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let modes = GraphModeStore(settings: SettingsStore(defaults: defaults))
         modes.toggle(for: "cpu")
         XCTAssertEqual(MetricCardLayout.presentation(width: 200), .minimal)
         XCTAssertEqual(modes.mode(for: "cpu"), .highResolution)
